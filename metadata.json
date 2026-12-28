@@ -1,0 +1,6 @@
+{
+  "name": "Ministério Reavivamento, Cura e Libertação",
+  "description": "Website oficial do Ministério Reavivamento, Cura e Libertação — Aproximar pessoas de Deus através de Jesus Cristo. Cultos, pregações, biblioteca digital e pedidos de oração.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

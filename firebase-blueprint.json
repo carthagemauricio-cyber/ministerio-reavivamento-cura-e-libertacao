@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Configurações gerais e conteúdos editáveis do website do ministério.",
+      "type": "object",
+      "properties": {
+        "churchName": { "type": "string", "maxLength": 160 },
+        "slogan": { "type": "string", "maxLength": 160 },
+        "primaryMission": { "type": "string", "maxLength": 400 },
+        "heroHeadline": { "type": "string", "maxLength": 240 },
+        "heroSubheadline": { "type": "string", "maxLength": 600 },
+        "heroImageUrl": { "type": "string", "maxLength": 600 },
+        "logoUrl": { "type": "string", "maxLength": 600 },
+        "missionTitle": { "type": "string", "maxLength": 120 },
+        "missionText": { "type": "string", "maxLength": 1000 },
+        "verseText": { "type": "string", "maxLength": 600 },
+        "verseReference": { "type": "string", "maxLength": 100 },
+        "aboutSummary": { "type": "string", "maxLength": 1500 },
+        "whoWeAre": { "type": "string", "maxLength": 4000 },
+        "visionText": { "type": "string", "maxLength": 2000 },
+        "valuesText": { "type": "string", "maxLength": 3000 },
+        "beliefsText": { "type": "string", "maxLength": 4000 },
+        "gospelCommitment": { "type": "string", "maxLength": 2000 },
+        "historyIntro": { "type": "string", "maxLength": 3000 },
+        "historyFutureVision": { "type": "string", "maxLength": 2000 },
+        "ctaHeadline": { "type": "string", "maxLength": 240 },
+        "ctaText": { "type": "string", "maxLength": 600 },
+        "address": { "type": "string", "maxLength": 400 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "whatsapp": { "type": "string", "maxLength": 60 },
+        "email": { "type": "string", "maxLength": 160 },
+        "mapsLocation": { "type": "string", "maxLength": 800 },
+        "facebookUrl": { "type": "string", "maxLength": 400 },
+        "instagramUrl": { "type": "string", "maxLength": 400 },
+        "youtubeUrl": { "type": "string", "maxLength": 400 },
+        "privacyPolicy": { "type": "string", "maxLength": 5000 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["churchName", "slogan", "primaryMission", "heroHeadline", "heroSubheadline", "verseText", "verseReference", "updatedAt", "updatedBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Utilizador administrador autorizado.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "editor"] },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "role", "addedBy", "createdAt"]
+    },
+    "HistoryMilestone": {
+      "title": "HistoryMilestone",
+      "description": "Marco histórico na linha temporal da igreja.",
+      "type": "object",
+      "properties": {
+        "yearOrDate": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" },
+        "isPlaceholder": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["yearOrDate", "title", "description", "order", "isPlaceholder", "createdAt", "updatedAt"]
+    },
+    "Ministry": {
+      "title": "Ministry",
+      "description": "Ministério ou liderança da igreja.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["lideranca", "pastoral", "oracao", "evangelismo", "louvor", "jovens", "mulheres", "homens", "outros"]
+        },
+        "description": { "type": "string", "maxLength": 2500 },
+        "leaderName": { "type": "string", "maxLength": 160 },
+        "contactInfo": { "type": "string", "maxLength": 240 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" },
+        "isPlaceholder": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "description", "order", "isPlaceholder", "createdAt", "updatedAt"]
+    },
+    "ChurchEvent": {
+      "title": "ChurchEvent",
+      "description": "Culto semanal, conferência ou evento da igreja.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 180 },
+        "eventType": {
+          "type": "string",
+          "enum": ["culto_semanal", "oracao", "estudo_biblico", "culto_especial", "conferencia", "evangelismo", "retiro", "celebracao"]
+        },
+        "date": { "type": "string", "maxLength": 60 },
+        "startTime": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "bannerUrl": { "type": "string", "maxLength": 600 },
+        "registrationInfo": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["agendado", "em_curso", "concluido", "cancelado"] },
+        "isFeatured": { "type": "boolean" },
+        "isPlaceholder": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "eventType", "date", "startTime", "location", "description", "status", "isFeatured", "isPlaceholder", "createdAt", "updatedAt"]
+    },
+    "Sermon": {
+      "title": "Sermon",
+      "description": "Pregação, ensino bíblico ou devocional publicado.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "preacher": { "type": "string", "maxLength": 140 },
+        "date": { "type": "string", "maxLength": 60 },
+        "bibleReference": { "type": "string", "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": ["video", "audio", "mensagem_escrita", "estudo_biblico", "devocional", "ensino"]
+        },
+        "description": { "type": "string", "maxLength": 2500 },
+        "contentText": { "type": "string", "maxLength": 15000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 600 },
+        "mediaUrl": { "type": "string", "maxLength": 600 },
+        "downloadUrl": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "preacher", "date", "bibleReference", "category", "description", "createdAt", "updatedAt"]
+    },
+    "LibraryDocument": {
+      "title": "LibraryDocument",
+      "description": "Documento ou recurso carregado na Biblioteca Digital.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "category": {
+          "type": "string",
+          "enum": ["Estudos Bíblicos", "Livros Cristãos", "Materiais de Ensino", "Pregações", "Documentos da Igreja", "Devocionais", "Outros Recursos"]
+        },
+        "fileId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "maxLength": 260 },
+        "fileType": {
+          "type": "string",
+          "enum": ["PDF", "DOC", "DOCX", "PPT", "PPTX", "XLS", "XLSX", "MP3", "MP4", "JPG", "PNG"]
+        },
+        "mimeType": { "type": "string", "maxLength": 160 },
+        "fileSize": { "type": "number" },
+        "fileUrl": { "type": "string", "maxLength": 600 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "uploadedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "fileId", "fileName", "fileType", "mimeType", "fileSize", "fileUrl", "visibility", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Fotografia ou vídeo autêntico da galeria do ministério carregado pelos administradores.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Cultos e Adoração",
+            "Conferências",
+            "Momentos de Oração",
+            "Evangelismo",
+            "Baptismos",
+            "Actividades da Igreja",
+            "Liderança",
+            "Eventos Especiais",
+            "Outros Momentos"
+          ]
+        },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "fileFormat": { "type": "string", "enum": ["JPG", "JPEG", "PNG", "WEBP", "MP4", "WEBM"] },
+        "fileId": { "type": "string", "maxLength": 128 },
+        "mediaUrl": { "type": "string", "maxLength": 600 },
+        "thumbnailUrl": { "type": "string", "maxLength": 600 },
+        "date": { "type": "string", "maxLength": 60 },
+        "adminId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "mediaType", "mediaUrl", "status", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Testemunho de fé, cura, libertação ou transformação espiritual.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorLocation": { "type": "string", "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["Transformação Espiritual", "Cura", "Libertação", "Restauração", "Fé e Esperança", "Bênçãos de Deus"]
+        },
+        "title": { "type": "string", "maxLength": 180 },
+        "content": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "category", "title", "content", "status", "createdAt", "updatedAt"]
+    },
+    "PrayerRequest": {
+      "title": "PrayerRequest",
+      "description": "Pedido de oração confidencial enviado pelos visitantes.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "email": { "type": "string", "maxLength": 160 },
+        "requestText": { "type": "string", "maxLength": 4000 },
+        "isConfidential": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["new", "praying", "answered"] },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestText", "isConfidential", "status", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Mensagem de contacto enviada pelo formulário público.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["unread", "read", "replied"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "MemberProfile": {
+      "title": "MemberProfile",
+      "description": "Perfil privado de membro registado na Área dos Membros.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "preferredLanguage": { "type": "string", "enum": ["pt", "en"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "ConversationThread": {
+      "title": "ConversationThread",
+      "description": "Pedido ou mensagem unificada na caixa de entrada do administrador e comunicação privada do membro.",
+      "type": "object",
+      "properties": {
+        "memberUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 140 },
+        "senderPhone": { "type": "string", "maxLength": 60 },
+        "senderEmail": { "type": "string", "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["Pedidos de Oração", "Assistência Espiritual", "Mensagens Gerais", "Testemunhos", "Outros Pedidos"]
+        },
+        "assistanceType": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 4000 },
+        "isConfidential": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["nova", "pendente", "em_atendimento", "respondida", "resolvida", "arquivada"]
+        },
+        "unreadByAdmin": { "type": "boolean" },
+        "unreadByMember": { "type": "boolean" },
+        "replyCount": { "type": "number" },
+        "lastReplyPreview": { "type": "string", "maxLength": 300 },
+        "linkedTestimonialId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastMessageAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "memberUid",
+        "senderName",
+        "category",
+        "subject",
+        "message",
+        "isConfidential",
+        "status",
+        "unreadByAdmin",
+        "unreadByMember",
+        "replyCount",
+        "createdAt",
+        "updatedAt",
+        "lastMessageAt"
+      ]
+    },
+    "ConversationReply": {
+      "title": "ConversationReply",
+      "description": "Resposta persistida numa conversa entre membro e administrador.",
+      "type": "object",
+      "properties": {
+        "senderRole": { "type": "string", "enum": ["admin", "member"] },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderRole", "senderUid", "senderName", "message", "createdAt"]
+    },
+    "PortalNotification": {
+      "title": "PortalNotification",
+      "description": "Notificação interna para administradores ou membros sobre novas mensagens e respostas.",
+      "type": "object",
+      "properties": {
+        "targetRole": { "type": "string", "enum": ["admin", "member"] },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 180 },
+        "preview": { "type": "string", "maxLength": 300 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetRole", "targetUid", "threadId", "category", "title", "preview", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Configurações e conteúdos editáveis da página inicial, sobre nós, história e contactos."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Lista de administradores autorizados do ministério."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberProfile" },
+      "description": "Perfis de membros registados na Área dos Membros."
+    },
+    "/history_milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/HistoryMilestone" },
+      "description": "Linha temporal editável da história da igreja."
+    },
+    "/ministries/{ministryId}": {
+      "schema": { "$ref": "#/entities/Ministry" },
+      "description": "Ministérios e perfis de liderança."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/ChurchEvent" },
+      "description": "Cultos semanais, conferências e eventos especiais."
+    },
+    "/sermons/{sermonId}": {
+      "schema": { "$ref": "#/entities/Sermon" },
+      "description": "Pregações em vídeo, áudio, mensagens escritas e devocionais."
+    },
+    "/library_documents/{docId}": {
+      "schema": { "$ref": "#/entities/LibraryDocument" },
+      "description": "Metadados dos documentos da Biblioteca Digital (públicos ou privados)."
+    },
+    "/gallery_items/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Fotografias e vídeos da galeria do ministério."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Testemunhos submetidos e moderados pelos administradores."
+    },
+    "/prayer_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PrayerRequest" },
+      "description": "Pedidos de oração confidenciais com acesso exclusivo a administradores."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Mensagens enviadas pela página de contactos com acesso exclusivo a administradores."
+    },
+    "/conversations/{threadId}": {
+      "schema": { "$ref": "#/entities/ConversationThread" },
+      "description": "Mensagens e pedidos unificados na caixa de entrada administrativa e acompanhamento do membro."
+    },
+    "/conversations/{threadId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/ConversationReply" },
+      "description": "Histórico de respostas entre administradores e o membro autor da conversa."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/PortalNotification" },
+      "description": "Notificações internas no painel administrativo e na área do membro."
+    }
+  }
+}

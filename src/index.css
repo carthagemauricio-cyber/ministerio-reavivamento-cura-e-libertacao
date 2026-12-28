@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  /* Institutional Green & Blue palette harmonizing with the existing church logo */
+  --color-church-gold: #146C43;
+  --color-church-gold-light: #1E8A58;
+  --color-church-gold-dark: #0D4B2E;
+  --color-church-brown: #123254;
+  --color-church-brown-soft: #1E4D7B;
+  --color-church-cream: #F4F8F7;
+  --color-church-beige: #D7E5E1;
+  --color-church-beige-light: #E8F1EE;
+  --color-church-ink: #102438;
+  --color-church-muted: #4B6378;
+
+  /* Explicit institutional aliases */
+  --color-mrcl-green: #146C43;
+  --color-mrcl-green-dark: #0D4B2E;
+  --color-mrcl-blue: #123254;
+  --color-mrcl-blue-mid: #1B4B7A;
+  --color-mrcl-blue-soft: #EAF1F8;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F4F8F7;
+    color: #102438;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #F4F8F7;
+    color: #102438;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+}
+
+.church-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(20, 108, 67, 0.45) 35%, rgba(27, 75, 122, 0.45) 65%, transparent 100%);
+}
+
+.gold-rule {
+  width: 56px;
+  height: 3px;
+  background: linear-gradient(90deg, #146C43 0%, #1B4B7A 100%);
+  border-radius: 999px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F4F8F7;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(18, 50, 84, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 108, 67, 0.55);
+}
+
+/* Touch-friendly Android/mobile tap behavior */
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
