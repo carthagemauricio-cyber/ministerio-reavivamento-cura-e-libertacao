@@ -83,9 +83,21 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
+    let serviceWarned = false;
     const handleErr = (label: string) => (err: unknown) => {
-      console.warn(`Aviso de sincronização (${label}):`, err);
-      setSyncError('Alguns dados poderão estar temporariamente desactualizados.');
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      if (msg.includes('permission denied on the service') || msg.includes('client is offline')) {
+        if (!serviceWarned) {
+          serviceWarned = true;
+          console.warn(
+            'Sincronização Firestore indisponível: confirme que a API Cloud Firestore e a base de dados (default) estão activas no projecto Firebase.'
+          );
+        }
+        setSyncError('Base de dados temporariamente indisponível.');
+      } else {
+        console.warn(`Aviso de sincronização (${label}):`, err);
+        setSyncError('Alguns dados poderão estar temporariamente desactualizados.');
+      }
       markReady();
     };
 
@@ -239,7 +251,18 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
     const unsubs: Unsubscribe[] = [];
     const signedIn = Boolean(user);
 
+    let scopedServiceWarned = false;
     const handleErr = (label: string) => (err: unknown) => {
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      if (msg.includes('permission denied on the service') || msg.includes('client is offline')) {
+        if (!scopedServiceWarned) {
+          scopedServiceWarned = true;
+          console.warn(
+            'Sincronização Firestore (área protegida) indisponível: verifique a API Cloud Firestore no projecto Firebase.'
+          );
+        }
+        return;
+      }
       console.warn(`Aviso de sincronização (${label}):`, err);
     };
 

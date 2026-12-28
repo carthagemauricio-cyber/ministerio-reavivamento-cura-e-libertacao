@@ -207,7 +207,7 @@ export function LibraryPage() {
                       onClick={() => void handleDownload(docItem)}
                       className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-church-brown hover:bg-church-brown-soft text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
                     >
-                      <Download className="w-4 h-4 text-[#7FE0B0]" />
+                      <Download className="w-4 h-4 text-[#1C4FD6]" />
                       {t('common.download')}
                     </button>
                     {canPreviewInBrowser(docItem.fileType) && (

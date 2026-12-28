@@ -31,10 +31,10 @@ export function AboutPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16">
           <div className="lg:col-span-6 space-y-5">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#146C43] font-semibold">
+            <p className="text-xs uppercase tracking-[0.22em] text-[#1C4FD6] font-semibold">
               <Tx text={settings.slogan} />
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#123254] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#172033] leading-tight">
               {t('about.commitment')}
             </h2>
             <p className="text-base text-[#2B465F] leading-relaxed whitespace-pre-line">
@@ -44,15 +44,15 @@ export function AboutPage() {
               <button
                 type="button"
                 onClick={() => navigate('/nossa-historia')}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#123254] hover:bg-[#0B2239] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#172033] hover:bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
               >
                 {t('nav.history')}
-                <ArrowRight className="w-4 h-4 text-[#7FE0B0]" />
+                <ArrowRight className="w-4 h-4 text-[#1C4FD6]" />
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/pedido-de-oracao')}
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#146C43] hover:bg-[#0D4B2E] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-[#1C4FD6] hover:bg-[#163FB0] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
               >
                 {t('nav.prayerBtn')}
               </button>
@@ -60,7 +60,7 @@ export function AboutPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#D7E5E1]">
+            <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E8F0]">
               <MediaWithFallback
                 src={GENERATED_IMAGES.prayer}
                 alt={t('brand.name')}
@@ -75,13 +75,13 @@ export function AboutPage() {
             return (
               <article
                 key={sec.title}
-                className="bg-white border border-[#D7E5E1] rounded-xl p-7 sm:p-8"
+                className="bg-white border border-[#E2E8F0] rounded-xl p-7 sm:p-8"
               >
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-lg bg-[#F4F8F7] border border-[#D7E5E1] flex items-center justify-center text-[#146C43]">
+                  <div className="w-10 h-10 rounded-lg bg-[#F5F7FC] border border-[#E2E8F0] flex items-center justify-center text-[#1C4FD6]">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h3 className="font-serif text-2xl font-semibold text-[#123254]">
+                  <h3 className="font-serif text-2xl font-semibold text-[#172033]">
                     {sec.title}
                   </h3>
                 </div>

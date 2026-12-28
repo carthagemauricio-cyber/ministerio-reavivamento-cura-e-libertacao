@@ -40,20 +40,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={toast.id}
             role="status"
             className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl border bg-white shadow-lg ${
-              toast.type === 'success' ? 'border-[#146C43]' : 'border-red-300'
+              toast.type === 'success' ? 'border-[#15803D]/40' : 'border-[#B91C1C]/40'
             }`}
           >
             {toast.type === 'success' ? (
-              <CheckCircle2 className="w-5 h-5 text-[#146C43] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5" />
             ) : (
-              <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-[#B91C1C] shrink-0 mt-0.5" />
             )}
-            <p className="text-sm text-[#123254] flex-1 leading-snug">{toast.message}</p>
+            <p className="text-sm text-[#172033] flex-1 leading-snug">{toast.message}</p>
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Fechar notificação"
-              className="text-[#4B6378] hover:text-[#123254] p-0.5"
+              className="text-[#64748B] hover:text-[#172033] p-0.5"
             >
               <X className="w-4 h-4" />
             </button>

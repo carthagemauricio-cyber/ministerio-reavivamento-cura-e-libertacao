@@ -33,7 +33,20 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'carthagemauricio@gmail.com';
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'carthagemauricio@gmail.com';
+    }
+
+    function hasClaimSuperAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.superAdmin == true ||
+        request.auth.token.role == 'super_admin'
+      );
+    }
+
+    function hasClaimRole(roles) {
+      return isVerifiedUser() && (request.auth.token.role in roles);
     }
 
     function hasAdminDoc() {
@@ -45,23 +58,23 @@ service cloud.firestore {
     }
 
     function isSuperAdmin() {
-      return isBootstrappedAdmin() || (hasAdminDoc() && adminRole() == 'super_admin');
+      return isBootstrappedAdmin() || hasClaimSuperAdmin() || (hasAdminDoc() && adminRole() == 'super_admin');
     }
 
     function isGeneralAdmin() {
-      return isBootstrappedAdmin() || (hasAdminDoc() && adminRole() in ['super_admin', 'admin']);
+      return isSuperAdmin() || hasClaimRole(['admin']) || (hasAdminDoc() && adminRole() in ['super_admin', 'admin']);
     }
 
     function isContentManager() {
-      return isBootstrappedAdmin() || (hasAdminDoc() && adminRole() in ['super_admin', 'admin', 'content_manager', 'editor']);
+      return isGeneralAdmin() || hasClaimRole(['content_manager', 'editor']) || (hasAdminDoc() && adminRole() in ['super_admin', 'admin', 'content_manager', 'editor']);
     }
 
     function isFinancialAdmin() {
-      return isBootstrappedAdmin() || (hasAdminDoc() && adminRole() in ['super_admin', 'admin', 'financial_admin']);
+      return isGeneralAdmin() || hasClaimRole(['financial_admin']) || (hasAdminDoc() && adminRole() in ['super_admin', 'admin', 'financial_admin']);
     }
 
     function isAnyStaff() {
-      return isBootstrappedAdmin() || (hasAdminDoc() && adminRole() in ['super_admin', 'admin', 'content_manager', 'financial_admin', 'editor']);
+      return isContentManager() || isFinancialAdmin();
     }
 
     function isAdmin() {

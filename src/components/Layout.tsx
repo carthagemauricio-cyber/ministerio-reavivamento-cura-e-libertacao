@@ -144,7 +144,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => handleNav('/pedido-de-oracao')}
-              className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 bg-church-gold hover:bg-church-gold-dark text-white text-xs font-bold tracking-wider uppercase rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] shadow-sm"
+              className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 bg-[#FF7B22] hover:bg-[#EA6B15] text-[#172033] text-xs font-bold tracking-wider uppercase rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px] shadow-xs"
             >
               <HeartHandshake className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">{t('nav.prayerBtn')}</span>
@@ -188,7 +188,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => handleNav('/pedido-de-oracao')}
-                  className="w-full py-3 px-4 bg-church-gold text-white text-xs font-bold uppercase tracking-wider rounded-lg text-center min-h-[44px]"
+                  className="w-full py-3 px-4 bg-[#FF7B22] hover:bg-[#EA6B15] text-[#172033] text-xs font-bold uppercase tracking-wider rounded-lg text-center min-h-[44px]"
                 >
                   {t('nav.prayerBtn')}
                 </button>
@@ -197,7 +197,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   onClick={() => handleNav('/area-dos-membros')}
                   className="w-full py-3 px-4 bg-church-brown text-white text-xs font-bold uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 min-h-[44px]"
                 >
-                  <UserCheck className="w-4 h-4 text-emerald-300" />
+                  <UserCheck className="w-4 h-4 text-[#93C5FD]" />
                   {t('nav.memberArea')}
                 </button>
               </div>
@@ -221,7 +221,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 size="md"
                 variant="light"
               />
-              <p className="text-xs uppercase tracking-[0.2em] text-emerald-300 font-medium pt-1">
+              <p className="text-xs uppercase tracking-[0.2em] text-[#93C5FD] font-medium pt-1">
                 <Tx text={settings.slogan} />
               </p>
               <p className="text-sm text-white/80 leading-relaxed">
@@ -231,32 +231,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Links 1 */}
             <div>
-              <h3 className="font-serif text-lg font-semibold text-emerald-300 mb-4">
+              <h3 className="font-serif text-lg font-semibold text-[#93C5FD] mb-4">
                 {t('footer.navigation')}
               </h3>
               <ul className="space-y-2.5 text-sm text-white/80">
                 <li>
-                  <button type="button" onClick={() => handleNav('/sobre-nos')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/sobre-nos')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.about')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/nossa-historia')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/nossa-historia')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.history')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/ministerio')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/ministerio')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.ministries')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/cultos-e-eventos')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/cultos-e-eventos')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.events')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/testemunhos')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/testemunhos')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.testimonials')}
                   </button>
                 </li>
@@ -265,32 +265,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Links 2 */}
             <div>
-              <h3 className="font-serif text-lg font-semibold text-emerald-300 mb-4">
+              <h3 className="font-serif text-lg font-semibold text-[#93C5FD] mb-4">
                 {t('footer.services')}
               </h3>
               <ul className="space-y-2.5 text-sm text-white/80">
                 <li>
-                  <button type="button" onClick={() => handleNav('/area-dos-membros')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/area-dos-membros')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.memberArea')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/pregacoes')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/pregacoes')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.sermons')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/biblioteca-digital')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/biblioteca-digital')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.library')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/galeria')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/galeria')} className="hover:text-[#93C5FD] transition-colors">
                     {t('nav.gallery')}
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => handleNav('/pedido-de-oracao')} className="hover:text-emerald-300 transition-colors">
+                  <button type="button" onClick={() => handleNav('/pedido-de-oracao')} className="hover:text-[#93C5FD] transition-colors">
                     {t('prayer.title')}
                   </button>
                 </li>
@@ -299,20 +299,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Contacts */}
             <div className="space-y-4">
-              <h3 className="font-serif text-lg font-semibold text-emerald-300">
+              <h3 className="font-serif text-lg font-semibold text-[#93C5FD]">
                 {t('footer.contact')}
               </h3>
               <div className="space-y-2.5 text-sm text-white/80">
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-[#93C5FD] shrink-0 mt-0.5" />
                   <span><Tx text={settings.address} /></span>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-emerald-300 shrink-0" />
+                  <Phone className="w-4 h-4 text-[#93C5FD] shrink-0" />
                   <span className="tabular-nums">{settings.phone}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-emerald-300 shrink-0" />
+                  <Mail className="w-4 h-4 text-[#93C5FD] shrink-0" />
                   <span className="break-all">{settings.email}</span>
                 </div>
               </div>
@@ -325,7 +325,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Facebook"
-                      className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center text-white hover:border-emerald-300 hover:text-emerald-300 transition-colors"
+                      className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center text-white hover:border-[#93C5FD] hover:text-[#93C5FD] transition-colors"
                     >
                       <Facebook className="w-4 h-4" />
                     </a>
@@ -336,7 +336,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Instagram"
-                      className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center text-white hover:border-emerald-300 hover:text-emerald-300 transition-colors"
+                      className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center text-white hover:border-[#93C5FD] hover:text-[#93C5FD] transition-colors"
                     >
                       <Instagram className="w-4 h-4" />
                     </a>
@@ -347,7 +347,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="YouTube"
-                      className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center text-white hover:border-emerald-300 hover:text-emerald-300 transition-colors"
+                      className="w-9 h-9 rounded-lg border border-white/20 bg-white/10 flex items-center justify-center text-white hover:border-[#93C5FD] hover:text-[#93C5FD] transition-colors"
                     >
                       <Youtube className="w-4 h-4" />
                     </a>
@@ -365,14 +365,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => handleNav('/privacidade')}
-                className="hover:text-emerald-300 transition-colors"
+                className="hover:text-[#93C5FD] transition-colors"
               >
                 {t('nav.privacy')}
               </button>
               <button
                 type="button"
                 onClick={() => handleNav('/admin')}
-                className="inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 hover:text-emerald-300 transition-colors"
+                className="inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 hover:text-[#93C5FD] transition-colors"
               >
                 <Lock className="w-3.5 h-3.5" />
                 {t('nav.adminAccess')}

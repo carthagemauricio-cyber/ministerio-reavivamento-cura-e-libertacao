@@ -167,7 +167,7 @@ export function MemberHomeView({
   return (
     <div className="space-y-3">
       {/* Compact Header: Logo, Church Name, Welcome, Profile & Logout */}
-      <section className="bg-white border border-[#D7E5E1] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_1px_3px_rgba(23,32,51,0.05)]">
         <div className="flex items-center gap-3 min-w-0">
           <ChurchLogo
             logoUrl={settings.logoUrl}
@@ -177,10 +177,10 @@ export function MemberHomeView({
             showText={false}
           />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#146C43] truncate">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1C4FD6] truncate">
               <Tx text={settings.churchName} />
             </p>
-            <h2 className="text-base sm:text-lg font-semibold text-[#123254] leading-snug truncate">
+            <h2 className="text-base sm:text-lg font-semibold text-[#172033] leading-snug truncate">
               {firstName
                 ? lang === 'en'
                   ? `Welcome, ${firstName}`
@@ -190,7 +190,7 @@ export function MemberHomeView({
                 : 'Bem-vindo'}
             </h2>
             {memberName && memberName !== firstName && (
-              <p className="text-[11px] text-[#4B6378] truncate">{memberName}</p>
+              <p className="text-[11px] text-[#64748B] truncate">{memberName}</p>
             )}
           </div>
         </div>
@@ -199,15 +199,15 @@ export function MemberHomeView({
           <button
             type="button"
             onClick={() => onSelectTab('perfil')}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#F4F8F7] hover:bg-[#E9F5EE] border border-[#D7E5E1] text-[#123254] text-xs font-semibold rounded-lg min-h-[40px] whitespace-nowrap transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#C7D2FE] text-[#1C4FD6] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
           >
-            <User className="w-3.5 h-3.5 text-[#146C43] shrink-0" />
+            <User className="w-3.5 h-3.5 shrink-0" />
             <span>{t('portal.tab.profile')}</span>
           </button>
           <button
             type="button"
             onClick={onLogout}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#D7E5E1] hover:border-red-300 hover:bg-red-50 hover:text-red-700 text-[#4B6378] text-xs font-semibold rounded-lg min-h-[40px] whitespace-nowrap transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-[#E2E8F0] hover:border-[#B91C1C] hover:bg-red-50 hover:text-[#B91C1C] text-[#64748B] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{lang === 'en' ? 'Sign Out' : 'Sair'}</span>
@@ -220,17 +220,17 @@ export function MemberHomeView({
         <button
           type="button"
           onClick={() => onSelectTab('conversas')}
-          className={`rounded-xl border px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center ${
+          className={`rounded-xl border px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center shadow-[0_1px_2px_rgba(23,32,51,0.04)] ${
             unreadCount > 0
-              ? 'bg-[#E9F5EE] border-[#146C43]/50'
-              : 'bg-white border-[#D7E5E1] hover:border-[#146C43]'
+              ? 'bg-[#EEF2FF] border-[#1C4FD6]/40 hover:border-[#1C4FD6]'
+              : 'bg-white border-[#E2E8F0] hover:border-[#1C4FD6]'
           }`}
         >
-          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#4B6378] truncate">
-            <Bell className={`w-3 h-3 shrink-0 ${unreadCount > 0 ? 'text-[#146C43]' : 'text-[#4B6378]'}`} />
+          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#64748B] truncate">
+            <Bell className={`w-3 h-3 shrink-0 ${unreadCount > 0 ? 'text-[#C2510A]' : 'text-[#94A3B8]'}`} />
             <span className="truncate">{lang === 'en' ? 'Alerts' : 'Alertas'}</span>
           </span>
-          <span className={`font-mono text-base sm:text-lg font-bold tabular-nums leading-tight mt-0.5 ${unreadCount > 0 ? 'text-[#146C43]' : 'text-[#123254]'}`}>
+          <span className={`font-mono text-base sm:text-lg font-bold tabular-nums leading-tight mt-0.5 ${unreadCount > 0 ? 'text-[#C2510A]' : 'text-[#172033]'}`}>
             {unreadCount}
           </span>
         </button>
@@ -238,13 +238,13 @@ export function MemberHomeView({
         <button
           type="button"
           onClick={() => onSelectTab('avisos')}
-          className="bg-white border border-[#D7E5E1] hover:border-[#146C43] rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center"
+          className="bg-white border border-[#E2E8F0] hover:border-[#1C4FD6] rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center shadow-[0_1px_2px_rgba(23,32,51,0.04)]"
         >
-          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#4B6378] truncate">
-            <Megaphone className="w-3 h-3 shrink-0 text-[#146C43]" />
+          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#64748B] truncate">
+            <Megaphone className="w-3 h-3 shrink-0 text-[#1C4FD6]" />
             <span className="truncate">{t('portal.tab.announcements')}</span>
           </span>
-          <span className="font-mono text-base sm:text-lg font-bold text-[#123254] tabular-nums leading-tight mt-0.5">
+          <span className="font-mono text-base sm:text-lg font-bold text-[#172033] tabular-nums leading-tight mt-0.5">
             {publishedNoticesCount}
           </span>
         </button>
@@ -252,13 +252,13 @@ export function MemberHomeView({
         <button
           type="button"
           onClick={() => onSelectTab('eventos')}
-          className="bg-white border border-[#D7E5E1] hover:border-[#146C43] rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center"
+          className="bg-white border border-[#E2E8F0] hover:border-[#1C4FD6] rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center shadow-[0_1px_2px_rgba(23,32,51,0.04)]"
         >
-          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#4B6378] truncate">
-            <Calendar className="w-3 h-3 shrink-0 text-[#146C43]" />
+          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#64748B] truncate">
+            <Calendar className="w-3 h-3 shrink-0 text-[#1C4FD6]" />
             <span className="truncate">{t('portal.tab.events')}</span>
           </span>
-          <span className="font-mono text-base sm:text-lg font-bold text-[#123254] tabular-nums leading-tight mt-0.5">
+          <span className="font-mono text-base sm:text-lg font-bold text-[#172033] tabular-nums leading-tight mt-0.5">
             {upcomingEventsCount}
           </span>
         </button>
@@ -275,36 +275,36 @@ export function MemberHomeView({
                 key={card.tab}
                 type="button"
                 onClick={() => onSelectTab(card.tab)}
-                className={`group rounded-xl border p-2.5 sm:p-3 text-left transition-colors flex flex-col justify-between gap-1.5 min-h-[76px] sm:min-h-[82px] focus:outline-none focus:ring-2 focus:ring-[#146C43]/40 ${
+                className={`group rounded-xl border p-2.5 sm:p-3 text-left transition-all flex flex-col justify-between gap-1.5 min-h-[76px] sm:min-h-[82px] shadow-[0_1px_2px_rgba(23,32,51,0.04)] hover:shadow-[0_2px_8px_rgba(28,79,214,0.08)] focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]/35 ${
                   highlight
-                    ? 'bg-[#FAFDFC] border-[#146C43]/60 hover:border-[#146C43]'
-                    : 'bg-white border-[#D7E5E1] hover:border-[#146C43]'
+                    ? 'bg-[#EEF2FF]/70 border-[#1C4FD6]/50 hover:border-[#1C4FD6]'
+                    : 'bg-white border-[#E2E8F0] hover:border-[#1C4FD6]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#F4F8F7] border border-[#D7E5E1] group-hover:bg-[#E9F5EE] flex items-center justify-center text-[#146C43] shrink-0 transition-colors">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#F5F7FC] border border-[#E2E8F0] group-hover:bg-[#EEF2FF] group-hover:border-[#C7D2FE] flex items-center justify-center text-[#1C4FD6] shrink-0 transition-colors">
                     <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
                   {card.badge !== undefined ? (
                     <span
                       className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded tabular-nums shrink-0 ${
                         highlight
-                          ? 'bg-[#146C43] text-white'
-                          : 'bg-[#F4F8F7] text-[#123254] border border-[#D7E5E1]'
+                          ? 'bg-[#FF7B22] text-[#172033]'
+                          : 'bg-[#F5F7FC] text-[#172033] border border-[#E2E8F0]'
                       }`}
                     >
                       {card.badge}
                     </span>
                   ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-[#4B6378]/60 group-hover:text-[#146C43] shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 text-[#64748B]/60 group-hover:text-[#1C4FD6] shrink-0" />
                   )}
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-[13px] font-semibold text-[#123254] leading-tight truncate">
+                  <p className="text-xs sm:text-[13px] font-semibold text-[#172033] leading-tight truncate">
                     {card.title}
                   </p>
-                  <p className="text-[10px] sm:text-[11px] text-[#4B6378] leading-tight truncate mt-0.5">
+                  <p className="text-[10px] sm:text-[11px] text-[#64748B] leading-tight truncate mt-0.5">
                     {card.subtitle}
                   </p>
                 </div>

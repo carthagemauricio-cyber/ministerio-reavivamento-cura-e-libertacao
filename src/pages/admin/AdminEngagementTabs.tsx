@@ -81,8 +81,8 @@ export function AdminTestimonialsTab({
 
   return (
     <div className="space-y-8">
-      <form onSubmit={(e) => void handleCreate(e)} className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
-        <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+      <form onSubmit={(e) => void handleCreate(e)} className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+        <h2 className="font-serif text-2xl font-semibold text-[#172033]">
           Adicionar Novo Testemunho
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -92,19 +92,19 @@ export function AdminTestimonialsTab({
             value={authorName}
             onChange={(e) => setAuthorName(e.target.value)}
             placeholder="Nome do autor"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
             value={authorLocation}
             onChange={(e) => setAuthorLocation(e.target.value)}
             placeholder="Localidade (opcional)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as TestimonialCategory)}
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           >
             {TESTIMONIAL_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -119,7 +119,7 @@ export function AdminTestimonialsTab({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Título"
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
         <textarea
           required
@@ -128,24 +128,24 @@ export function AdminTestimonialsTab({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Texto do testemunho..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           <Plus className="w-4 h-4" />
           Publicar Testemunho
         </button>
       </form>
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl divide-y divide-[#D7E5E1]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0]">
         {testimonials.map((t) => (
           <div key={t.id} className="p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-[#146C43]">
+              <p className="text-xs font-semibold text-[#1C4FD6]">
                 {t.category} · Estado:{' '}
-                <span className="text-[#123254]">
+                <span className="text-[#172033]">
                   {t.status === 'pending'
                     ? 'Pendente de Aprovação'
                     : t.status === 'approved'
@@ -153,9 +153,9 @@ export function AdminTestimonialsTab({
                     : 'Rejeitado'}
                 </span>
               </p>
-              <p className="font-serif text-lg font-semibold text-[#123254]">{t.title}</p>
+              <p className="font-serif text-lg font-semibold text-[#172033]">{t.title}</p>
               <p className="text-sm text-[#2B465F]">{t.content}</p>
-              <p className="text-xs text-[#4B6378]">
+              <p className="text-xs text-[#64748B]">
                 Por {t.authorName} {t.authorLocation ? `(${t.authorLocation})` : ''}
               </p>
             </div>
@@ -165,7 +165,7 @@ export function AdminTestimonialsTab({
                   <button
                     type="button"
                     onClick={() => void handleModerate(t, 'approved')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#123254] text-white rounded-lg text-xs font-medium"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#172033] text-white rounded-lg text-xs font-medium"
                   >
                     <Check className="w-3.5 h-3.5" />
                     Aprovar
@@ -175,7 +175,7 @@ export function AdminTestimonialsTab({
                   <button
                     type="button"
                     onClick={() => void handleModerate(t, 'rejected')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#D7E5E1] rounded-lg text-xs font-medium"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E2E8F0] rounded-lg text-xs font-medium"
                   >
                     <X className="w-3.5 h-3.5" />
                     Rejeitar
@@ -218,33 +218,33 @@ export function AdminPrayerRequestsTab({
   const [notesMap, setNotesMap] = useState<Record<string, string>>({});
 
   return (
-    <div className="bg-white border border-[#D7E5E1] rounded-xl overflow-hidden">
-      <div className="px-6 py-4 border-b border-[#D7E5E1]">
-        <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+    <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+      <div className="px-6 py-4 border-b border-[#E2E8F0]">
+        <h2 className="font-serif text-2xl font-semibold text-[#172033]">
           Pedidos de Oração Recebidos ({requests.length})
         </h2>
-        <p className="text-xs text-[#4B6378] mt-1">
+        <p className="text-xs text-[#64748B] mt-1">
           Acesso restrito a administradores autorizados.
         </p>
       </div>
 
       {requests.length === 0 ? (
-        <div className="p-10 text-center text-sm text-[#4B6378]">
+        <div className="p-10 text-center text-sm text-[#64748B]">
           Nenhum pedido de oração registado até ao momento.
         </div>
       ) : (
-        <div className="divide-y divide-[#D7E5E1]">
+        <div className="divide-y divide-[#E2E8F0]">
           {requests.map((req) => (
             <div key={req.id} className="p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs text-[#4B6378] flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-[#123254]">
+                <div className="text-xs text-[#64748B] flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-[#172033]">
                     {req.fullName || 'Anónimo'}
                   </span>
                   {req.phone && <span>· {req.phone}</span>}
                   {req.email && <span>· {req.email}</span>}
                   {req.isConfidential && (
-                    <span className="inline-flex items-center gap-1 text-[#146C43] font-semibold">
+                    <span className="inline-flex items-center gap-1 text-[#1C4FD6] font-semibold">
                       <Lock className="w-3 h-3" /> Confidencial
                     </span>
                   )}
@@ -267,7 +267,7 @@ export function AdminPrayerRequestsTab({
                       showToast('Erro ao actualizar estado do pedido.', 'error');
                     }
                   }}
-                  className="px-3 py-1.5 bg-[#F4F8F7] border border-[#D7E5E1] rounded-lg text-xs font-semibold text-[#123254]"
+                  className="px-3 py-1.5 bg-[#F5F7FC] border border-[#E2E8F0] rounded-lg text-xs font-semibold text-[#172033]"
                 >
                   <option value="new">Novo</option>
                   <option value="praying">Em Oração</option>
@@ -275,7 +275,7 @@ export function AdminPrayerRequestsTab({
                 </select>
               </div>
 
-              <p className="text-sm text-[#123254] leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-[#172033] leading-relaxed whitespace-pre-line">
                 {req.requestText}
               </p>
 
@@ -285,7 +285,7 @@ export function AdminPrayerRequestsTab({
                   value={notesMap[req.id] ?? (req.adminNotes || '')}
                   onChange={(e) => setNotesMap({ ...notesMap, [req.id]: e.target.value })}
                   placeholder="Notas pastorais internas..."
-                  className="flex-1 px-3 py-2 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-xs"
+                  className="flex-1 px-3 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-xs"
                 />
                 <button
                   type="button"
@@ -301,7 +301,7 @@ export function AdminPrayerRequestsTab({
                       showToast('Erro ao guardar nota pastoral.', 'error');
                     }
                   }}
-                  className="px-4 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg"
+                  className="px-4 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg"
                 >
                   Guardar Nota
                 </button>
@@ -377,58 +377,58 @@ export function AdminContactsTab({
 
   return (
     <div className="space-y-8">
-      <form onSubmit={(e) => void handleSave(e)} className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
-        <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+      <form onSubmit={(e) => void handleSave(e)} className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+        <h2 className="font-serif text-2xl font-semibold text-[#172033]">
           Contactos Oficiais e Redes Sociais
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Endereço Físico</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Endereço Físico</label>
             <input
               type="text"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Telefone</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Telefone</label>
             <input
               type="text"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Número WhatsApp (com indicativo, ex.: 25884...)</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Número WhatsApp (com indicativo, ex.: 25884...)</label>
             <input
               type="text"
               value={form.whatsapp}
               onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">E-mail Oficial</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">E-mail Oficial</label>
             <input
               type="text"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#123254] mb-1">Ligação ou URL de incorporação do Google Maps</label>
+          <label className="block text-xs font-semibold text-[#172033] mb-1">Ligação ou URL de incorporação do Google Maps</label>
           <input
             type="text"
             value={form.mapsLocation}
             onChange={(e) => setForm({ ...form, mapsLocation: e.target.value })}
             placeholder="https://maps.google.com/..."
-            className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
@@ -438,50 +438,50 @@ export function AdminContactsTab({
             value={form.facebookUrl}
             onChange={(e) => setForm({ ...form, facebookUrl: e.target.value })}
             placeholder="URL da página Facebook"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
             value={form.instagramUrl}
             onChange={(e) => setForm({ ...form, instagramUrl: e.target.value })}
             placeholder="URL do Instagram"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
             value={form.youtubeUrl}
             onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
             placeholder="URL do canal YouTube"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           <Save className="w-4 h-4" />
           Guardar Contactos
         </button>
       </form>
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#D7E5E1]">
-          <h3 className="font-serif text-xl font-semibold text-[#123254]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#E2E8F0]">
+          <h3 className="font-serif text-xl font-semibold text-[#172033]">
             Mensagens Recebidas ({messages.length})
           </h3>
         </div>
         {messages.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#4B6378]">
+          <div className="p-8 text-center text-sm text-[#64748B]">
             Nenhuma mensagem recebida até ao momento.
           </div>
         ) : (
-          <div className="divide-y divide-[#D7E5E1]">
+          <div className="divide-y divide-[#E2E8F0]">
             {messages.map((m) => (
               <div key={m.id} className="p-5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs text-[#4B6378]">
-                    <strong className="text-[#123254]">{m.name}</strong> · {m.email}{' '}
+                  <p className="text-xs text-[#64748B]">
+                    <strong className="text-[#172033]">{m.name}</strong> · {m.email}{' '}
                     {m.phone ? `· ${m.phone}` : ''} · {formatDisplayDatePt(m.createdAt)}
                   </p>
                   <div className="flex items-center gap-2">
@@ -495,7 +495,7 @@ export function AdminContactsTab({
                           showToast('Erro ao actualizar estado da mensagem.', 'error');
                         }
                       }}
-                      className="px-2.5 py-1 bg-[#F4F8F7] border border-[#D7E5E1] rounded text-xs"
+                      className="px-2.5 py-1 bg-[#F5F7FC] border border-[#E2E8F0] rounded text-xs"
                     >
                       <option value="unread">Não Lida</option>
                       <option value="read">Lida</option>
@@ -518,7 +518,7 @@ export function AdminContactsTab({
                     </button>
                   </div>
                 </div>
-                <p className="font-serif text-lg font-semibold text-[#123254]">{m.subject}</p>
+                <p className="font-serif text-lg font-semibold text-[#172033]">{m.subject}</p>
                 <p className="text-sm text-[#2B465F]">{m.message}</p>
               </div>
             ))}
@@ -610,7 +610,7 @@ export function AdminUsersTab({
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
           >
             <UserPlus className="w-4 h-4" />
             Adicionar Administrador
@@ -618,18 +618,18 @@ export function AdminUsersTab({
         </form>
       )}
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
-        <h3 className="font-serif text-xl font-semibold text-[#123254]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+        <h3 className="font-serif text-xl font-semibold text-[#172033]">
           Administradores Registados
         </h3>
-        <div className="divide-y divide-[#D7E5E1]">
+        <div className="divide-y divide-[#E2E8F0]">
           {admins.map((a) => (
             <div key={a.uid} className="py-3 flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-[#123254]">
-                  {a.name} · <span className="text-[#146C43]">{a.role}</span>
+                <p className="text-sm font-semibold text-[#172033]">
+                  {a.name} · <span className="text-[#1C4FD6]">{a.role}</span>
                 </p>
-                <p className="text-xs text-[#4B6378] font-mono">
+                <p className="text-xs text-[#64748B] font-mono">
                   {a.email} · {a.uid}
                 </p>
               </div>

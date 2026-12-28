@@ -87,40 +87,40 @@ export function AdminOverviewTab({
               key={st.label}
               type="button"
               onClick={() => onNavigateTab(st.tab)}
-              className="text-left bg-white border border-[#D7E5E1] hover:border-[#146C43] rounded-xl p-5 transition-colors"
+              className="text-left bg-white border border-[#E2E8F0] hover:border-[#1C4FD6] rounded-xl p-5 transition-colors"
             >
-              <Icon className="w-5 h-5 text-[#146C43] mb-3" />
-              <p className="font-mono text-3xl font-semibold text-[#123254] tabular-nums">
+              <Icon className="w-5 h-5 text-[#1C4FD6] mb-3" />
+              <p className="font-mono text-3xl font-semibold text-[#172033] tabular-nums">
                 {st.value}
               </p>
-              <p className="text-xs text-[#4B6378] mt-1">{st.label}</p>
+              <p className="text-xs text-[#64748B] mt-1">{st.label}</p>
             </button>
           );
         })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#D7E5E1] rounded-xl p-6">
-          <h3 className="font-serif text-xl font-semibold text-[#123254] mb-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6">
+          <h3 className="font-serif text-xl font-semibold text-[#172033] mb-4">
             Atenção Prioritária
           </h3>
           <div className="space-y-3 text-sm">
-            <div className="flex items-center justify-between py-2 border-b border-[#D7E5E1]">
+            <div className="flex items-center justify-between py-2 border-b border-[#E2E8F0]">
               <span className="text-[#2B465F]">Novos pedidos de oração por acompanhar</span>
               <button
                 type="button"
                 onClick={() => onNavigateTab('inbox')}
-                className="font-mono font-semibold text-[#123254] hover:text-[#146C43] tabular-nums"
+                className="font-mono font-semibold text-[#172033] hover:text-[#1C4FD6] tabular-nums"
               >
                 {newPrayers} →
               </button>
             </div>
-            <div className="flex items-center justify-between py-2 border-b border-[#D7E5E1]">
+            <div className="flex items-center justify-between py-2 border-b border-[#E2E8F0]">
               <span className="text-[#2B465F]">Testemunhos pendentes de aprovação</span>
               <button
                 type="button"
                 onClick={() => onNavigateTab('testimonials')}
-                className="font-mono font-semibold text-[#123254] hover:text-[#146C43] tabular-nums"
+                className="font-mono font-semibold text-[#172033] hover:text-[#1C4FD6] tabular-nums"
               >
                 {pendingTestimonials} →
               </button>
@@ -128,26 +128,26 @@ export function AdminOverviewTab({
           </div>
         </div>
 
-        <div className="bg-white border border-[#D7E5E1] rounded-xl p-6">
-          <h3 className="font-serif text-xl font-semibold text-[#123254] mb-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6">
+          <h3 className="font-serif text-xl font-semibold text-[#172033] mb-4">
             Carregamentos Recentes na Biblioteca
           </h3>
           {recentUploads.length === 0 ? (
-            <p className="text-sm text-[#4B6378]">
+            <p className="text-sm text-[#64748B]">
               Nenhum documento carregado recentemente.
             </p>
           ) : (
-            <div className="divide-y divide-[#D7E5E1]">
+            <div className="divide-y divide-[#E2E8F0]">
               {recentUploads.map((docItem) => (
                 <div key={docItem.id} className="py-2.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#123254] truncate">{docItem.title}</p>
-                    <p className="text-xs text-[#4B6378] font-mono tabular-nums">
+                    <p className="text-sm font-medium text-[#172033] truncate">{docItem.title}</p>
+                    <p className="text-xs text-[#64748B] font-mono tabular-nums">
                       {docItem.fileType} · {formatFileSize(docItem.fileSize)} ·{' '}
                       {formatDisplayDatePt(docItem.createdAt)}
                     </p>
                   </div>
-                  <span className="text-xs font-medium text-[#146C43] shrink-0">
+                  <span className="text-xs font-medium text-[#1C4FD6] shrink-0">
                     {docItem.visibility === 'public'
                       ? 'Público'
                       : docItem.visibility === 'members'
@@ -206,35 +206,35 @@ export function AdminGeneralSettingsTab({
 
   return (
     <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
-      <div className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
-        <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+        <h2 className="font-serif text-2xl font-semibold text-[#172033]">
           Identidade e Página Inicial
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Nome da Igreja</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Nome da Igreja</label>
             <input
               type="text"
               value={form.churchName}
               onChange={(e) => setForm({ ...form, churchName: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Slogan Principal</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Slogan Principal</label>
             <input
               type="text"
               value={form.slogan}
               onChange={(e) => setForm({ ...form, slogan: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">
+            <label className="block text-xs font-semibold text-[#172033] mb-1">
               Logótipo Oficial (URL ou carregar ficheiro PNG/JPG)
             </label>
             <div className="flex gap-2">
@@ -243,9 +243,9 @@ export function AdminGeneralSettingsTab({
                 value={form.logoUrl}
                 onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
                 placeholder="Deixe vazio para usar o emblema oficial ou carregue o ficheiro"
-                className="flex-1 px-3 py-2 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+                className="flex-1 px-3 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
               />
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 Carregar
                 <input
@@ -262,7 +262,7 @@ export function AdminGeneralSettingsTab({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">
+            <label className="block text-xs font-semibold text-[#172033] mb-1">
               Imagem do Banner Principal (Hero)
             </label>
             <div className="flex gap-2">
@@ -270,9 +270,9 @@ export function AdminGeneralSettingsTab({
                 type="text"
                 value={form.heroImageUrl}
                 onChange={(e) => setForm({ ...form, heroImageUrl: e.target.value })}
-                className="flex-1 px-3 py-2 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+                className="flex-1 px-3 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
               />
-              <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg cursor-pointer shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 Carregar
                 <input
@@ -290,135 +290,135 @@ export function AdminGeneralSettingsTab({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#123254] mb-1">Título Principal (Hero)</label>
+          <label className="block text-xs font-semibold text-[#172033] mb-1">Título Principal (Hero)</label>
           <input
             type="text"
             value={form.heroHeadline}
             onChange={(e) => setForm({ ...form, heroHeadline: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#123254] mb-1">Texto de Apoio (Hero)</label>
+          <label className="block text-xs font-semibold text-[#172033] mb-1">Texto de Apoio (Hero)</label>
           <textarea
             rows={2}
             value={form.heroSubheadline}
             onChange={(e) => setForm({ ...form, heroSubheadline: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Versículo Bíblico em Destaque</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Versículo Bíblico em Destaque</label>
             <textarea
               rows={2}
               value={form.verseText}
               onChange={(e) => setForm({ ...form, verseText: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Referência Bíblica</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Referência Bíblica</label>
             <input
               type="text"
               value={form.verseReference}
               onChange={(e) => setForm({ ...form, verseReference: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#123254] mb-1">Texto da Missão</label>
+          <label className="block text-xs font-semibold text-[#172033] mb-1">Texto da Missão</label>
           <textarea
             rows={3}
             value={form.missionText}
             onChange={(e) => setForm({ ...form, missionText: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#123254] mb-1">Resumo Sobre o Ministério (Página Inicial)</label>
+          <label className="block text-xs font-semibold text-[#172033] mb-1">Resumo Sobre o Ministério (Página Inicial)</label>
           <textarea
             rows={3}
             value={form.aboutSummary}
             onChange={(e) => setForm({ ...form, aboutSummary: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
       </div>
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
-        <h3 className="font-serif text-2xl font-semibold text-[#123254]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+        <h3 className="font-serif text-2xl font-semibold text-[#172033]">
           Conteúdos de Sobre Nós e Privacidade
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Quem Somos</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Quem Somos</label>
             <textarea
               rows={4}
               value={form.whoWeAre}
               onChange={(e) => setForm({ ...form, whoWeAre: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">A Nossa Visão</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">A Nossa Visão</label>
             <textarea
               rows={4}
               value={form.visionText}
               onChange={(e) => setForm({ ...form, visionText: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">Valores Cristãos</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">Valores Cristãos</label>
             <textarea
               rows={4}
               value={form.valuesText}
               onChange={(e) => setForm({ ...form, valuesText: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1">As Nossas Crenças</label>
+            <label className="block text-xs font-semibold text-[#172033] mb-1">As Nossas Crenças</label>
             <textarea
               rows={4}
               value={form.beliefsText}
               onChange={(e) => setForm({ ...form, beliefsText: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#123254] mb-1">Compromisso com o Evangelho</label>
+          <label className="block text-xs font-semibold text-[#172033] mb-1">Compromisso com o Evangelho</label>
           <textarea
             rows={2}
             value={form.gospelCommitment}
             onChange={(e) => setForm({ ...form, gospelCommitment: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#123254] mb-1">Política de Privacidade</label>
+          <label className="block text-xs font-semibold text-[#172033] mb-1">Política de Privacidade</label>
           <textarea
             rows={3}
             value={form.privacyPolicy}
             onChange={(e) => setForm({ ...form, privacyPolicy: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#146C43] hover:bg-[#0D4B2E] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[44px]"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#1C4FD6] hover:bg-[#163FB0] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[44px]"
         >
           <Save className="w-4 h-4" />
           {saving ? 'A guardar...' : 'Guardar Todas as Alterações'}
@@ -501,8 +501,8 @@ export function AdminHistoryTab({
 
   return (
     <div className="space-y-8">
-      <div className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
-        <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
+        <h2 className="font-serif text-2xl font-semibold text-[#172033]">
           Narrativa Geral da História
         </h2>
         <textarea
@@ -510,20 +510,20 @@ export function AdminHistoryTab({
           value={intro}
           onChange={(e) => setIntro(e.target.value)}
           placeholder="Introdução da história da igreja..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
         <textarea
           rows={3}
           value={futureVision}
           onChange={(e) => setFutureVision(e.target.value)}
           placeholder="Missão actual e visão futura..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
         <button
           type="button"
           onClick={() => void handleSaveIntro()}
           disabled={savingIntro}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123254] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           <Save className="w-4 h-4" />
           Guardar Narrativa
@@ -532,14 +532,14 @@ export function AdminHistoryTab({
 
       <form
         onSubmit={(e) => void handleSaveMilestone(e)}
-        className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4"
+        className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-serif text-xl font-semibold text-[#123254]">
+          <h3 className="font-serif text-xl font-semibold text-[#172033]">
             {editing ? 'Editar Marco Histórico' : 'Adicionar Marco na Linha Temporal'}
           </h3>
           {editing && (
-            <button type="button" onClick={resetMilestoneForm} className="text-xs text-[#4B6378]">
+            <button type="button" onClick={resetMilestoneForm} className="text-xs text-[#64748B]">
               Cancelar
             </button>
           )}
@@ -551,7 +551,7 @@ export function AdminHistoryTab({
             value={yearOrDate}
             onChange={(e) => setYearOrDate(e.target.value)}
             placeholder="Ano ou Data (ex.: Março de 2018)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
@@ -559,7 +559,7 @@ export function AdminHistoryTab({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Título do Marco"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="number"
@@ -567,7 +567,7 @@ export function AdminHistoryTab({
             value={order}
             onChange={(e) => setOrder(Number(e.target.value))}
             placeholder="Ordem"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm tabular-nums"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm tabular-nums"
           />
         </div>
         <div className="flex gap-2">
@@ -576,9 +576,9 @@ export function AdminHistoryTab({
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
             placeholder="URL da fotografia (ou carregue ao lado)"
-            className="flex-1 px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="flex-1 px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
-          <label className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg cursor-pointer">
             <Upload className="w-3.5 h-3.5" />
             Foto
             <input
@@ -605,26 +605,26 @@ export function AdminHistoryTab({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Descrição detalhada deste momento histórico..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           <Plus className="w-4 h-4" />
           Guardar Marco
         </button>
       </form>
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl divide-y divide-[#D7E5E1]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0]">
         {milestones.map((m) => (
           <div key={m.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-[#146C43]">
+              <p className="text-xs font-semibold text-[#1C4FD6]">
                 #{m.order} · {m.yearOrDate} {m.isPlaceholder ? '(Modelo Editável)' : ''}
               </p>
-              <p className="font-serif text-lg font-semibold text-[#123254]">{m.title}</p>
-              <p className="text-xs text-[#4B6378] line-clamp-2 mt-1">{m.description}</p>
+              <p className="font-serif text-lg font-semibold text-[#172033]">{m.title}</p>
+              <p className="text-xs text-[#64748B] line-clamp-2 mt-1">{m.description}</p>
             </div>
             <div className="flex gap-2 shrink-0">
               <button
@@ -637,7 +637,7 @@ export function AdminHistoryTab({
                   setImageUrl(m.imageUrl || '');
                   setOrder(m.order);
                 }}
-                className="px-3 py-1.5 border border-[#D7E5E1] rounded-lg text-xs font-medium"
+                className="px-3 py-1.5 border border-[#E2E8F0] rounded-lg text-xs font-medium"
               >
                 <Edit2 className="w-3.5 h-3.5 inline mr-1" />
                 Editar
@@ -714,13 +714,13 @@ export function AdminMinistriesTab({
 
   return (
     <div className="space-y-8">
-      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
+      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+          <h2 className="font-serif text-2xl font-semibold text-[#172033]">
             {editing ? 'Editar Ministério' : 'Adicionar Ministério ou Liderança'}
           </h2>
           {editing && (
-            <button type="button" onClick={reset} className="text-xs text-[#4B6378]">
+            <button type="button" onClick={reset} className="text-xs text-[#64748B]">
               Cancelar
             </button>
           )}
@@ -732,12 +732,12 @@ export function AdminMinistriesTab({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nome do Ministério"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as MinistryCategory)}
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           >
             {Object.entries(MINISTRY_CATEGORY_LABELS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -751,7 +751,7 @@ export function AdminMinistriesTab({
             value={order}
             onChange={(e) => setOrder(Number(e.target.value))}
             placeholder="Ordem"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm tabular-nums"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm tabular-nums"
           />
         </div>
 
@@ -761,14 +761,14 @@ export function AdminMinistriesTab({
             value={leaderName}
             onChange={(e) => setLeaderName(e.target.value)}
             placeholder="Responsável (opcional)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
             value={contactInfo}
             onChange={(e) => setContactInfo(e.target.value)}
             placeholder="Contacto (opcional)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <div className="flex gap-2">
             <input
@@ -776,9 +776,9 @@ export function AdminMinistriesTab({
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="URL da foto"
-              className="flex-1 px-3 py-2 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="flex-1 px-3 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
-            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg cursor-pointer">
+            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               Foto
               <input
@@ -807,27 +807,27 @@ export function AdminMinistriesTab({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Descrição das actividades e propósito do ministério..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           <Plus className="w-4 h-4" />
           Guardar Ministério
         </button>
       </form>
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl divide-y divide-[#D7E5E1]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0]">
         {ministries.map((m) => (
           <div key={m.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-[#146C43]">
+              <p className="text-xs font-semibold text-[#1C4FD6]">
                 {MINISTRY_CATEGORY_LABELS[m.category]} {m.isPlaceholder ? '· (Modelo Editável)' : ''}
               </p>
-              <p className="font-serif text-lg font-semibold text-[#123254]">{m.name}</p>
-              {m.leaderName && <p className="text-xs text-[#4B6378]">Responsável: {m.leaderName}</p>}
+              <p className="font-serif text-lg font-semibold text-[#172033]">{m.name}</p>
+              {m.leaderName && <p className="text-xs text-[#64748B]">Responsável: {m.leaderName}</p>}
             </div>
             <div className="flex gap-2 shrink-0">
               <button
@@ -842,7 +842,7 @@ export function AdminMinistriesTab({
                   setImageUrl(m.imageUrl || '');
                   setOrder(m.order);
                 }}
-                className="px-3 py-1.5 border border-[#D7E5E1] rounded-lg text-xs font-medium"
+                className="px-3 py-1.5 border border-[#E2E8F0] rounded-lg text-xs font-medium"
               >
                 Editar
               </button>
@@ -935,13 +935,13 @@ export function AdminEventsTab({
 
   return (
     <div className="space-y-8">
-      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
+      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+          <h2 className="font-serif text-2xl font-semibold text-[#172033]">
             {editing ? 'Editar Culto ou Evento' : 'Criar Novo Culto ou Evento'}
           </h2>
           {editing && (
-            <button type="button" onClick={reset} className="text-xs text-[#4B6378]">
+            <button type="button" onClick={reset} className="text-xs text-[#64748B]">
               Cancelar
             </button>
           )}
@@ -954,12 +954,12 @@ export function AdminEventsTab({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Título do culto ou evento"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <select
             value={eventType}
             onChange={(e) => setEventType(e.target.value as EventType)}
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           >
             {Object.entries(EVENT_TYPE_LABELS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -970,7 +970,7 @@ export function AdminEventsTab({
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as EventStatus)}
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           >
             {Object.entries(EVENT_STATUS_LABELS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -987,7 +987,7 @@ export function AdminEventsTab({
             value={date}
             onChange={(e) => setDate(e.target.value)}
             placeholder="Data ou dia (ex.: Todos os Domingos)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
@@ -995,7 +995,7 @@ export function AdminEventsTab({
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
             placeholder="Hora de início (ex.: 09:00)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
@@ -1003,7 +1003,7 @@ export function AdminEventsTab({
             value={location}
             onChange={(e) => setLocation(e.target.value)}
             placeholder="Localização"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
@@ -1014,9 +1014,9 @@ export function AdminEventsTab({
               value={bannerUrl}
               onChange={(e) => setBannerUrl(e.target.value)}
               placeholder="URL da imagem de banner"
-              className="flex-1 px-3 py-2 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="flex-1 px-3 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
-            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg cursor-pointer">
+            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               Banner
               <input
@@ -1042,7 +1042,7 @@ export function AdminEventsTab({
             value={registrationInfo}
             onChange={(e) => setRegistrationInfo(e.target.value)}
             placeholder="Informação de inscrição ou participação (opcional)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
@@ -1052,28 +1052,28 @@ export function AdminEventsTab({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Descrição completa do culto ou evento..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           <Plus className="w-4 h-4" />
           Guardar Evento
         </button>
       </form>
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl divide-y divide-[#D7E5E1]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0]">
         {events.map((ev) => (
           <div key={ev.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-[#146C43]">
+              <p className="text-xs font-semibold text-[#1C4FD6]">
                 {EVENT_TYPE_LABELS[ev.eventType]} · {EVENT_STATUS_LABELS[ev.status]}{' '}
                 {ev.isPlaceholder ? '· (Modelo Editável)' : ''}
               </p>
-              <p className="font-serif text-lg font-semibold text-[#123254]">{ev.title}</p>
-              <p className="text-xs text-[#4B6378] tabular-nums">
+              <p className="font-serif text-lg font-semibold text-[#172033]">{ev.title}</p>
+              <p className="text-xs text-[#64748B] tabular-nums">
                 {ev.date} · {ev.startTime} · {ev.location}
               </p>
             </div>
@@ -1093,7 +1093,7 @@ export function AdminEventsTab({
                   setStatus(ev.status);
                   setIsFeatured(ev.isFeatured);
                 }}
-                className="px-3 py-1.5 border border-[#D7E5E1] rounded-lg text-xs font-medium"
+                className="px-3 py-1.5 border border-[#E2E8F0] rounded-lg text-xs font-medium"
               >
                 Editar
               </button>
@@ -1185,13 +1185,13 @@ export function AdminSermonsTab({
 
   return (
     <div className="space-y-8">
-      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
+      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+          <h2 className="font-serif text-2xl font-semibold text-[#172033]">
             {editing ? 'Editar Pregação ou Ensino' : 'Publicar Pregação ou Ensino'}
           </h2>
           {editing && (
-            <button type="button" onClick={reset} className="text-xs text-[#4B6378]">
+            <button type="button" onClick={reset} className="text-xs text-[#64748B]">
               Cancelar
             </button>
           )}
@@ -1204,12 +1204,12 @@ export function AdminSermonsTab({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Título da pregação"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as SermonCategory)}
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           >
             {Object.entries(SERMON_CATEGORY_LABELS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -1226,7 +1226,7 @@ export function AdminSermonsTab({
             value={preacher}
             onChange={(e) => setPreacher(e.target.value)}
             placeholder="Nome do pregador"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
@@ -1234,7 +1234,7 @@ export function AdminSermonsTab({
             value={date}
             onChange={(e) => setDate(e.target.value)}
             placeholder="Data (ex.: 15 Dez 2026)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
           <input
             type="text"
@@ -1242,7 +1242,7 @@ export function AdminSermonsTab({
             value={bibleReference}
             onChange={(e) => setBibleReference(e.target.value)}
             placeholder="Referência bíblica (ex.: João 3:16)"
-            className="px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+            className="px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
           />
         </div>
 
@@ -1253,9 +1253,9 @@ export function AdminSermonsTab({
               value={thumbnailUrl}
               onChange={(e) => setThumbnailUrl(e.target.value)}
               placeholder="URL da miniatura (capa)"
-              className="flex-1 px-3 py-2 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="flex-1 px-3 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
-            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg cursor-pointer">
+            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               Capa
               <input
@@ -1283,9 +1283,9 @@ export function AdminSermonsTab({
               value={mediaUrl}
               onChange={(e) => setMediaUrl(e.target.value)}
               placeholder="URL de vídeo/YouTube ou MP3 (ou carregue)"
-              className="flex-1 px-3 py-2 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="flex-1 px-3 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
-            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#123254] text-white text-xs font-semibold rounded-lg cursor-pointer">
+            <label className="inline-flex items-center gap-1 px-3 py-2 bg-[#172033] text-white text-xs font-semibold rounded-lg cursor-pointer">
               <Upload className="w-3.5 h-3.5" />
               Áudio/Vídeo
               <input
@@ -1314,7 +1314,7 @@ export function AdminSermonsTab({
           value={downloadUrl}
           onChange={(e) => setDownloadUrl(e.target.value)}
           placeholder="URL de descarregamento (opcional: PDF de esboço ou ficheiro áudio)"
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
 
         <textarea
@@ -1323,7 +1323,7 @@ export function AdminSermonsTab({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Resumo da mensagem..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
 
         <textarea
@@ -1331,27 +1331,27 @@ export function AdminSermonsTab({
           value={contentText}
           onChange={(e) => setContentText(e.target.value)}
           placeholder="Texto completo da pregação, estudo ou devocional (opcional)..."
-          className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+          className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
         />
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
         >
           <Plus className="w-4 h-4" />
           Publicar Pregação
         </button>
       </form>
 
-      <div className="bg-white border border-[#D7E5E1] rounded-xl divide-y divide-[#D7E5E1]">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0]">
         {sermons.map((s) => (
           <div key={s.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold text-[#146C43]">
+              <p className="text-xs font-semibold text-[#1C4FD6]">
                 {SERMON_CATEGORY_LABELS[s.category]} · {s.date}
               </p>
-              <p className="font-serif text-lg font-semibold text-[#123254]">{s.title}</p>
-              <p className="text-xs text-[#4B6378]">
+              <p className="font-serif text-lg font-semibold text-[#172033]">{s.title}</p>
+              <p className="text-xs text-[#64748B]">
                 {s.preacher} · {s.bibleReference}
               </p>
             </div>
@@ -1371,7 +1371,7 @@ export function AdminSermonsTab({
                   setMediaUrl(s.mediaUrl || '');
                   setDownloadUrl(s.downloadUrl || '');
                 }}
-                className="px-3 py-1.5 border border-[#D7E5E1] rounded-lg text-xs font-medium"
+                className="px-3 py-1.5 border border-[#E2E8F0] rounded-lg text-xs font-medium"
               >
                 Editar
               </button>

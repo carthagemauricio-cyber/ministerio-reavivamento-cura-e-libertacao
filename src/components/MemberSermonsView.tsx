@@ -40,13 +40,13 @@ export function MemberSermonsView() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="w-4 h-4 text-[#4B6378] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('common.search')}
-            className="w-full pl-9 pr-3 py-2 bg-white border border-[#D7E5E1] rounded-lg text-xs sm:text-sm text-[#123254] placeholder:text-[#5E778B] focus:outline-none focus:ring-2 focus:ring-[#146C43] min-h-[40px]"
+            className="w-full pl-9 pr-3 py-2 bg-white border border-[#E2E8F0] rounded-lg text-xs sm:text-sm text-[#172033] placeholder:text-[#5E778B] focus:outline-none focus:ring-2 focus:ring-[#1C4FD6] min-h-[40px]"
           />
         </div>
 
@@ -58,8 +58,8 @@ export function MemberSermonsView() {
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
                 selectedCategory === cat.id
-                  ? 'bg-[#123254] text-white'
-                  : 'bg-white border border-[#D7E5E1] text-[#4B6378] hover:text-[#123254]'
+                  ? 'bg-[#172033] text-white'
+                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
               }`}
             >
               {cat.id === 'todos' ? cat.label : <Tx text={cat.label} />}
@@ -69,7 +69,7 @@ export function MemberSermonsView() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-white border border-[#D7E5E1] rounded-xl p-6 text-center text-xs sm:text-sm text-[#4B6378]">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 text-center text-xs sm:text-sm text-[#64748B]">
           {t('common.noResults')}
         </div>
       ) : (
@@ -77,9 +77,9 @@ export function MemberSermonsView() {
           {filtered.map((sermon) => (
             <article
               key={sermon.id}
-              className="bg-white border border-[#D7E5E1] rounded-xl overflow-hidden flex flex-col"
+              className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col"
             >
-              <div className="aspect-[16/9] bg-[#0B2239]">
+              <div className="aspect-[16/9] bg-[#1C4FD6]">
                 <MediaWithFallback
                   src={sermon.thumbnailUrl || GENERATED_IMAGES.prayer}
                   alt={sermon.title}
@@ -87,20 +87,20 @@ export function MemberSermonsView() {
                 />
               </div>
               <div className="p-4 flex-1 flex flex-col gap-1.5">
-                <p className="text-[11px] text-[#4B6378] tabular-nums">
-                  <span className="text-[#146C43] font-semibold">
+                <p className="text-[11px] text-[#64748B] tabular-nums">
+                  <span className="text-[#1C4FD6] font-semibold">
                     <Tx text={SERMON_CATEGORY_LABELS[sermon.category] || sermon.category} />
                   </span>
                   {' · '}
                   {sermon.date}
                 </p>
-                <h3 className="font-serif text-lg font-semibold text-[#123254] leading-snug line-clamp-2">
+                <h3 className="font-serif text-lg font-semibold text-[#172033] leading-snug line-clamp-2">
                   <Tx text={sermon.title} />
                 </h3>
-                <p className="text-[11px] font-medium text-[#146C43] line-clamp-1">
+                <p className="text-[11px] font-medium text-[#1C4FD6] line-clamp-1">
                   {sermon.preacher} · <Tx text={sermon.bibleReference} />
                 </p>
-                <p className="text-xs text-[#4B6378] leading-relaxed flex-1 line-clamp-2">
+                <p className="text-xs text-[#64748B] leading-relaxed flex-1 line-clamp-2">
                   <Tx text={sermon.description} />
                 </p>
 
@@ -116,14 +116,14 @@ export function MemberSermonsView() {
                   <button
                     type="button"
                     onClick={() => setActiveSermon(sermon)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 bg-[#123254] hover:bg-[#0B2239] text-white text-[11px] font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[38px]"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 bg-[#172033] hover:bg-[#1C4FD6] text-white text-[11px] font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[38px]"
                   >
                     {sermon.category === 'video' ? (
-                      <Video className="w-3.5 h-3.5 text-[#7FE0B0]" />
+                      <Video className="w-3.5 h-3.5 text-[#1C4FD6]" />
                     ) : sermon.category === 'audio' ? (
-                      <Headphones className="w-3.5 h-3.5 text-[#7FE0B0]" />
+                      <Headphones className="w-3.5 h-3.5 text-[#1C4FD6]" />
                     ) : (
-                      <BookOpen className="w-3.5 h-3.5 text-[#7FE0B0]" />
+                      <BookOpen className="w-3.5 h-3.5 text-[#1C4FD6]" />
                     )}
                     {sermon.category === 'video' || sermon.category === 'audio'
                       ? t('sermons.watchListen')
@@ -134,7 +134,7 @@ export function MemberSermonsView() {
                       href={sanitizeExternalUrl(sermon.downloadUrl)}
                       download
                       aria-label={`${t('common.download')} ${sermon.title}`}
-                      className="inline-flex items-center justify-center px-3 border border-[#146C43] text-[#123254] hover:bg-[#146C43] hover:text-white rounded-lg transition-colors min-h-[38px]"
+                      className="inline-flex items-center justify-center px-3 border border-[#1C4FD6] text-[#172033] hover:bg-[#1C4FD6] hover:text-white rounded-lg transition-colors min-h-[38px]"
                     >
                       <Download className="w-3.5 h-3.5" />
                     </a>
@@ -152,16 +152,16 @@ export function MemberSermonsView() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-[#D7E5E1] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-[#146C43] font-semibold">
+                <p className="text-xs text-[#1C4FD6] font-semibold">
                   <Tx text={SERMON_CATEGORY_LABELS[activeSermon.category]} /> · {activeSermon.date}
                 </p>
-                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#123254] mt-0.5">
+                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033] mt-0.5">
                   <Tx text={activeSermon.title} />
                 </h3>
-                <p className="text-xs text-[#4B6378] mt-0.5">
+                <p className="text-xs text-[#64748B] mt-0.5">
                   {activeSermon.preacher} · <Tx text={activeSermon.bibleReference} />
                 </p>
               </div>
@@ -169,7 +169,7 @@ export function MemberSermonsView() {
                 type="button"
                 onClick={() => setActiveSermon(null)}
                 aria-label={t('common.close')}
-                className="w-10 h-10 rounded-lg border border-[#D7E5E1] flex items-center justify-center text-[#123254] shrink-0"
+                className="w-10 h-10 rounded-lg border border-[#E2E8F0] flex items-center justify-center text-[#172033] shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -203,12 +203,12 @@ export function MemberSermonsView() {
               />
             )}
 
-            <p className="text-sm text-[#123254] leading-relaxed">
+            <p className="text-sm text-[#172033] leading-relaxed">
               <Tx text={activeSermon.description} />
             </p>
 
             {activeSermon.contentText && (
-              <div className="pt-3 border-t border-[#D7E5E1] text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
+              <div className="pt-3 border-t border-[#E2E8F0] text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
                 <Tx text={activeSermon.contentText} />
               </div>
             )}
@@ -218,7 +218,7 @@ export function MemberSermonsView() {
                 <a
                   href={sanitizeExternalUrl(activeSermon.downloadUrl)}
                   download
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#146C43] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t('common.download')}
@@ -229,7 +229,7 @@ export function MemberSermonsView() {
               <button
                 type="button"
                 onClick={() => setActiveSermon(null)}
-                className="px-4 py-2 bg-[#123254] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                className="px-4 py-2 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
               >
                 {t('common.close')}
               </button>

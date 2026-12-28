@@ -143,6 +143,34 @@ interface VerifiedAdmin {
   email: string;
 }
 
+const VALID_STAFF_ROLES = new Set(['super_admin', 'admin', 'content_manager', 'financial_admin', 'editor']);
+
+function resolveRoleFromToken(decoded: {
+  email?: string;
+  email_verified?: boolean;
+  superAdmin?: unknown;
+  role?: unknown;
+}): string {
+  if (!decoded.email || decoded.email_verified !== true) {
+    return 'member';
+  }
+  const email = decoded.email.toLowerCase();
+  if (email === BOOTSTRAPPED_ADMIN_EMAIL) {
+    return 'super_admin';
+  }
+  if (decoded.superAdmin === true || decoded.role === 'super_admin') {
+    return 'super_admin';
+  }
+  if (typeof decoded.role === 'string' && VALID_STAFF_ROLES.has(decoded.role)) {
+    return decoded.role;
+  }
+  const allowlist = loadExtraAdminEmails();
+  if (allowlist.includes(email)) {
+    return 'admin';
+  }
+  return 'member';
+}
+
 async function verifyAdminFromHeader(req: Request): Promise<VerifiedAdmin | null> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -157,12 +185,11 @@ async function verifyAdminFromHeader(req: Request): Promise<VerifiedAdmin | null
     if (!decoded.email || decoded.email_verified !== true) {
       return null;
     }
-    const email = decoded.email.toLowerCase();
-    const allowlist = loadExtraAdminEmails();
-    if (!allowlist.includes(email)) {
+    const role = resolveRoleFromToken(decoded);
+    if (!VALID_STAFF_ROLES.has(role)) {
       return null;
     }
-    return { uid: decoded.uid, email };
+    return { uid: decoded.uid, email: decoded.email.toLowerCase() };
   } catch {
     return null;
   }
@@ -279,6 +306,72 @@ async function startServer(): Promise<void> {
   // Health check
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
+  });
+
+  // Trusted server-side authentication verification & Super Admin custom-claim provisioning
+  app.post('/api/auth/sync-role', async (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      res.status(401).json({ error: 'Token de autenticação em falta.' });
+      return;
+    }
+    const token = authHeader.slice('Bearer '.length).trim();
+    if (!token) {
+      res.status(401).json({ error: 'Token de autenticação inválido.' });
+      return;
+    }
+
+    try {
+      const decoded = await adminAuth.verifyIdToken(token);
+      const email = (decoded.email || '').toLowerCase();
+      const emailVerified = decoded.email_verified === true;
+      const role = resolveRoleFromToken(decoded);
+      const isPrimarySuperAdmin = emailVerified && email === BOOTSTRAPPED_ADMIN_EMAIL;
+      const isSuperAdmin = role === 'super_admin';
+
+      let claimsProvisioned = false;
+      let claimsRequireIam = false;
+
+      if (isPrimarySuperAdmin) {
+        const alreadyHasClaim =
+          decoded.superAdmin === true && decoded.role === 'super_admin';
+        if (alreadyHasClaim) {
+          claimsProvisioned = true;
+        } else {
+          try {
+            await adminAuth.setCustomUserClaims(decoded.uid, {
+              role: 'super_admin',
+              superAdmin: true,
+            });
+            claimsProvisioned = true;
+          } catch (claimErr) {
+            const errMsg = claimErr instanceof Error ? claimErr.message : String(claimErr);
+            if (
+              errMsg.includes('PERMISSION_DENIED') ||
+              errMsg.includes('insufficient') ||
+              errMsg.includes('permission') ||
+              errMsg.includes('credential')
+            ) {
+              claimsRequireIam = true;
+            }
+          }
+        }
+      }
+
+      res.json({
+        ok: true,
+        uid: decoded.uid,
+        email,
+        emailVerified,
+        role,
+        isSuperAdmin,
+        isPrimarySuperAdmin,
+        claimsProvisioned,
+        claimsRequireIam,
+      });
+    } catch {
+      res.status(401).json({ error: 'Sessão inválida ou expirada. Inicie sessão novamente.' });
+    }
   });
 
   // Upload file (Admin only)

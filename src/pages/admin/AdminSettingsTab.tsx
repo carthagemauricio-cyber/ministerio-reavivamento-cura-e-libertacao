@@ -146,23 +146,23 @@ export function AdminSettingsTab({
   return (
     <div className="space-y-5">
       {/* Global Translation Settings */}
-      <div className="bg-white border border-[#D7E5E1] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#146C43]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C4FD6]">
             <Globe className="w-4 h-4" />
             {t('settings.translation.title')}
           </div>
-          <p className="text-xs sm:text-sm text-[#4B6378] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
             {t('settings.translation.desc')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="inline-flex items-center border border-[#D7E5E1] rounded-lg bg-[#F4F8F7] p-0.5">
+          <div className="inline-flex items-center border border-[#E2E8F0] rounded-lg bg-[#F5F7FC] p-0.5">
             <button
               type="button"
               onClick={() => setLang('pt')}
               className={`px-3 py-1.5 text-xs font-bold rounded-md min-h-[36px] ${
-                lang === 'pt' ? 'bg-[#123254] text-white' : 'text-[#4B6378]'
+                lang === 'pt' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
               }`}
             >
               PT-MZ
@@ -171,7 +171,7 @@ export function AdminSettingsTab({
               type="button"
               onClick={() => setLang('en')}
               className={`px-3 py-1.5 text-xs font-bold rounded-md min-h-[36px] ${
-                lang === 'en' ? 'bg-[#123254] text-white' : 'text-[#4B6378]'
+                lang === 'en' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
               }`}
             >
               EN
@@ -180,9 +180,9 @@ export function AdminSettingsTab({
           <button
             type="button"
             onClick={handleClearTranslationCache}
-            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#D7E5E1] hover:border-[#123254] text-[#123254] text-xs font-semibold rounded-lg min-h-[40px]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#E2E8F0] hover:border-[#172033] text-[#172033] text-xs font-semibold rounded-lg min-h-[40px]"
           >
-            <Trash2 className="w-3.5 h-3.5 text-[#146C43]" />
+            <Trash2 className="w-3.5 h-3.5 text-[#1C4FD6]" />
             {t('settings.translation.clearCache')}
           </button>
         </div>
@@ -192,16 +192,16 @@ export function AdminSettingsTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <form
           onSubmit={(e) => void handleSaveName(e)}
-          className="bg-white border border-[#D7E5E1] rounded-xl p-4 sm:p-5 space-y-4"
+          className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-5 space-y-4"
         >
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+            <h2 className="font-serif text-2xl font-semibold text-[#172033]">
               {lang === 'en' ? 'Administrator Account' : 'Conta do Administrador'}
             </h2>
-            <Shield className="w-5 h-5 text-[#146C43]" />
+            <Shield className="w-5 h-5 text-[#1C4FD6]" />
           </div>
 
-          <div className="bg-[#F4F8F7] border border-[#D7E5E1] rounded-lg p-3.5 space-y-1 text-xs text-[#2B465F]">
+          <div className="bg-[#F5F7FC] border border-[#E2E8F0] rounded-lg p-3.5 space-y-1 text-xs text-[#2B465F]">
             <p>
               <strong>{lang === 'en' ? 'Email:' : 'E-mail:'}</strong> {user?.email}
             </p>
@@ -214,7 +214,7 @@ export function AdminSettingsTab({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#123254] mb-1.5">
+            <label className="block text-xs font-semibold text-[#172033] mb-1.5">
               {lang === 'en' ? 'Display Name (shown on replies)' : 'Nome de Exibição (visível nas respostas)'}
             </label>
             <input
@@ -224,7 +224,7 @@ export function AdminSettingsTab({
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Ex.: Pastor / Administração"
-              className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
             />
           </div>
 
@@ -232,7 +232,7 @@ export function AdminSettingsTab({
             <button
               type="submit"
               disabled={savingName}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#146C43] hover:bg-[#0D4B2E] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] hover:bg-[#163FB0] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
             >
               <Save className="w-4 h-4" />
               {savingName
@@ -256,18 +256,18 @@ export function AdminSettingsTab({
         </form>
 
         {/* Change Password / Security */}
-        <div className="bg-white border border-[#D7E5E1] rounded-xl p-6 space-y-4">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl font-semibold text-[#123254]">
+            <h2 className="font-serif text-2xl font-semibold text-[#172033]">
               {lang === 'en' ? 'Password & Security' : 'Palavra-passe e Segurança'}
             </h2>
-            <KeyRound className="w-5 h-5 text-[#146C43]" />
+            <KeyRound className="w-5 h-5 text-[#1C4FD6]" />
           </div>
 
           {hasPasswordProvider ? (
             <form onSubmit={(e) => void handleChangePassword(e)} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#123254] mb-1">
+                <label className="block text-xs font-semibold text-[#172033] mb-1">
                   {lang === 'en' ? 'Current Password' : 'Palavra-passe Actual'}
                 </label>
                 <div className="relative">
@@ -276,12 +276,12 @@ export function AdminSettingsTab({
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 pr-10 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+                    className="w-full px-3.5 py-2.5 pr-10 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPasswords((p) => !p)}
-                    className="absolute inset-y-0 right-0 px-3 text-[#4B6378]"
+                    className="absolute inset-y-0 right-0 px-3 text-[#64748B]"
                     aria-label={lang === 'en' ? 'Toggle password visibility' : 'Mostrar/Ocultar'}
                   >
                     {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -290,7 +290,7 @@ export function AdminSettingsTab({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#123254] mb-1">
+                <label className="block text-xs font-semibold text-[#172033] mb-1">
                   {lang === 'en' ? 'New Password (min. 6 characters)' : 'Nova Palavra-passe (mín. 6 caracteres)'}
                 </label>
                 <input
@@ -299,12 +299,12 @@ export function AdminSettingsTab({
                   minLength={6}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+                  className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#123254] mb-1">
+                <label className="block text-xs font-semibold text-[#172033] mb-1">
                   {lang === 'en' ? 'Confirm New Password' : 'Confirmar Nova Palavra-passe'}
                 </label>
                 <input
@@ -313,16 +313,16 @@ export function AdminSettingsTab({
                   minLength={6}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm"
+                  className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={changingPwd}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123254] hover:bg-[#0B2239] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#172033] hover:bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
               >
-                <KeyRound className="w-4 h-4 text-[#7FE0B0]" />
+                <KeyRound className="w-4 h-4 text-[#1C4FD6]" />
                 {changingPwd
                   ? lang === 'en'
                     ? 'Updating...'
@@ -342,9 +342,9 @@ export function AdminSettingsTab({
               <button
                 type="button"
                 onClick={() => void handleSendResetLink()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#123254] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
               >
-                <Mail className="w-4 h-4 text-[#7FE0B0]" />
+                <Mail className="w-4 h-4 text-[#1C4FD6]" />
                 {lang === 'en'
                   ? 'Send Password Setup Email'
                   : 'Enviar E-mail para Definir Palavra-passe'}

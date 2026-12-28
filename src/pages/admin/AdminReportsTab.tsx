@@ -203,19 +203,19 @@ export function AdminReportsTab({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-[#D7E5E1] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#123254]">
+          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
             {t('admin.reports.title')}
           </h2>
-          <p className="text-xs sm:text-sm text-[#4B6378] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
             {t('admin.reports.subtitle')}
           </p>
         </div>
         <button
           type="button"
           onClick={handleExportSummary}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#146C43] hover:bg-[#0D4B2E] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px] shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#1C4FD6] hover:bg-[#163FB0] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px] shrink-0"
         >
           <Download className="w-4 h-4" />
           {t('admin.reports.exportSummary')}
@@ -225,68 +225,68 @@ export function AdminReportsTab({
       {/* Consolidated Metrics */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
         {isGeneralAdmin && (
-          <div className="bg-white border border-[#D7E5E1] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#146C43]">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C4FD6]">
               <Users className="w-4 h-4" />
               {t('admin.tab.members')}
             </div>
-            <div className="divide-y divide-[#D7E5E1] text-xs sm:text-sm">
+            <div className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.kpi.totalMembers')}</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">{stats.totalMembers}</span>
+                <span className="text-[#64748B]">{t('admin.kpi.totalMembers')}</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">{stats.totalMembers}</span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.kpi.activeMembers')}</span>
-                <span className="font-mono font-semibold text-[#146C43] tabular-nums">{stats.activeMembers}</span>
+                <span className="text-[#64748B]">{t('admin.kpi.activeMembers')}</span>
+                <span className="font-mono font-semibold text-[#1C4FD6] tabular-nums">{stats.activeMembers}</span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.kpi.pendingMembers')}</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">{stats.pendingMembers}</span>
+                <span className="text-[#64748B]">{t('admin.kpi.pendingMembers')}</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">{stats.pendingMembers}</span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.kpi.inactiveMembers')}</span>
-                <span className="font-mono font-semibold text-[#4B6378] tabular-nums">{stats.inactiveMembers}</span>
+                <span className="text-[#64748B]">{t('admin.kpi.inactiveMembers')}</span>
+                <span className="font-mono font-semibold text-[#64748B] tabular-nums">{stats.inactiveMembers}</span>
               </div>
             </div>
             <button
               type="button"
               onClick={handleExportMembers}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#D7E5E1] hover:border-[#123254] text-[#123254] text-xs font-semibold rounded-lg min-h-[38px]"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#E2E8F0] hover:border-[#172033] text-[#172033] text-xs font-semibold rounded-lg min-h-[38px]"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#146C43]" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#1C4FD6]" />
               {t('admin.reports.exportMembers')}
             </button>
           </div>
         )}
 
         {isContentManager && (
-          <div className="bg-white border border-[#D7E5E1] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#146C43]">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C4FD6]">
               <BarChart3 className="w-4 h-4" />
               {lang === 'en' ? 'Content & Outreach' : 'Conteúdo e Pastoral'}
             </div>
-            <div className="divide-y divide-[#D7E5E1] text-xs sm:text-sm">
+            <div className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.kpi.announcements')}</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">{stats.publishedNotices}</span>
+                <span className="text-[#64748B]">{t('admin.kpi.announcements')}</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">{stats.publishedNotices}</span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.tab.events')}</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">{stats.totalEvents}</span>
+                <span className="text-[#64748B]">{t('admin.tab.events')}</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">{stats.totalEvents}</span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.tab.sermons')}</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">{stats.totalSermons}</span>
+                <span className="text-[#64748B]">{t('admin.tab.sermons')}</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">{stats.totalSermons}</span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.tab.library')} · {t('admin.tab.gallery')}</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">
+                <span className="text-[#64748B]">{t('admin.tab.library')} · {t('admin.tab.gallery')}</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">
                   {stats.totalLibrary} · {stats.totalGallery}
                 </span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('admin.tab.inbox')}</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">
+                <span className="text-[#64748B]">{t('admin.tab.inbox')}</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">
                   {stats.totalPrayers + stats.openConversations}
                 </span>
               </div>
@@ -295,29 +295,29 @@ export function AdminReportsTab({
         )}
 
         {isFinancialAdmin && (
-          <div className="bg-white border border-[#D7E5E1] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#146C43]">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C4FD6]">
               <Wallet className="w-4 h-4" />
               {t('admin.tab.finance')}
             </div>
-            <div className="divide-y divide-[#D7E5E1] text-xs sm:text-sm">
+            <div className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('finance.totalIncome')} (MZN)</span>
-                <span className="font-mono font-semibold text-[#146C43] tabular-nums">
+                <span className="text-[#64748B]">{t('finance.totalIncome')} (MZN)</span>
+                <span className="font-mono font-semibold text-[#1C4FD6] tabular-nums">
                   {stats.mznIncome.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#4B6378]">{t('finance.totalExpense')} (MZN)</span>
-                <span className="font-mono font-semibold text-[#123254] tabular-nums">
+                <span className="text-[#64748B]">{t('finance.totalExpense')} (MZN)</span>
+                <span className="font-mono font-semibold text-[#172033] tabular-nums">
                   {stats.mznExpense.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="py-1.5 flex justify-between">
-                <span className="text-[#123254] font-semibold">{t('finance.netBalance')} (MZN)</span>
+                <span className="text-[#172033] font-semibold">{t('finance.netBalance')} (MZN)</span>
                 <span
                   className={`font-mono font-bold tabular-nums ${
-                    stats.mznBalance >= 0 ? 'text-[#146C43]' : 'text-rose-700'
+                    stats.mznBalance >= 0 ? 'text-[#1C4FD6]' : 'text-rose-700'
                   }`}
                 >
                   {stats.mznBalance.toLocaleString('pt-PT', { minimumFractionDigits: 2 })}
@@ -325,8 +325,8 @@ export function AdminReportsTab({
               </div>
               {(stats.usdIncome > 0 || stats.usdExpense > 0) && (
                 <div className="py-1.5 flex justify-between">
-                  <span className="text-[#123254] font-semibold">{t('finance.netBalance')} (USD)</span>
-                  <span className="font-mono font-semibold text-[#123254] tabular-nums">
+                  <span className="text-[#172033] font-semibold">{t('finance.netBalance')} (USD)</span>
+                  <span className="font-mono font-semibold text-[#172033] tabular-nums">
                     ${stats.usdBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -335,9 +335,9 @@ export function AdminReportsTab({
             <button
               type="button"
               onClick={handleExportFinance}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#D7E5E1] hover:border-[#123254] text-[#123254] text-xs font-semibold rounded-lg min-h-[38px]"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#E2E8F0] hover:border-[#172033] text-[#172033] text-xs font-semibold rounded-lg min-h-[38px]"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#146C43]" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#1C4FD6]" />
               {t('admin.reports.exportFinance')}
             </button>
           </div>

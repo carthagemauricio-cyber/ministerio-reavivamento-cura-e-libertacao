@@ -51,14 +51,14 @@ export function MemberChurchInfoView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2 bg-white border border-[#D7E5E1] rounded-xl p-1.5">
+      <div className="flex flex-wrap gap-2 bg-white border border-[#E2E8F0] rounded-xl p-1.5">
         <button
           type="button"
           onClick={() => setSection('about')}
           className={`flex-1 min-w-[100px] px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider min-h-[40px] transition-colors ${
             section === 'about'
-              ? 'bg-[#123254] text-white'
-              : 'text-[#4B6378] hover:text-[#123254] hover:bg-[#F4F8F7]'
+              ? 'bg-[#172033] text-white'
+              : 'text-[#64748B] hover:text-[#172033] hover:bg-[#F5F7FC]'
           }`}
         >
           {t('nav.about')}
@@ -68,8 +68,8 @@ export function MemberChurchInfoView() {
           onClick={() => setSection('history')}
           className={`flex-1 min-w-[100px] px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider min-h-[40px] transition-colors ${
             section === 'history'
-              ? 'bg-[#123254] text-white'
-              : 'text-[#4B6378] hover:text-[#123254] hover:bg-[#F4F8F7]'
+              ? 'bg-[#172033] text-white'
+              : 'text-[#64748B] hover:text-[#172033] hover:bg-[#F5F7FC]'
           }`}
         >
           {t('nav.history')}
@@ -79,8 +79,8 @@ export function MemberChurchInfoView() {
           onClick={() => setSection('ministries')}
           className={`flex-1 min-w-[100px] px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider min-h-[40px] transition-colors ${
             section === 'ministries'
-              ? 'bg-[#123254] text-white'
-              : 'text-[#4B6378] hover:text-[#123254] hover:bg-[#F4F8F7]'
+              ? 'bg-[#172033] text-white'
+              : 'text-[#64748B] hover:text-[#172033] hover:bg-[#F5F7FC]'
           }`}
         >
           {t('nav.ministries')}
@@ -89,19 +89,19 @@ export function MemberChurchInfoView() {
 
       {section === 'about' && (
         <div className="space-y-4">
-          <div className="bg-white border border-[#D7E5E1] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             <div className="lg:col-span-7 p-4 sm:p-6 space-y-2.5">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#146C43] font-semibold">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#1C4FD6] font-semibold">
                 <Tx text={settings.slogan} />
               </p>
-              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#123254]">
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
                 {t('about.commitment')}
               </h2>
               <p className="text-xs sm:text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
                 <Tx text={settings.gospelCommitment} />
               </p>
             </div>
-            <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto bg-[#123254]">
+            <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto bg-[#172033]">
               <MediaWithFallback
                 src={GENERATED_IMAGES.prayer}
                 alt={t('brand.name')}
@@ -115,13 +115,13 @@ export function MemberChurchInfoView() {
               return (
                 <article
                   key={sec.title}
-                  className="bg-white border border-[#D7E5E1] rounded-xl p-4 sm:p-5 space-y-2"
+                  className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-5 space-y-2"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#F4F8F7] border border-[#D7E5E1] flex items-center justify-center text-[#146C43] shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#F5F7FC] border border-[#E2E8F0] flex items-center justify-center text-[#1C4FD6] shrink-0">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <h3 className="font-serif text-lg font-semibold text-[#123254]">
+                    <h3 className="font-serif text-lg font-semibold text-[#172033]">
                       {sec.title}
                     </h3>
                   </div>
@@ -137,8 +137,8 @@ export function MemberChurchInfoView() {
 
       {section === 'history' && (
         <div className="space-y-4">
-          <div className="bg-white border border-[#D7E5E1] rounded-xl p-4 sm:p-6 space-y-2">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#123254]">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-6 space-y-2">
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
               {t('history.title')}
             </h2>
             <p className="text-xs sm:text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
@@ -150,9 +150,9 @@ export function MemberChurchInfoView() {
             {sortedMilestones.map((milestone, idx) => (
               <article
                 key={milestone.id}
-                className="bg-white border border-[#D7E5E1] rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
+                className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
               >
-                <div className="md:col-span-4 aspect-[16/10] md:aspect-auto bg-[#123254]">
+                <div className="md:col-span-4 aspect-[16/10] md:aspect-auto bg-[#172033]">
                   <MediaWithFallback
                     src={milestone.imageUrl || GENERATED_IMAGES.prayer}
                     alt={milestone.title}
@@ -160,11 +160,11 @@ export function MemberChurchInfoView() {
                   />
                 </div>
                 <div className="md:col-span-8 p-4 sm:p-5 flex flex-col justify-center gap-1.5">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#146C43] uppercase tracking-wider tabular-nums">
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1C4FD6] uppercase tracking-wider tabular-nums">
                     <Calendar className="w-3.5 h-3.5" />
                     {String(idx + 1).padStart(2, '0')} · {milestone.yearOrDate}
                   </p>
-                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#123254]">
+                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#172033]">
                     <Tx text={milestone.title} />
                   </h3>
                   <p className="text-xs sm:text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
@@ -175,11 +175,11 @@ export function MemberChurchInfoView() {
             ))}
           </div>
 
-          <div className="bg-[#123254] text-white rounded-xl p-5 space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[#7FE0B0] font-semibold">
+          <div className="bg-[#172033] text-white rounded-xl p-5 space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-[#1C4FD6] font-semibold">
               {t('history.future')}
             </p>
-            <p className="text-xs sm:text-sm text-[#D7E5E1] leading-relaxed whitespace-pre-line">
+            <p className="text-xs sm:text-sm text-[#E2E8F0] leading-relaxed whitespace-pre-line">
               <Tx text={settings.historyFutureVision} />
             </p>
           </div>
@@ -196,8 +196,8 @@ export function MemberChurchInfoView() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg min-h-[36px] transition-colors ${
                   selectedCategory === cat.id
-                    ? 'bg-[#123254] text-white'
-                    : 'bg-white border border-[#D7E5E1] text-[#4B6378] hover:text-[#123254]'
+                    ? 'bg-[#172033] text-white'
+                    : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
                 }`}
               >
                 {cat.id === 'todos' ? cat.label : <Tx text={cat.label} />}
@@ -206,7 +206,7 @@ export function MemberChurchInfoView() {
           </div>
 
           {filteredMinistries.length === 0 ? (
-            <div className="bg-white border border-[#D7E5E1] rounded-xl p-6 text-center text-xs sm:text-sm text-[#4B6378]">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 text-center text-xs sm:text-sm text-[#64748B]">
               {t('common.noResults')}
             </div>
           ) : (
@@ -214,9 +214,9 @@ export function MemberChurchInfoView() {
               {filteredMinistries.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-white border border-[#D7E5E1] rounded-xl overflow-hidden flex flex-col"
+                  className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col"
                 >
-                  <div className="aspect-[16/10] bg-[#123254]">
+                  <div className="aspect-[16/10] bg-[#172033]">
                     <MediaWithFallback
                       src={item.imageUrl || GENERATED_IMAGES.fellowship}
                       alt={item.name}
@@ -224,20 +224,20 @@ export function MemberChurchInfoView() {
                     />
                   </div>
                   <div className="p-4 flex-1 flex flex-col gap-1.5">
-                    <p className="text-[11px] font-semibold text-[#146C43]">
+                    <p className="text-[11px] font-semibold text-[#1C4FD6]">
                       <Tx text={MINISTRY_CATEGORY_LABELS[item.category] || item.category} />
                     </p>
-                    <h3 className="font-serif text-lg font-semibold text-[#123254] leading-snug">
+                    <h3 className="font-serif text-lg font-semibold text-[#172033] leading-snug">
                       <Tx text={item.name} />
                     </h3>
                     <p className="text-xs text-[#2B465F] leading-relaxed flex-1">
                       <Tx text={item.description} />
                     </p>
                     {(item.leaderName || item.contactInfo) && (
-                      <div className="pt-2.5 border-t border-[#D7E5E1] space-y-1 text-[11px] text-[#4B6378]">
+                      <div className="pt-2.5 border-t border-[#E2E8F0] space-y-1 text-[11px] text-[#64748B]">
                         {item.leaderName && (
                           <p className="flex items-center gap-1.5">
-                            <User className="w-3.5 h-3.5 text-[#146C43] shrink-0" />
+                            <User className="w-3.5 h-3.5 text-[#1C4FD6] shrink-0" />
                             <span>
                               <strong>{t('ministries.leader')}:</strong> {item.leaderName}
                             </span>
@@ -245,7 +245,7 @@ export function MemberChurchInfoView() {
                         )}
                         {item.contactInfo && (
                           <p className="flex items-center gap-1.5">
-                            <Phone className="w-3.5 h-3.5 text-[#146C43] shrink-0" />
+                            <Phone className="w-3.5 h-3.5 text-[#1C4FD6] shrink-0" />
                             <span>{item.contactInfo}</span>
                           </p>
                         )}

@@ -1493,8 +1493,15 @@ export async function updateAdminSelfName(uid: string, name: string): Promise<vo
 export async function removeAdminUser(uid: string): Promise<void> {
   const path = `admins/${uid}`;
   try {
+    const snap = await getDoc(doc(db, 'admins', uid));
+    if (snap.exists() && String(snap.data()?.email || '').toLowerCase() === 'carthagemauricio@gmail.com') {
+      throw new Error('O administrador principal não pode ser removido.');
+    }
     await deleteDoc(doc(db, 'admins', uid));
   } catch (error) {
+    if (error instanceof Error && error.message.includes('administrador principal')) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }

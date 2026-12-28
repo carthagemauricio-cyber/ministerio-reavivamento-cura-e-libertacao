@@ -30,17 +30,17 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F4F8F7] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border border-[#D7E5E1] rounded-xl p-8 text-center">
-            <AlertTriangle className="w-10 h-10 text-[#146C43] mx-auto mb-4" />
-            <h2 className="font-serif text-2xl font-semibold text-[#123254] mb-2">
+        <div className="min-h-screen bg-[#F5F7FC] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white border border-[#E2E8F0] rounded-xl p-8 text-center">
+            <AlertTriangle className="w-10 h-10 text-[#1C4FD6] mx-auto mb-4" />
+            <h2 className="font-serif text-2xl font-semibold text-[#172033] mb-2">
               Algo não correu como esperado
             </h2>
-            <p className="text-sm text-[#4B6378] mb-6 leading-relaxed">{this.state.message}</p>
+            <p className="text-sm text-[#64748B] mb-6 leading-relaxed">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#123254] text-white text-sm font-medium rounded-lg hover:bg-[#0B2239] transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#172033] text-white text-sm font-medium rounded-lg hover:bg-[#1C4FD6] transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Recarregar página

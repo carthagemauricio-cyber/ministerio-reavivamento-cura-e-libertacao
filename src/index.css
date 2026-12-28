@@ -1,77 +1,158 @@
 @import "tailwindcss";
 
 @theme {
-  /* Institutional Green & Blue palette harmonizing with the existing church logo */
-  --color-church-gold: #146C43;
-  --color-church-gold-light: #1E8A58;
-  --color-church-gold-dark: #0D4B2E;
-  --color-church-brown: #123254;
-  --color-church-brown-soft: #1E4D7B;
-  --color-church-cream: #F4F8F7;
-  --color-church-beige: #D7E5E1;
-  --color-church-beige-light: #E8F1EE;
-  --color-church-ink: #102438;
-  --color-church-muted: #4B6378;
+  /* Corporate SaaS / B2B Color System — Light Mode */
+  --color-brand-blue: #1C4FD6;
+  --color-brand-blue-hover: #163FB0;
+  --color-brand-blue-soft: #EEF2FF;
+  --color-brand-blue-border: #C7D2FE;
+  --color-cta-orange: #FF7B22;
+  --color-cta-orange-hover: #EA6B15;
+  --color-cta-orange-text: #C2510A;
+  --color-surface-page: #F5F7FC;
+  --color-surface-card: #FFFFFF;
+  --color-border-subtle: #E2E8F0;
+  --color-text-primary: #172033;
+  --color-text-secondary: #64748B;
+  --color-text-muted: #94A3B8;
 
-  /* Explicit institutional aliases */
-  --color-mrcl-green: #146C43;
-  --color-mrcl-green-dark: #0D4B2E;
-  --color-mrcl-blue: #123254;
-  --color-mrcl-blue-mid: #1B4B7A;
-  --color-mrcl-blue-soft: #EAF1F8;
+  /* Semantic Status Colors (used strictly for data state) */
+  --color-status-success: #15803D;
+  --color-status-warning: #B45309;
+  --color-status-error: #B91C1C;
+  --color-status-info: #1C4FD6;
 
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Mapped legacy theme aliases so every existing module inherits the Corporate SaaS identity */
+  --color-church-gold: #1C4FD6;
+  --color-church-gold-light: #3B6EF0;
+  --color-church-gold-dark: #163FB0;
+  --color-church-brown: #172033;
+  --color-church-brown-soft: #24324B;
+  --color-church-cream: #F5F7FC;
+  --color-church-beige: #E2E8F0;
+  --color-church-beige-light: #EDF1FA;
+  --color-church-ink: #172033;
+  --color-church-muted: #64748B;
+
+  --color-mrcl-green: #1C4FD6;
+  --color-mrcl-green-dark: #163FB0;
+  --color-mrcl-blue: #172033;
+  --color-mrcl-blue-mid: #1C4FD6;
+  --color-mrcl-blue-soft: #EEF2FF;
+
+  --font-serif: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   html {
+    color-scheme: light;
     scroll-behavior: smooth;
-    background-color: #F4F8F7;
-    color: #102438;
+    background-color: #F5F7FC;
+    color: #172033;
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
 
   body {
-    background-color: #F4F8F7;
-    color: #102438;
+    background-color: #F5F7FC;
+    color: #172033;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
   h1, h2, h3, .font-display {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
+
+  /* Consistent accessible focus states across light-mode controls */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid rgba(28, 79, 214, 0.45);
+    outline-offset: 1px;
+  }
+
+  /* Ensure readable light-theme native controls */
+  select,
+  input,
+  textarea {
+    background-color: #FFFFFF;
+    color: #172033;
+  }
+}
+
+/* Unified Corporate SaaS surface & button helpers */
+.saas-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(23, 32, 51, 0.05), 0 1px 2px rgba(23, 32, 51, 0.03);
+}
+
+.saas-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 0.5rem;
+  color: #172033;
+  font-size: 0.875rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.saas-input:focus {
+  border-color: #1C4FD6;
+  box-shadow: 0 0 0 3px rgba(28, 79, 214, 0.14);
+  outline: none;
+}
+
+.cta-orange {
+  background-color: #FF7B22;
+  color: #172033;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(23, 32, 51, 0.08);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cta-orange:hover {
+  background-color: #EA6B15;
 }
 
 .church-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(20, 108, 67, 0.45) 35%, rgba(27, 75, 122, 0.45) 65%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, #E2E8F0 25%, #CBD5E1 50%, #E2E8F0 75%, transparent 100%);
 }
 
 .gold-rule {
-  width: 56px;
+  width: 48px;
   height: 3px;
-  background: linear-gradient(90deg, #146C43 0%, #1B4B7A 100%);
+  background: linear-gradient(90deg, #1C4FD6 0%, #FF7B22 100%);
   border-radius: 999px;
 }
 
-/* Custom subtle scrollbars */
+/* Subtle light-mode scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4F8F7;
+  background: #F5F7FC;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(18, 50, 84, 0.25);
+  background: #CBD5E1;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(20, 108, 67, 0.55);
+  background: #1C4FD6;
 }
 
 /* Touch-friendly Android/mobile tap behavior */

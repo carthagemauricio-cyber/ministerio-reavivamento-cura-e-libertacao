@@ -76,11 +76,11 @@ export function PrayerRequestPage() {
       />
 
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="bg-white border border-[#D7E5E1] rounded-xl p-7 sm:p-10">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-7 sm:p-10">
           {submitted ? (
             <div className="text-center py-8 space-y-4">
-              <CheckCircle2 className="w-12 h-12 text-[#146C43] mx-auto" />
-              <h2 className="font-serif text-3xl font-semibold text-[#123254]">
+              <CheckCircle2 className="w-12 h-12 text-[#1C4FD6] mx-auto" />
+              <h2 className="font-serif text-3xl font-semibold text-[#172033]">
                 {lang === 'en' ? 'Your Request Was Received' : 'O Seu Pedido Foi Recebido'}
               </h2>
               <p className="text-base text-[#2B465F] max-w-lg mx-auto leading-relaxed">
@@ -92,14 +92,14 @@ export function PrayerRequestPage() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#123254] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
                 >
                   {lang === 'en' ? 'Send Another Prayer Request' : 'Enviar Outro Pedido de Oração'}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/area-dos-membros')}
-                  className="inline-flex items-center gap-2 px-6 py-3 border border-[#D7E5E1] text-[#123254] text-xs font-bold uppercase tracking-wider rounded-lg"
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-[#E2E8F0] text-[#172033] text-xs font-bold uppercase tracking-wider rounded-lg"
                 >
                   {lang === 'en' ? 'Go to Member Area' : 'Ir para Área dos Membros'}
                 </button>
@@ -107,8 +107,8 @@ export function PrayerRequestPage() {
             </div>
           ) : (
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-6">
-              <div className="flex items-start gap-3 p-4 rounded-lg bg-[#F4F8F7] border border-[#D7E5E1] text-sm text-[#2B465F]">
-                <Shield className="w-5 h-5 text-[#146C43] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 p-4 rounded-lg bg-[#F5F7FC] border border-[#E2E8F0] text-sm text-[#2B465F]">
+                <Shield className="w-5 h-5 text-[#1C4FD6] shrink-0 mt-0.5" />
                 <p>
                   Os pedidos de oração são armazenados de forma privada e apenas podem ser acedidos pelos administradores autorizados do ministério.
                 </p>
@@ -116,7 +116,7 @@ export function PrayerRequestPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#123254] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
                     Nome completo (opcional)
                   </label>
                   <input
@@ -125,12 +125,12 @@ export function PrayerRequestPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="O seu nome"
-                    className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#146C43]"
+                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#123254] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
                     Telefone (opcional)
                   </label>
                   <input
@@ -139,12 +139,12 @@ export function PrayerRequestPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+258 ..."
-                    className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#146C43]"
+                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#123254] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
                     E-mail (opcional)
                   </label>
                   <input
@@ -153,13 +153,13 @@ export function PrayerRequestPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@exemplo.com"
-                    className="w-full px-3.5 py-2.5 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#146C43]"
+                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#123254] mb-1.5">
+                <label className="block text-xs font-semibold text-[#172033] mb-1.5">
                   O seu pedido de oração *
                 </label>
                 <textarea
@@ -170,7 +170,7 @@ export function PrayerRequestPage() {
                   value={requestText}
                   onChange={(e) => setRequestText(e.target.value)}
                   placeholder="Partilhe connosco o motivo pelo qual gostaria que orássemos por si ou pela sua família..."
-                  className="w-full px-3.5 py-3 bg-[#F4F8F7]/60 border border-[#D7E5E1] rounded-lg text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#146C43]"
+                  className="w-full px-3.5 py-3 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
                 />
               </div>
 
@@ -179,10 +179,10 @@ export function PrayerRequestPage() {
                   type="checkbox"
                   checked={isConfidential}
                   onChange={(e) => setIsConfidential(e.target.checked)}
-                  className="mt-1 w-4 h-4 accent-[#123254]"
+                  className="mt-1 w-4 h-4 accent-[#172033]"
                 />
-                <span className="text-sm text-[#123254] flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-[#146C43]" />
+                <span className="text-sm text-[#172033] flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-[#1C4FD6]" />
                   Manter este pedido estritamente confidencial (apenas equipa pastoral)
                 </span>
               </label>
@@ -190,7 +190,7 @@ export function PrayerRequestPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#146C43] hover:bg-[#0D4B2E] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[48px]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[48px]"
               >
                 <HeartHandshake className="w-4 h-4" />
                 {submitting ? 'A enviar...' : 'ENVIAR PEDIDO DE ORAÇÃO'}

@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { SiteDataProvider } from './context/SiteDataContext';
@@ -15,7 +15,17 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
 function AppRoutes() {
-  const { route } = useRouter();
+  const { route, navigate } = useRouter();
+  const { user, authReady, redirectReturnRoute, clearRedirectReturnRoute } = useAuth();
+
+  useEffect(() => {
+    if (authReady && user && redirectReturnRoute) {
+      if (route !== redirectReturnRoute) {
+        navigate(redirectReturnRoute);
+      }
+      clearRedirectReturnRoute();
+    }
+  }, [authReady, user, redirectReturnRoute, route, navigate, clearRedirectReturnRoute]);
 
   if (route === '/admin') {
     return <AdminDashboardPage />;
