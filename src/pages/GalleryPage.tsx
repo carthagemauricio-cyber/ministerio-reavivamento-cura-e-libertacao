@@ -139,27 +139,27 @@ export function GalleryPage() {
         {/* Search & Media Type Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#1C4FD6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#9A6F18] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={copy.searchPlaceholder}
-              className="w-full pl-10 pr-9 py-2.5 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#172033] placeholder:text-[#8A7055] focus:outline-none focus:border-[#1C4FD6] min-h-[42px]"
+              className="w-full pl-10 pr-9 py-2.5 bg-white border border-[#E8E1D2] rounded-lg text-sm text-[#1F1B16] placeholder:text-[#8A7055] focus:outline-none focus:border-[#9A6F18] min-h-[42px]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label={copy.clearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#172033]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5E5649] hover:text-[#1F1B16]"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-white border border-[#E2E8F0] rounded-lg self-start">
+          <div className="flex items-center gap-1 p-1 bg-white border border-[#E8E1D2] rounded-lg self-start">
             {(
               [
                 { id: 'all', label: copy.typeAll },
@@ -173,8 +173,8 @@ export function GalleryPage() {
                 onClick={() => setSelectedMediaType(tab.id)}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors min-h-[34px] ${
                   selectedMediaType === tab.id
-                    ? 'bg-[#1C4FD6] text-white'
-                    : 'text-[#64748B] hover:text-[#172033]'
+                    ? 'bg-[#9A6F18] text-white'
+                    : 'text-[#5E5649] hover:text-[#1F1B16]'
                 }`}
               >
                 {tab.label}
@@ -184,14 +184,14 @@ export function GalleryPage() {
         </div>
 
         {/* Category Filters */}
-        <div className="flex flex-wrap gap-2 mb-10 pb-6 border-b border-[#E2E8F0]">
+        <div className="flex flex-wrap gap-2 mb-10 pb-6 border-b border-[#E8E1D2]">
           <button
             type="button"
             onClick={() => setSelectedCategory('ALL')}
             className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[38px] ${
               selectedCategory === 'ALL'
-                ? 'bg-[#172033] text-white'
-                : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#172033] hover:border-[#1C4FD6]'
+                ? 'bg-[#1F1B16] text-white'
+                : 'bg-white border border-[#E8E1D2] text-[#5E5649] hover:text-[#1F1B16] hover:border-[#9A6F18]'
             }`}
           >
             {copy.allCategories}
@@ -203,8 +203,8 @@ export function GalleryPage() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[38px] ${
                 selectedCategory === cat
-                  ? 'bg-[#172033] text-white'
-                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#172033] hover:border-[#1C4FD6]'
+                  ? 'bg-[#1F1B16] text-white'
+                  : 'bg-white border border-[#E8E1D2] text-[#5E5649] hover:text-[#1F1B16] hover:border-[#9A6F18]'
               }`}
             >
               {translateGalleryCategory(cat)}
@@ -214,26 +214,26 @@ export function GalleryPage() {
 
         {/* Loading, Empty State, or Gallery Grid */}
         {loading && publishedItems.length === 0 ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-14 text-center">
-            <p className="text-sm text-[#64748B]">{copy.loadingText}</p>
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-14 text-center">
+            <p className="text-sm text-[#5E5649]">{copy.loadingText}</p>
           </div>
         ) : publishedItems.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="bg-white border border-[#E2E8F0] rounded-2xl px-6 py-16 sm:py-20 text-center max-w-3xl mx-auto shadow-xs"
+            className="bg-white border border-[#E8E1D2] rounded-2xl px-6 py-16 sm:py-20 text-center max-w-3xl mx-auto shadow-xs"
           >
-            <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-[#F5F7FC] border border-[#E2E8F0] flex items-center justify-center text-[#1C4FD6]">
+            <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-[#FAF8F4] border border-[#E8E1D2] flex items-center justify-center text-[#9A6F18]">
               <Camera className="w-6 h-6" />
             </div>
-            <div className="w-16 h-0.5 bg-[#1C4FD6] mx-auto mb-5" />
-            <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#172033] leading-snug max-w-xl mx-auto">
+            <div className="w-16 h-0.5 bg-[#9A6F18] mx-auto mb-5" />
+            <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1B16] leading-snug max-w-xl mx-auto">
               {copy.emptyGallery}
             </p>
           </motion.div>
         ) : filtered.length === 0 ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-12 text-center space-y-4">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-12 text-center space-y-4">
             <p className="text-base text-[#2B465F]">{copy.emptyFiltered}</p>
             <button
               type="button"
@@ -242,7 +242,7 @@ export function GalleryPage() {
                 setSelectedMediaType('all');
                 setSearchQuery('');
               }}
-              className="px-4 py-2 bg-[#172033] text-white text-xs font-semibold uppercase tracking-wider rounded-lg"
+              className="px-4 py-2 bg-[#1F1B16] text-white text-xs font-semibold uppercase tracking-wider rounded-lg"
             >
               {copy.clearFilters}
             </button>
@@ -263,7 +263,7 @@ export function GalleryPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.28, delay: Math.min(idx * 0.03, 0.24) }}
                     onClick={() => setLightboxIndex(idx)}
-                    className="group text-left bg-white border border-[#E2E8F0] hover:border-[#1C4FD6] rounded-xl overflow-hidden transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C4FD6]"
+                    className="group text-left bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-xl overflow-hidden transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6F18]"
                   >
                     <div className="aspect-[4/3] bg-church-brown/95 relative overflow-hidden flex items-center justify-center">
                       {item.mediaType === 'video' && !item.thumbnailUrl && !isYoutube ? (
@@ -298,7 +298,7 @@ export function GalleryPage() {
                     </div>
 
                     <div className="p-5">
-                      <p className="text-xs text-[#1C4FD6] font-medium mb-1">
+                      <p className="text-xs text-[#9A6F18] font-medium mb-1">
                         {translateGalleryCategory(item.category)}
                         {item.date ? ` · ${formatDisplayDate(item.date)}` : ''}
                       </p>
@@ -318,14 +318,14 @@ export function GalleryPage() {
 
             {/* Pagination / Load More */}
             <div className="mt-10 flex flex-col items-center gap-3">
-              <p className="text-xs text-[#64748B] font-mono tabular-nums">
+              <p className="text-xs text-[#5E5649] font-mono tabular-nums">
                 {copy.showingOf(visibleItems.length, filtered.length)}
               </p>
               {visibleCount < filtered.length && (
                 <button
                   type="button"
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  className="px-6 py-3 bg-[#172033] hover:bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
+                  className="px-6 py-3 bg-[#1F1B16] hover:bg-[#9A6F18] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
                 >
                   {copy.loadMore} ({filtered.length - visibleCount})
                 </button>
@@ -349,7 +349,7 @@ export function GalleryPage() {
           >
             <div className="flex items-start justify-between gap-4 text-white pb-3">
               <div>
-                <p className="text-xs text-[#1C4FD6] uppercase tracking-wider font-medium">
+                <p className="text-xs text-[#9A6F18] uppercase tracking-wider font-medium">
                   {translateGalleryCategory(lightboxItem.category)}
                   {lightboxItem.date ? ` · ${formatDisplayDate(lightboxItem.date)}` : ''}
                 </p>

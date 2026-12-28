@@ -433,7 +433,7 @@ export function AdminDashboardPage() {
 
   if (!authReady || checkingRole) {
     return (
-      <div className="min-h-screen bg-church-cream flex flex-col items-center justify-center gap-3 p-6">
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center gap-3 p-6">
         <Loader2 className="w-7 h-7 animate-spin text-church-gold" />
         <p className="text-sm font-medium text-church-muted">
           {checkingRole
@@ -451,8 +451,8 @@ export function AdminDashboardPage() {
   // Protected Login Gate
   if (!user) {
     return (
-      <div className="min-h-screen bg-church-cream flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-md w-full bg-white border border-church-beige rounded-xl p-7 sm:p-8 space-y-6 shadow-xs">
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4 sm:p-6">
+        <div className="max-w-md w-full bg-white/94 backdrop-blur-[1px] border border-[#E5D4AC] rounded-xl p-7 sm:p-8 space-y-6 shadow-[0_6px_24px_rgba(31,27,22,0.06)]">
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -484,8 +484,8 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="flex justify-center pt-1">
-            <ChurchLogo logoUrl={settings.logoUrl} size="lg" variant="dark" />
+          <div className="flex flex-col items-center justify-center pt-1 gap-2">
+            <ChurchLogo logoUrl={settings.logoUrl} size="lg" variant="dark" showText={false} />
           </div>
 
           <div className="text-center space-y-1.5">
@@ -600,9 +600,9 @@ export function AdminDashboardPage() {
               className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 bg-church-brown hover:bg-church-brown-soft disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[46px]"
             >
               {forgotMode ? (
-                <KeyRound className="w-4 h-4 text-[#93C5FD]" />
+                <KeyRound className="w-4 h-4 text-[#E5C97B]" />
               ) : (
-                <Lock className="w-4 h-4 text-[#93C5FD]" />
+                <Lock className="w-4 h-4 text-[#E5C97B]" />
               )}
               {authSubmitting
                 ? t('common.loading')
@@ -663,8 +663,8 @@ export function AdminDashboardPage() {
 
   if (!user.emailVerified) {
     return (
-      <div className="min-h-screen bg-church-cream flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-lg w-full bg-white border border-church-beige rounded-xl p-6 sm:p-8 text-center space-y-5 shadow-xs">
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4 sm:p-6">
+        <div className="max-w-lg w-full bg-white/94 backdrop-blur-[1px] border border-[#E5D4AC] rounded-xl p-6 sm:p-8 text-center space-y-5 shadow-[0_6px_24px_rgba(31,27,22,0.06)]">
           <Mail className="w-10 h-10 text-church-gold mx-auto" />
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-church-brown leading-snug">
             {lang === 'en' ? 'Email Verification Required' : 'Verificação de E-mail Necessária'}
@@ -695,7 +695,7 @@ export function AdminDashboardPage() {
               type="button"
               disabled={verifyChecking || resendSending || logoutLoading || googleSubmitting}
               onClick={() => void handleCheckEmailVerified()}
-              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 bg-[#FF7B22] hover:bg-[#EA6B15] disabled:opacity-60 disabled:cursor-not-allowed text-[#172033] text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-xs"
+              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-xs"
             >
               {verifyChecking ? (
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" />
@@ -778,7 +778,7 @@ export function AdminDashboardPage() {
 
   if (!isAnyStaff) {
     return (
-      <div className="min-h-screen bg-church-cream flex items-center justify-center p-4 sm:p-6">
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4 sm:p-6">
         <div className="max-w-lg w-full bg-white border border-church-beige rounded-xl p-8 text-center space-y-5">
           <Lock className="w-10 h-10 text-church-gold mx-auto" />
           <h1 className="font-serif text-2xl font-semibold text-church-brown">
@@ -827,7 +827,7 @@ export function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-church-cream text-church-ink flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-transparent text-[#1F1B16] flex flex-col lg:flex-row">
       {/* Mobile Header */}
       <div className="lg:hidden sticky top-0 z-30 h-[52px] bg-white border-b border-church-beige px-3 flex items-center justify-between gap-2">
         <button
@@ -879,18 +879,18 @@ export function AdminDashboardPage() {
         />
       )}
 
-      {/* Light-Mode Corporate SaaS Sidebar */}
+      {/* Light-Mode Ivory & Gold Admin Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-60 max-w-[85vw] bg-white border-r border-[#E2E8F0] text-[#172033] flex flex-col transition-transform lg:static lg:translate-x-0 shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-60 max-w-[85vw] bg-white/95 backdrop-blur-xs border-r border-[#E8E1D2] text-[#1F1B16] flex flex-col transition-transform lg:static lg:translate-x-0 shrink-0 ${
           sidebarOpen ? 'translate-x-0 shadow-lg lg:shadow-none' : '-translate-x-full'
         }`}
       >
-        <div className="px-3.5 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+        <div className="px-3.5 py-3 border-b border-[#E8E1D2] flex items-center justify-between gap-2">
           <ChurchLogo logoUrl={settings.logoUrl} size="sm" variant="dark" />
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-[#64748B] hover:bg-[#F5F7FC]"
+            className="lg:hidden p-1.5 rounded-lg text-[#5E5649] hover:bg-[#FAF8F4]"
             aria-label={t('nav.closeMenu')}
           >
             <X className="w-5 h-5" />
@@ -911,16 +911,16 @@ export function AdminDashboardPage() {
                 }}
                 className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs text-left transition-colors min-h-[38px] ${
                   active
-                    ? 'bg-[#EEF2FF] text-[#1C4FD6] font-semibold'
-                    : 'text-[#64748B] font-medium hover:bg-[#F5F7FC] hover:text-[#172033]'
+                    ? 'bg-[#FBF7EE] text-[#9A6F18] font-semibold border border-[#E5D4AC]/70'
+                    : 'text-[#5E5649] font-medium hover:bg-[#FAF8F4] hover:text-[#1F1B16]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#1C4FD6]' : 'text-[#94A3B8]'}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#9A6F18]' : 'text-[#7D7465]'}`} />
                   <span className="truncate">{t(tab.titleKey)}</span>
                 </span>
                 {tab.id === 'inbox' && unreadInboxCount > 0 && (
-                  <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FF7B22] text-[#172033] tabular-nums">
+                  <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#9A6F18] text-white tabular-nums">
                     {unreadInboxCount}
                   </span>
                 )}
@@ -929,12 +929,12 @@ export function AdminDashboardPage() {
           })}
         </nav>
 
-        <div className="p-3 border-t border-[#E2E8F0] space-y-2 bg-[#F5F7FC]/70">
+        <div className="p-3 border-t border-[#E8E1D2] space-y-2 bg-[#FAF8F4]/80">
           <div className="px-1 text-xs truncate">
-            <span className="block text-[#172033] font-semibold truncate">
+            <span className="block text-[#1F1B16] font-semibold truncate">
               {user.displayName || user.email}
             </span>
-            <span className="text-[11px] font-medium text-[#1C4FD6]">
+            <span className="text-[11px] font-medium text-[#9A6F18]">
               {translateRole(adminRole || 'admin')}
             </span>
           </div>
@@ -942,14 +942,14 @@ export function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="flex-1 min-h-[36px] py-1.5 px-2.5 bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#172033] text-xs font-medium rounded-lg text-center transition-colors"
+              className="flex-1 min-h-[36px] py-1.5 px-2.5 bg-white hover:bg-[#F3EFE6] border border-[#E8E1D2] text-[#1F1B16] text-xs font-medium rounded-lg text-center transition-colors"
             >
               {lang === 'en' ? 'Portals' : 'Portais'}
             </button>
             <button
               type="button"
               onClick={() => void logout()}
-              className="min-h-[36px] inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 bg-white border border-[#E2E8F0] hover:border-[#DC2626] hover:text-[#DC2626] text-[#64748B] text-xs font-medium rounded-lg transition-colors"
+              className="min-h-[36px] inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 bg-white border border-[#E8E1D2] hover:border-[#DC2626] hover:text-[#DC2626] text-[#5E5649] text-xs font-medium rounded-lg transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               {lang === 'en' ? 'Out' : 'Sair'}
@@ -1013,7 +1013,7 @@ export function AdminDashboardPage() {
                   setActiveTab('gallery');
                   setAutoOpenGalleryUpload(true);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#FF7B22] hover:bg-[#EA6B15] text-[#172033] text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[40px] shadow-xs"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[40px] shadow-xs"
               >
                 {lang === 'en' ? '+ UPLOAD MEDIA' : '+ CARREGAR MÉDIA'}
               </button>
@@ -1027,26 +1027,26 @@ export function AdminDashboardPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               {isGeneralAdmin && (
                 <>
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                    <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.totalMembers')}</p>
-                    <p className="text-xl font-semibold text-[#172033] mt-0.5 tabular-nums font-mono">
+                  <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.totalMembers')}</p>
+                    <p className="text-xl font-semibold text-[#1F1B16] mt-0.5 tabular-nums font-mono">
                       {kpis.totalMembers}
                     </p>
                   </div>
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                    <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.activeMembers')}</p>
+                  <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.activeMembers')}</p>
                     <p className="text-xl font-semibold text-[#15803D] mt-0.5 tabular-nums font-mono">
                       {kpis.activeMembers}
                     </p>
                   </div>
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                    <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.inactiveMembers')}</p>
-                    <p className="text-xl font-semibold text-[#64748B] mt-0.5 tabular-nums font-mono">
+                  <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.inactiveMembers')}</p>
+                    <p className="text-xl font-semibold text-[#5E5649] mt-0.5 tabular-nums font-mono">
                       {kpis.inactiveMembers}
                     </p>
                   </div>
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                    <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.pendingMembers')}</p>
+                  <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.pendingMembers')}</p>
                     <p className="text-xl font-semibold text-[#D97706] mt-0.5 tabular-nums font-mono">
                       {kpis.pendingMembers}
                     </p>
@@ -1056,20 +1056,20 @@ export function AdminDashboardPage() {
 
               {isContentManager && (
                 <>
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                    <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.announcements')}</p>
-                    <p className="text-xl font-semibold text-[#172033] mt-0.5 tabular-nums font-mono">
+                  <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.announcements')}</p>
+                    <p className="text-xl font-semibold text-[#1F1B16] mt-0.5 tabular-nums font-mono">
                       {kpis.publishedNotices}
                     </p>
                   </div>
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                    <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.upcomingEvents')}</p>
-                    <p className="text-xl font-semibold text-[#1C4FD6] mt-0.5 tabular-nums font-mono">
+                  <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.upcomingEvents')}</p>
+                    <p className="text-xl font-semibold text-[#9A6F18] mt-0.5 tabular-nums font-mono">
                       {kpis.upcomingEvents}
                     </p>
                   </div>
-                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                    <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.pendingPrayers')}</p>
+                  <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.pendingPrayers')}</p>
                     <p className="text-xl font-semibold text-[#2563EB] mt-0.5 tabular-nums font-mono">
                       {kpis.pendingPrayers}
                     </p>
@@ -1078,8 +1078,8 @@ export function AdminDashboardPage() {
               )}
 
               {isFinancialAdmin && (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-3 shadow-xs">
-                  <p className="text-[11px] font-medium text-[#64748B] truncate">{t('admin.kpi.netBalance')} (MZN)</p>
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+                  <p className="text-[11px] font-medium text-[#5E5649] truncate">{t('admin.kpi.netBalance')} (MZN)</p>
                   <p
                     className={`text-lg font-semibold mt-0.5 tabular-nums font-mono truncate ${
                       kpis.netBalanceMzn >= 0 ? 'text-[#15803D]' : 'text-[#B91C1C]'
@@ -1092,8 +1092,8 @@ export function AdminDashboardPage() {
             </div>
 
             {/* Quick actions */}
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-xs">
-              <h3 className="text-sm font-semibold text-[#172033] mb-2.5">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 shadow-xs">
+              <h3 className="text-sm font-semibold text-[#1F1B16] mb-2.5">
                 {t('admin.quickActions')}
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -1101,7 +1101,7 @@ export function AdminDashboardPage() {
                   <>
                     <button
                       onClick={() => setActiveTab('announcements')}
-                      className="min-h-[44px] px-4 rounded-lg bg-[#FF7B22] hover:bg-[#EA6B15] text-[#172033] text-xs font-semibold transition-colors shadow-xs"
+                      className="min-h-[44px] px-4 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-semibold transition-colors shadow-xs"
                     >
                       {t('ann.new')}
                     </button>

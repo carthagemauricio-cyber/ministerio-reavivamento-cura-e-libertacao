@@ -755,13 +755,13 @@ export function MemberAreaPage() {
   };
 
   const inputClass =
-    'w-full min-h-[42px] px-3 py-2 bg-[#F5F7FC]/70 border border-[#E2E8F0] rounded-lg text-sm text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]/40';
+    'w-full min-h-[42px] px-3 py-2 bg-[#FAF8F4]/70 border border-[#E8E1D2] rounded-lg text-sm text-[#1F1B16] focus:outline-none focus:ring-2 focus:ring-[#9A6F18]/40';
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F5F7FC] flex flex-col items-center justify-center gap-3 p-6">
-        <Loader2 className="w-7 h-7 animate-spin text-[#1C4FD6]" />
-        <p className="text-sm font-medium text-[#64748B]">
+      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center gap-3 p-6">
+        <Loader2 className="w-7 h-7 animate-spin text-[#9A6F18]" />
+        <p className="text-sm font-medium text-[#5E5649]">
           {lang === 'en' ? 'Verifying your session...' : 'A verificar a sua sessão...'}
         </p>
       </div>
@@ -771,23 +771,23 @@ export function MemberAreaPage() {
   // Dedicated Member Authentication Flow (shown before entering Member Dashboard)
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#F5F7FC] text-[#172033] flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-md w-full bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-7 space-y-5">
+      <div className="min-h-screen bg-transparent text-[#1F1B16] flex items-center justify-center p-4 sm:p-6">
+        <div className="max-w-md w-full bg-white/94 backdrop-blur-[1px] border border-[#E5D4AC] rounded-xl p-5 sm:p-7 space-y-5 shadow-[0_6px_24px_rgba(31,27,22,0.06)]">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#172033] min-h-[36px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5649] hover:text-[#1F1B16] min-h-[36px]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               {t('gateway.backToGateway')}
             </button>
-            <div className="inline-flex items-center border border-[#E2E8F0] rounded-lg bg-[#F5F7FC] p-0.5">
+            <div className="inline-flex items-center border border-[#E8E1D2] rounded-lg bg-[#FAF8F4] p-0.5">
               <button
                 type="button"
                 onClick={() => setLang('pt')}
                 className={`px-2 py-1 text-[11px] font-bold rounded-md min-h-[30px] ${
-                  lang === 'pt' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                  lang === 'pt' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                 }`}
               >
                 PT
@@ -796,7 +796,7 @@ export function MemberAreaPage() {
                 type="button"
                 onClick={() => setLang('en')}
                 className={`px-2 py-1 text-[11px] font-bold rounded-md min-h-[30px] ${
-                  lang === 'en' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                  lang === 'en' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                 }`}
               >
                 EN
@@ -812,10 +812,10 @@ export function MemberAreaPage() {
               variant="dark"
               showText={false}
             />
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[#1C4FD6] font-bold">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#9A6F18] font-bold">
               {t('portal.title')}
             </p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#172033]">
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F1B16]">
               {authMode === 'login'
                 ? lang === 'en'
                   ? 'Member Sign In'
@@ -828,7 +828,7 @@ export function MemberAreaPage() {
                 ? 'Recover Password'
                 : 'Recuperar Palavra-passe'}
             </h1>
-            <p className="text-xs text-[#64748B] leading-relaxed">
+            <p className="text-xs text-[#5E5649] leading-relaxed">
               {lang === 'en'
                 ? 'Access church announcements, sermons, events, library, gallery, and pastoral support.'
                 : 'Aceda a avisos, pregações, eventos, biblioteca, galeria e acompanhamento pastoral.'}
@@ -858,7 +858,7 @@ export function MemberAreaPage() {
                     type="button"
                     onClick={() => void handleGoogleSignIn(true)}
                     disabled={googleLoading || authLoading}
-                    className="text-[11px] font-bold underline text-[#172033] hover:text-[#1C4FD6]"
+                    className="text-[11px] font-bold underline text-[#1F1B16] hover:text-[#9A6F18]"
                   >
                     {lang === 'en' ? 'Use Google redirect' : 'Usar redireccionamento Google'}
                   </button>
@@ -870,7 +870,7 @@ export function MemberAreaPage() {
                       clearPendingGoogleLink();
                       setAuthErrorText(null);
                     }}
-                    className="text-[11px] font-semibold underline text-[#64748B]"
+                    className="text-[11px] font-semibold underline text-[#5E5649]"
                   >
                     {lang === 'en' ? 'Cancel linking' : 'Cancelar associação'}
                   </button>
@@ -880,7 +880,7 @@ export function MemberAreaPage() {
           )}
 
           {authMode !== 'reset' && (
-            <div className="flex border border-[#E2E8F0] rounded-lg bg-[#F5F7FC] p-0.5">
+            <div className="flex border border-[#E8E1D2] rounded-lg bg-[#FAF8F4] p-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -888,7 +888,7 @@ export function MemberAreaPage() {
                   setAuthErrorText(null);
                 }}
                 className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-md transition-colors min-h-[38px] ${
-                  authMode === 'login' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                  authMode === 'login' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                 }`}
               >
                 {lang === 'en' ? 'Sign In' : 'Entrar'}
@@ -900,7 +900,7 @@ export function MemberAreaPage() {
                   setAuthErrorText(null);
                 }}
                 className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-md transition-colors min-h-[38px] ${
-                  authMode === 'register' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                  authMode === 'register' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                 }`}
               >
                 {lang === 'en' ? 'Create Account' : 'Criar Conta'}
@@ -912,7 +912,7 @@ export function MemberAreaPage() {
             {authMode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                     {t('common.name')} *
                   </label>
                   <input
@@ -925,7 +925,7 @@ export function MemberAreaPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                     {t('common.phone')}
                   </label>
                   <input
@@ -941,7 +941,7 @@ export function MemberAreaPage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#172033] mb-1">
+              <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                 {t('common.email')} *
               </label>
               <input
@@ -956,7 +956,7 @@ export function MemberAreaPage() {
 
             {authMode !== 'reset' && (
               <div>
-                <label className="block text-xs font-semibold text-[#172033] mb-1">
+                <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                   {lang === 'en' ? 'Password *' : 'Palavra-passe *'}
                 </label>
                 <div className="relative">
@@ -974,7 +974,7 @@ export function MemberAreaPage() {
                     type="button"
                     onClick={() => setShowAuthPassword((p) => !p)}
                     aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 px-3 flex items-center text-[#64748B] hover:text-[#172033]"
+                    className="absolute inset-y-0 right-0 px-3 flex items-center text-[#5E5649] hover:text-[#1F1B16]"
                   >
                     {showAuthPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -989,7 +989,7 @@ export function MemberAreaPage() {
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[44px]"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[44px]"
             >
               {authMode === 'register' ? (
                 <UserPlus className="w-4 h-4" />
@@ -1015,7 +1015,7 @@ export function MemberAreaPage() {
           </form>
 
           {authMode !== 'reset' ? (
-            <div className="space-y-3 pt-2 border-t border-[#E2E8F0]">
+            <div className="space-y-3 pt-2 border-t border-[#E8E1D2]">
               <GoogleSignInButton
                 variant="member"
                 loading={googleLoading}
@@ -1030,18 +1030,18 @@ export function MemberAreaPage() {
                 <button
                   type="button"
                   onClick={() => setAuthMode('reset')}
-                  className="text-xs font-semibold text-[#64748B] hover:text-[#172033] underline"
+                  className="text-xs font-semibold text-[#5E5649] hover:text-[#1F1B16] underline"
                 >
                   {lang === 'en' ? 'Forgot password?' : 'Esqueceu a palavra-passe?'}
                 </button>
               </div>
             </div>
           ) : (
-            <div className="text-center pt-2 border-t border-[#E2E8F0]">
+            <div className="text-center pt-2 border-t border-[#E8E1D2]">
               <button
                 type="button"
                 onClick={() => setAuthMode('login')}
-                className="text-xs font-semibold text-[#172033] underline"
+                className="text-xs font-semibold text-[#1F1B16] underline"
               >
                 {lang === 'en' ? 'Back to Sign In' : 'Voltar ao Início de Sessão'}
               </button>
@@ -1056,19 +1056,19 @@ export function MemberAreaPage() {
   const whatsappDigits = (settings.whatsapp || '').replace(/[^\d]/g, '');
 
   return (
-    <div className="min-h-screen bg-[#F5F7FC] text-[#172033] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-transparent text-[#1F1B16] flex flex-col lg:flex-row">
       {/* Compact Sticky Mobile Top Bar (52px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-white border-b border-[#E2E8F0] px-3 flex items-center justify-between gap-2">
+      <header className="lg:hidden sticky top-0 z-30 h-[52px] bg-white border-b border-[#E8E1D2] px-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label={t('nav.openMenu')}
-            className="w-10 h-10 rounded-lg border border-[#E2E8F0] flex items-center justify-center text-[#172033] shrink-0"
+            className="w-10 h-10 rounded-lg border border-[#E8E1D2] flex items-center justify-center text-[#1F1B16] shrink-0"
           >
             <Menu className="w-4 h-4" />
           </button>
-          <span className="text-sm font-semibold text-[#172033] truncate">
+          <span className="text-sm font-semibold text-[#1F1B16] truncate">
             {t(currentTabMeta.labelKey)}
           </span>
         </div>
@@ -1078,19 +1078,19 @@ export function MemberAreaPage() {
             type="button"
             onClick={() => handleSelectTab('conversas')}
             aria-label={t('portal.tab.conversations')}
-            className="relative w-10 h-10 rounded-lg border border-[#E2E8F0] flex items-center justify-center text-[#172033]"
+            className="relative w-10 h-10 rounded-lg border border-[#E8E1D2] flex items-center justify-center text-[#1F1B16]"
           >
             <Bell className="w-4 h-4" />
             {unreadNotifsCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#1C4FD6]" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#9A6F18]" />
             )}
           </button>
-          <div className="inline-flex items-center border border-[#E2E8F0] rounded-lg bg-[#F5F7FC] p-0.5">
+          <div className="inline-flex items-center border border-[#E8E1D2] rounded-lg bg-[#FAF8F4] p-0.5">
             <button
               type="button"
               onClick={() => setLang('pt')}
               className={`px-2 py-1 text-[10px] font-bold rounded min-h-[28px] ${
-                lang === 'pt' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                lang === 'pt' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
               }`}
             >
               PT
@@ -1099,7 +1099,7 @@ export function MemberAreaPage() {
               type="button"
               onClick={() => setLang('en')}
               className={`px-2 py-1 text-[10px] font-bold rounded min-h-[28px] ${
-                lang === 'en' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                lang === 'en' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
               }`}
             >
               EN
@@ -1117,19 +1117,19 @@ export function MemberAreaPage() {
         />
       )}
 
-      {/* Compact Light-Mode Sidebar Navigation */}
+      {/* Compact Ivory & Gold Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-56 max-w-[82vw] bg-white border-r border-[#E2E8F0] text-[#172033] flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-56 max-w-[82vw] bg-white/95 backdrop-blur-xs border-r border-[#E8E1D2] text-[#1F1B16] flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0 ${
           sidebarOpen ? 'translate-x-0 shadow-lg lg:shadow-none' : '-translate-x-full'
         }`}
       >
-        <div className="px-3.5 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+        <div className="px-3.5 py-3 border-b border-[#E8E1D2] flex items-center justify-between gap-2">
           <ChurchLogo logoUrl={settings.logoUrl} size="sm" variant="dark" />
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             aria-label={t('nav.closeMenu')}
-            className="lg:hidden p-1.5 rounded-lg text-[#64748B] hover:bg-[#F5F7FC]"
+            className="lg:hidden p-1.5 rounded-lg text-[#5E5649] hover:bg-[#FAF8F4]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1138,7 +1138,7 @@ export function MemberAreaPage() {
         <nav className="flex-1 overflow-y-auto px-2 py-2.5 space-y-2.5">
           {NAV_GROUPS.map((group) => (
             <div key={group.labelKey} className="space-y-0.5">
-              <p className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94A3B8]">
+              <p className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7D7465]">
                 {t(group.labelKey)}
               </p>
               {group.items.map((item) => {
@@ -1151,16 +1151,16 @@ export function MemberAreaPage() {
                     onClick={() => handleSelectTab(item.id)}
                     className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs text-left transition-colors min-h-[36px] ${
                       active
-                        ? 'bg-[#EEF2FF] text-[#1C4FD6] font-semibold'
-                        : 'text-[#64748B] font-medium hover:bg-[#F5F7FC] hover:text-[#172033]'
+                        ? 'bg-[#FBF7EE] text-[#9A6F18] font-semibold border border-[#E5D4AC]/70'
+                        : 'text-[#5E5649] font-medium hover:bg-[#FAF8F4] hover:text-[#1F1B16]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#1C4FD6]' : 'text-[#94A3B8]'}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#9A6F18]' : 'text-[#7D7465]'}`} />
                       <span className="truncate">{t(item.labelKey)}</span>
                     </span>
                     {item.id === 'conversas' && unreadNotifsCount > 0 && (
-                      <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FF7B22] text-[#172033] tabular-nums">
+                      <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#9A6F18] text-white tabular-nums">
                         {unreadNotifsCount}
                       </span>
                     )}
@@ -1171,12 +1171,12 @@ export function MemberAreaPage() {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-[#E2E8F0] space-y-2 bg-[#F5F7FC]/60">
+        <div className="p-3 border-t border-[#E8E1D2] space-y-2 bg-[#FAF8F4]/60">
           <div className="px-1 text-xs truncate">
-            <span className="block text-[#172033] font-semibold truncate">
+            <span className="block text-[#1F1B16] font-semibold truncate">
               {defaultName || user.email}
             </span>
-            <span className="text-[11px] text-[#64748B] truncate block">
+            <span className="text-[11px] text-[#5E5649] truncate block">
               {user.email}
             </span>
           </div>
@@ -1184,14 +1184,14 @@ export function MemberAreaPage() {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="flex-1 min-h-[36px] px-2 bg-white hover:bg-[#F1F5F9] border border-[#E2E8F0] text-[#172033] text-[11px] font-medium rounded-lg transition-colors"
+              className="flex-1 min-h-[36px] px-2 bg-white hover:bg-[#F3EFE6] border border-[#E8E1D2] text-[#1F1B16] text-[11px] font-medium rounded-lg transition-colors"
             >
               {lang === 'en' ? 'Portals' : 'Portais'}
             </button>
             <button
               type="button"
               onClick={() => void logout()}
-              className="min-h-[36px] inline-flex items-center justify-center gap-1 px-2.5 bg-white border border-[#E2E8F0] hover:border-[#DC2626] hover:text-[#DC2626] text-[#64748B] text-[11px] font-medium rounded-lg transition-colors"
+              className="min-h-[36px] inline-flex items-center justify-center gap-1 px-2.5 bg-white border border-[#E8E1D2] hover:border-[#DC2626] hover:text-[#DC2626] text-[#5E5649] text-[11px] font-medium rounded-lg transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               {lang === 'en' ? 'Out' : 'Sair'}
@@ -1204,12 +1204,12 @@ export function MemberAreaPage() {
       <main className="flex-1 min-w-0 pb-20 lg:pb-8">
         <div className="max-w-6xl mx-auto p-3.5 sm:p-5 lg:p-6 space-y-4">
           {/* Desktop Compact Top Context Bar */}
-          <div className="hidden lg:flex items-center justify-between gap-4 pb-3 border-b border-[#E2E8F0]">
+          <div className="hidden lg:flex items-center justify-between gap-4 pb-3 border-b border-[#E8E1D2]">
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#1C4FD6] font-semibold">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#9A6F18] font-semibold">
                 {t('portal.title')}
               </p>
-              <h1 className="font-serif text-2xl font-semibold text-[#172033] truncate">
+              <h1 className="font-serif text-2xl font-semibold text-[#1F1B16] truncate">
                 {t(currentTabMeta.labelKey)}
               </h1>
             </div>
@@ -1217,18 +1217,18 @@ export function MemberAreaPage() {
               <button
                 type="button"
                 onClick={() => handleSelectTab('conversas')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E2E8F0] hover:border-[#1C4FD6] rounded-lg text-xs font-semibold text-[#172033] min-h-[36px]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-lg text-xs font-semibold text-[#1F1B16] min-h-[36px]"
               >
-                <Bell className="w-3.5 h-3.5 text-[#1C4FD6]" />
+                <Bell className="w-3.5 h-3.5 text-[#9A6F18]" />
                 <span className="font-mono tabular-nums">{unreadNotifsCount}</span>
               </button>
-              <div className="inline-flex items-center gap-0.5 border border-[#E2E8F0] rounded-lg bg-white p-0.5">
-                <Globe className="w-3.5 h-3.5 text-[#64748B] ml-1.5 mr-0.5" aria-hidden="true" />
+              <div className="inline-flex items-center gap-0.5 border border-[#E8E1D2] rounded-lg bg-white p-0.5">
+                <Globe className="w-3.5 h-3.5 text-[#5E5649] ml-1.5 mr-0.5" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={() => setLang('pt')}
                   className={`px-2 py-1 text-[11px] font-bold rounded min-h-[28px] ${
-                    lang === 'pt' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                    lang === 'pt' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                   }`}
                 >
                   PT
@@ -1237,7 +1237,7 @@ export function MemberAreaPage() {
                   type="button"
                   onClick={() => setLang('en')}
                   className={`px-2 py-1 text-[11px] font-bold rounded min-h-[28px] ${
-                    lang === 'en' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                    lang === 'en' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                   }`}
                 >
                   EN
@@ -1278,7 +1278,7 @@ export function MemberAreaPage() {
           {activeTab === 'avisos' && (
             <div className="space-y-3">
               {visibleAnnouncements.length === 0 ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center text-xs sm:text-sm text-[#64748B]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs sm:text-sm text-[#5E5649]">
                   {t('common.noResults')}
                 </div>
               ) : (
@@ -1287,23 +1287,23 @@ export function MemberAreaPage() {
                     <article
                       key={ann.id}
                       className={`bg-white border rounded-xl p-4 sm:p-5 space-y-1.5 ${
-                        ann.isPinned ? 'border-[#1C4FD6]/60' : 'border-[#E2E8F0]'
+                        ann.isPinned ? 'border-[#9A6F18]/60' : 'border-[#E8E1D2]'
                       }`}
                     >
-                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#64748B]">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#5E5649]">
                         {ann.isPinned && (
-                          <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-[#1C4FD6]">
+                          <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-[#9A6F18]">
                             <Pin className="w-3 h-3" />
                             {t('home.pinned')}
                           </span>
                         )}
-                        <span className="font-semibold text-[#172033] uppercase tracking-wider">
+                        <span className="font-semibold text-[#1F1B16] uppercase tracking-wider">
                           {t(`ann.cat.${ann.category}`, ann.category)}
                         </span>
                         {ann.audience === 'members' && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-[#1C4FD6] font-semibold">
+                            <span className="text-[#9A6F18] font-semibold">
                               {t('common.membersOnly')}
                             </span>
                           </>
@@ -1313,7 +1313,7 @@ export function MemberAreaPage() {
                           {formatDisplayDate(ann.publishAt || ann.createdAt)}
                         </span>
                       </div>
-                      <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#172033]">
+                      <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16]">
                         <Tx text={ann.title} />
                       </h2>
                       <p className="text-xs sm:text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
@@ -1333,7 +1333,7 @@ export function MemberAreaPage() {
           {activeTab === 'eventos' && (
             <div className="space-y-3">
               {events.length === 0 ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center text-xs sm:text-sm text-[#64748B]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs sm:text-sm text-[#5E5649]">
                   {t('events.empty')}
                 </div>
               ) : (
@@ -1341,9 +1341,9 @@ export function MemberAreaPage() {
                   {events.map((ev) => (
                     <article
                       key={ev.id}
-                      className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden flex flex-col"
+                      className="bg-white border border-[#E8E1D2] rounded-xl overflow-hidden flex flex-col"
                     >
-                      <div className="aspect-[16/9] bg-[#172033]">
+                      <div className="aspect-[16/9] bg-[#1F1B16]">
                         <MediaWithFallback
                           src={ev.bannerUrl || GENERATED_IMAGES.worship}
                           alt={ev.title}
@@ -1351,33 +1351,33 @@ export function MemberAreaPage() {
                         />
                       </div>
                       <div className="p-4 space-y-2 flex-1 flex flex-col">
-                        <p className="text-[11px] text-[#64748B]">
-                          <span className="font-semibold text-[#1C4FD6]">
+                        <p className="text-[11px] text-[#5E5649]">
+                          <span className="font-semibold text-[#9A6F18]">
                             <Tx text={EVENT_TYPE_LABELS[ev.eventType] || ev.eventType} />
                           </span>
                           {' · '}
                           <Tx text={EVENT_STATUS_LABELS[ev.status] || ev.status} />
                         </p>
-                        <h3 className="font-serif text-lg font-semibold text-[#172033] leading-snug">
+                        <h3 className="font-serif text-lg font-semibold text-[#1F1B16] leading-snug">
                           <Tx text={ev.title} />
                         </h3>
                         <div className="text-[11px] text-[#2B465F] space-y-0.5 tabular-nums">
                           <p className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-[#1C4FD6] shrink-0" />
+                            <Calendar className="w-3.5 h-3.5 text-[#9A6F18] shrink-0" />
                             {ev.date} · {ev.startTime}
                           </p>
                           <p className="flex items-start gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-[#1C4FD6] shrink-0 mt-0.5" />
+                            <MapPin className="w-3.5 h-3.5 text-[#9A6F18] shrink-0 mt-0.5" />
                             <Tx text={ev.location} />
                           </p>
                         </div>
-                        <p className="text-xs text-[#64748B] leading-relaxed flex-1 line-clamp-3">
+                        <p className="text-xs text-[#5E5649] leading-relaxed flex-1 line-clamp-3">
                           <Tx text={ev.description} />
                         </p>
                         <button
                           type="button"
                           onClick={() => setSelectedEvent(ev)}
-                          className="w-full py-2 px-3 border border-[#E2E8F0] hover:bg-[#172033] hover:text-white hover:border-[#172033] text-[#172033] text-[11px] font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[38px]"
+                          className="w-full py-2 px-3 border border-[#E8E1D2] hover:bg-[#1F1B16] hover:text-white hover:border-[#1F1B16] text-[#1F1B16] text-[11px] font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[38px]"
                         >
                           {t('events.registration')}
                         </button>
@@ -1393,20 +1393,20 @@ export function MemberAreaPage() {
           {activeTab === 'biblioteca' && (
             <div className="space-y-3">
               {visibleLibraryDocs.length === 0 ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center">
-                  <FileText className="w-8 h-8 text-[#1C4FD6] mx-auto mb-2" />
-                  <p className="text-xs sm:text-sm text-[#64748B]">{t('library.empty')}</p>
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center">
+                  <FileText className="w-8 h-8 text-[#9A6F18] mx-auto mb-2" />
+                  <p className="text-xs sm:text-sm text-[#5E5649]">{t('library.empty')}</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {visibleLibraryDocs.map((docItem) => (
                     <article
                       key={docItem.id}
-                      className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between gap-3"
+                      className="bg-white border border-[#E8E1D2] rounded-xl p-4 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-1">
-                        <p className="text-[11px] text-[#64748B] tabular-nums">
-                          <span className="font-semibold text-[#1C4FD6]">
+                        <p className="text-[11px] text-[#5E5649] tabular-nums">
+                          <span className="font-semibold text-[#9A6F18]">
                             <Tx text={docItem.category} />
                           </span>
                           {' · '}
@@ -1415,27 +1415,27 @@ export function MemberAreaPage() {
                           {formatFileSize(docItem.fileSize)}
                           {docItem.visibility === 'members' && ` · ${t('common.membersOnly')}`}
                         </p>
-                        <h3 className="font-serif text-lg font-semibold text-[#172033] leading-snug">
+                        <h3 className="font-serif text-lg font-semibold text-[#1F1B16] leading-snug">
                           <Tx text={docItem.title} />
                         </h3>
-                        <p className="text-xs text-[#64748B] leading-relaxed line-clamp-3">
+                        <p className="text-xs text-[#5E5649] leading-relaxed line-clamp-3">
                           <Tx text={docItem.description} />
                         </p>
                       </div>
-                      <div className="flex items-center gap-2 pt-2.5 border-t border-[#E2E8F0]">
+                      <div className="flex items-center gap-2 pt-2.5 border-t border-[#E8E1D2]">
                         <button
                           type="button"
                           onClick={() => void handleDownloadDoc(docItem)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#172033] hover:bg-[#1C4FD6] text-white text-[11px] font-bold uppercase tracking-wider rounded-lg min-h-[38px]"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#1F1B16] hover:bg-[#9A6F18] text-white text-[11px] font-bold uppercase tracking-wider rounded-lg min-h-[38px]"
                         >
-                          <Download className="w-3.5 h-3.5 text-[#1C4FD6]" />
+                          <Download className="w-3.5 h-3.5 text-[#9A6F18]" />
                           {t('common.download')}
                         </button>
                         {canPreviewInBrowser(docItem.fileType) && (
                           <button
                             type="button"
                             onClick={() => void handleOpenPreview(docItem)}
-                            className="inline-flex items-center justify-center gap-1 px-3 py-2 border border-[#1C4FD6] text-[#172033] hover:bg-[#1C4FD6] hover:text-white text-[11px] font-semibold rounded-lg min-h-[38px]"
+                            className="inline-flex items-center justify-center gap-1 px-3 py-2 border border-[#9A6F18] text-[#1F1B16] hover:bg-[#9A6F18] hover:text-white text-[11px] font-semibold rounded-lg min-h-[38px]"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             {t('common.view')}
@@ -1459,8 +1459,8 @@ export function MemberAreaPage() {
                     onClick={() => setSelectedAlbumId('ALL')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[36px] ${
                       selectedAlbumId === 'ALL'
-                        ? 'bg-[#172033] text-white'
-                        : 'bg-white border border-[#E2E8F0] text-[#172033]'
+                        ? 'bg-[#1F1B16] text-white'
+                        : 'bg-white border border-[#E8E1D2] text-[#1F1B16]'
                     }`}
                   >
                     {t('gallery.allAlbums')}
@@ -1472,8 +1472,8 @@ export function MemberAreaPage() {
                       onClick={() => setSelectedAlbumId(album.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[36px] ${
                         selectedAlbumId === album.id
-                          ? 'bg-[#172033] text-white'
-                          : 'bg-white border border-[#E2E8F0] text-[#172033]'
+                          ? 'bg-[#1F1B16] text-white'
+                          : 'bg-white border border-[#E8E1D2] text-[#1F1B16]'
                       }`}
                     >
                       <Tx text={album.name} />
@@ -1483,9 +1483,9 @@ export function MemberAreaPage() {
               )}
 
               {visibleGallery.length === 0 ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center">
-                  <ImageIcon className="w-8 h-8 text-[#1C4FD6] mx-auto mb-2" />
-                  <p className="text-xs sm:text-sm text-[#64748B] max-w-md mx-auto">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center">
+                  <ImageIcon className="w-8 h-8 text-[#9A6F18] mx-auto mb-2" />
+                  <p className="text-xs sm:text-sm text-[#5E5649] max-w-md mx-auto">
                     {t('gallery.empty')}
                   </p>
                 </div>
@@ -1496,9 +1496,9 @@ export function MemberAreaPage() {
                       key={item.id}
                       type="button"
                       onClick={() => setLightboxItem(item)}
-                      className="group bg-white border border-[#E2E8F0] rounded-xl overflow-hidden text-left flex flex-col"
+                      className="group bg-white border border-[#E8E1D2] rounded-xl overflow-hidden text-left flex flex-col"
                     >
-                      <div className="aspect-[4/3] bg-[#F5F7FC] flex items-center justify-center relative overflow-hidden">
+                      <div className="aspect-[4/3] bg-[#FAF8F4] flex items-center justify-center relative overflow-hidden">
                         {item.mediaType === 'video' ? (
                           <>
                             <ProtectedVideo
@@ -1524,11 +1524,11 @@ export function MemberAreaPage() {
                         )}
                       </div>
                       <div className="p-3 space-y-0.5">
-                        <p className="text-[11px] text-[#1C4FD6] font-semibold">
+                        <p className="text-[11px] text-[#9A6F18] font-semibold">
                           {translateGalleryCategory(item.category)}
                           {item.visibility === 'members' && ` · ${t('common.membersOnly')}`}
                         </p>
-                        <h3 className="font-serif text-base font-semibold text-[#172033] line-clamp-1">
+                        <h3 className="font-serif text-base font-semibold text-[#1F1B16] line-clamp-1">
                           <Tx text={item.title} />
                         </h3>
                       </div>
@@ -1542,9 +1542,9 @@ export function MemberAreaPage() {
           {/* TAB: TRANSPARENCIA */}
           {activeTab === 'transparencia' && (
             <div className="space-y-3">
-              <p className="text-xs sm:text-sm text-[#64748B]">{t('portal.financeDisclaimer')}</p>
+              <p className="text-xs sm:text-sm text-[#5E5649]">{t('portal.financeDisclaimer')}</p>
               {publishedSummaries.length === 0 ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center text-xs sm:text-sm text-[#64748B]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs sm:text-sm text-[#5E5649]">
                   {t('portal.financeEmpty')}
                 </div>
               ) : (
@@ -1557,44 +1557,44 @@ export function MemberAreaPage() {
                     return (
                       <article
                         key={summary.id}
-                        className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-5 space-y-4"
+                        className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5 space-y-4"
                       >
-                        <div className="flex items-start justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
+                        <div className="flex items-start justify-between gap-2 border-b border-[#E8E1D2] pb-2.5">
                           <div>
-                            <h3 className="font-serif text-xl font-semibold text-[#172033]">
+                            <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
                               <Tx text={summary.periodLabel} />
                             </h3>
-                            <p className="text-[11px] text-[#64748B] font-mono tabular-nums">
+                            <p className="text-[11px] text-[#5E5649] font-mono tabular-nums">
                               {summary.monthKey} · {summary.currency}
                             </p>
                           </div>
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1C4FD6]">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#9A6F18]">
                             {t('common.published')}
                           </span>
                         </div>
 
                         <div className="grid grid-cols-3 gap-2">
-                          <div className="bg-[#F5F7FC] rounded-lg p-2.5 border border-[#E2E8F0]">
-                            <p className="text-[10px] uppercase tracking-wider text-[#64748B] font-semibold">
+                          <div className="bg-[#FAF8F4] rounded-lg p-2.5 border border-[#E8E1D2]">
+                            <p className="text-[10px] uppercase tracking-wider text-[#5E5649] font-semibold">
                               {t('finance.totalIncome')}
                             </p>
-                            <p className="text-sm font-bold text-[#1C4FD6] tabular-nums mt-0.5">
+                            <p className="text-sm font-bold text-[#9A6F18] tabular-nums mt-0.5">
                               {formatMoney(summary.totalIncome, summary.currency)}
                             </p>
                           </div>
-                          <div className="bg-[#F5F7FC] rounded-lg p-2.5 border border-[#E2E8F0]">
-                            <p className="text-[10px] uppercase tracking-wider text-[#64748B] font-semibold">
+                          <div className="bg-[#FAF8F4] rounded-lg p-2.5 border border-[#E8E1D2]">
+                            <p className="text-[10px] uppercase tracking-wider text-[#5E5649] font-semibold">
                               {t('finance.totalExpense')}
                             </p>
-                            <p className="text-sm font-bold text-[#172033] tabular-nums mt-0.5">
+                            <p className="text-sm font-bold text-[#1F1B16] tabular-nums mt-0.5">
                               {formatMoney(summary.totalExpense, summary.currency)}
                             </p>
                           </div>
-                          <div className="bg-[#172033] text-white rounded-lg p-2.5">
-                            <p className="text-[10px] uppercase tracking-wider text-[#E2E8F0] font-semibold">
+                          <div className="bg-[#1F1B16] text-white rounded-lg p-2.5">
+                            <p className="text-[10px] uppercase tracking-wider text-[#E8E1D2] font-semibold">
                               {t('finance.netBalance')}
                             </p>
-                            <p className="text-sm font-bold text-[#1C4FD6] tabular-nums mt-0.5">
+                            <p className="text-sm font-bold text-[#9A6F18] tabular-nums mt-0.5">
                               {formatMoney(summary.netBalance, summary.currency)}
                             </p>
                           </div>
@@ -1602,38 +1602,38 @@ export function MemberAreaPage() {
 
                         <div className="grid grid-cols-3 gap-2 text-xs">
                           <div>
-                            <span className="text-[#64748B] block text-[11px]">{t('finance.tithes')}</span>
-                            <span className="font-semibold text-[#172033] tabular-nums">
+                            <span className="text-[#5E5649] block text-[11px]">{t('finance.tithes')}</span>
+                            <span className="font-semibold text-[#1F1B16] tabular-nums">
                               {formatMoney(summary.tithesTotal, summary.currency)}
                             </span>
                           </div>
                           <div>
-                            <span className="text-[#64748B] block text-[11px]">{t('finance.offerings')}</span>
-                            <span className="font-semibold text-[#172033] tabular-nums">
+                            <span className="text-[#5E5649] block text-[11px]">{t('finance.offerings')}</span>
+                            <span className="font-semibold text-[#1F1B16] tabular-nums">
                               {formatMoney(summary.offeringsTotal, summary.currency)}
                             </span>
                           </div>
                           <div>
-                            <span className="text-[#64748B] block text-[11px]">{t('finance.donations')}</span>
-                            <span className="font-semibold text-[#172033] tabular-nums">
+                            <span className="text-[#5E5649] block text-[11px]">{t('finance.donations')}</span>
+                            <span className="font-semibold text-[#1F1B16] tabular-nums">
                               {formatMoney(summary.donationsTotal, summary.currency)}
                             </span>
                           </div>
                         </div>
 
                         {goalPct !== null && (
-                          <div className="space-y-1 pt-2 border-t border-[#E2E8F0]">
+                          <div className="space-y-1 pt-2 border-t border-[#E8E1D2]">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-semibold text-[#172033]">
+                              <span className="font-semibold text-[#1F1B16]">
                                 <Tx text={summary.goalLabel || t('finance.goalLabel')} />
                               </span>
-                              <span className="font-mono font-bold text-[#1C4FD6] tabular-nums">
+                              <span className="font-mono font-bold text-[#9A6F18] tabular-nums">
                                 {goalPct}%
                               </span>
                             </div>
-                            <div className="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+                            <div className="w-full h-2 bg-[#E8E1D2] rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-[#1C4FD6] rounded-full"
+                                className="h-full bg-[#9A6F18] rounded-full"
                                 style={{ width: `${goalPct}%` }}
                               />
                             </div>
@@ -1641,7 +1641,7 @@ export function MemberAreaPage() {
                         )}
 
                         {summary.notes && (
-                          <p className="text-xs text-[#64748B] leading-relaxed pt-2 border-t border-[#E2E8F0] whitespace-pre-line">
+                          <p className="text-xs text-[#5E5649] leading-relaxed pt-2 border-t border-[#E8E1D2] whitespace-pre-line">
                             <Tx text={summary.notes} />
                           </p>
                         )}
@@ -1655,14 +1655,14 @@ export function MemberAreaPage() {
 
           {/* TAB: ORACAO */}
           {activeTab === 'oracao' && (
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-6 max-w-2xl">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6 max-w-2xl">
               {prayerSuccess ? (
                 <div className="text-center py-6 space-y-3">
-                  <CheckCircle2 className="w-10 h-10 text-[#1C4FD6] mx-auto" />
-                  <h2 className="font-serif text-2xl font-semibold text-[#172033]">
+                  <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
+                  <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
                     {lang === 'en' ? 'Prayer Request Received' : 'Pedido de Oração Recebido'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#64748B]">
+                  <p className="text-xs sm:text-sm text-[#5E5649]">
                     {lang === 'en'
                       ? 'Our intercession and pastoral team will pray faithfully for your request.'
                       : 'A nossa equipa pastoral e de intercessão estará a orar consigo com confidencialidade.'}
@@ -1671,14 +1671,14 @@ export function MemberAreaPage() {
                     <button
                       type="button"
                       onClick={() => setPrayerSuccess(false)}
-                      className="px-4 py-2 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                      className="px-4 py-2 bg-[#1F1B16] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                     >
                       {lang === 'en' ? 'Send Another' : 'Enviar Outro'}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleSelectTab('conversas')}
-                      className="px-4 py-2 border border-[#E2E8F0] text-[#172033] text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                      className="px-4 py-2 border border-[#E8E1D2] text-[#1F1B16] text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                     >
                       {t('portal.tab.conversations')}
                     </button>
@@ -1687,17 +1687,17 @@ export function MemberAreaPage() {
               ) : (
                 <form onSubmit={(e) => void handlePrayerSubmit(e)} className="space-y-3.5">
                   <div>
-                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
+                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
                       {t('prayer.title')}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+                    <p className="text-xs sm:text-sm text-[#5E5649] mt-0.5">
                       {t('prayer.subtitle')}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {t('common.name')} *
                       </label>
                       <input
@@ -1710,7 +1710,7 @@ export function MemberAreaPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {t('common.phone')}
                       </label>
                       <input
@@ -1724,7 +1724,7 @@ export function MemberAreaPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#172033] mb-1">
+                    <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                       {t('common.email')}
                     </label>
                     <input
@@ -1736,7 +1736,7 @@ export function MemberAreaPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#172033] mb-1">
+                    <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                       {t('prayer.title')} *
                     </label>
                     <textarea
@@ -1755,7 +1755,7 @@ export function MemberAreaPage() {
                       type="checkbox"
                       checked={prayerConfidential}
                       onChange={(e) => setPrayerConfidential(e.target.checked)}
-                      className="mt-0.5 accent-[#1C4FD6]"
+                      className="mt-0.5 accent-[#9A6F18]"
                     />
                     <span>{t('prayer.confidential')}</span>
                   </label>
@@ -1763,7 +1763,7 @@ export function MemberAreaPage() {
                   <button
                     type="submit"
                     disabled={prayerSubmitting}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
                   >
                     <Send className="w-4 h-4" />
                     {prayerSubmitting ? t('common.saving') : t('prayer.submit')}
@@ -1775,14 +1775,14 @@ export function MemberAreaPage() {
 
           {/* TAB: ASSISTENCIA */}
           {activeTab === 'assistencia' && (
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-6 max-w-2xl">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6 max-w-2xl">
               {assistSuccess ? (
                 <div className="text-center py-6 space-y-3">
-                  <CheckCircle2 className="w-10 h-10 text-[#1C4FD6] mx-auto" />
-                  <h2 className="font-serif text-2xl font-semibold text-[#172033]">
+                  <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
+                  <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
                     {lang === 'en' ? 'Request Received' : 'Pedido Recebido'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#64748B]">
+                  <p className="text-xs sm:text-sm text-[#5E5649]">
                     {lang === 'en'
                       ? 'Our pastoral team will reach out to you shortly.'
                       : 'A nossa equipa pastoral entrará em contacto consigo brevemente.'}
@@ -1790,7 +1790,7 @@ export function MemberAreaPage() {
                   <button
                     type="button"
                     onClick={() => setAssistSuccess(false)}
-                    className="px-4 py-2 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                    className="px-4 py-2 bg-[#1F1B16] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                   >
                     {lang === 'en' ? 'New Request' : 'Novo Pedido'}
                   </button>
@@ -1798,10 +1798,10 @@ export function MemberAreaPage() {
               ) : (
                 <form onSubmit={(e) => void handleAssistSubmit(e)} className="space-y-3.5">
                   <div>
-                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
+                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
                       {lang === 'en' ? 'Spiritual Assistance' : 'Assistência Espiritual'}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+                    <p className="text-xs sm:text-sm text-[#5E5649] mt-0.5">
                       {lang === 'en'
                         ? 'Request confidential pastoral counseling, visit, or spiritual guidance.'
                         : 'Solicite aconselhamento pastoral confidencial, visita ou orientação espiritual.'}
@@ -1810,7 +1810,7 @@ export function MemberAreaPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {t('common.name')} *
                       </label>
                       <input
@@ -1822,7 +1822,7 @@ export function MemberAreaPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {t('common.phone')} *
                       </label>
                       <input
@@ -1836,7 +1836,7 @@ export function MemberAreaPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#172033] mb-1">
+                    <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                       {lang === 'en' ? 'Type of Assistance' : 'Tipo de Assistência'}
                     </label>
                     <select
@@ -1853,7 +1853,7 @@ export function MemberAreaPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#172033] mb-1">
+                    <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                       {t('common.description')} *
                     </label>
                     <textarea
@@ -1870,7 +1870,7 @@ export function MemberAreaPage() {
                       type="checkbox"
                       checked={assistConfidential}
                       onChange={(e) => setAssistConfidential(e.target.checked)}
-                      className="mt-0.5 accent-[#1C4FD6]"
+                      className="mt-0.5 accent-[#9A6F18]"
                     />
                     <span>{t('prayer.confidential')}</span>
                   </label>
@@ -1878,7 +1878,7 @@ export function MemberAreaPage() {
                   <button
                     type="submit"
                     disabled={assistSubmitting}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
                   >
                     <Send className="w-4 h-4" />
                     {assistSubmitting ? t('common.saving') : t('contact.sendMessage')}
@@ -1891,29 +1891,29 @@ export function MemberAreaPage() {
           {/* TAB: CONTACTO */}
           {activeTab === 'contacto' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-6">
+              <div className="lg:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6">
                 {contactSuccess ? (
                   <div className="text-center py-6 space-y-3">
-                    <CheckCircle2 className="w-10 h-10 text-[#1C4FD6] mx-auto" />
-                    <h2 className="font-serif text-2xl font-semibold text-[#172033]">
+                    <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
+                    <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
                       {lang === 'en' ? 'Message Sent' : 'Mensagem Enviada'}
                     </h2>
                     <button
                       type="button"
                       onClick={() => setContactSuccess(false)}
-                      className="px-4 py-2 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                      className="px-4 py-2 bg-[#1F1B16] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                     >
                       {lang === 'en' ? 'Send Another' : 'Enviar Outra'}
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={(e) => void handleContactSubmit(e)} className="space-y-3.5">
-                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
+                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
                       {t('contact.sendMessage')}
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#172033] mb-1">
+                        <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                           {t('common.name')} *
                         </label>
                         <input
@@ -1925,7 +1925,7 @@ export function MemberAreaPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#172033] mb-1">
+                        <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                           {t('common.phone')}
                         </label>
                         <input
@@ -1937,7 +1937,7 @@ export function MemberAreaPage() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {t('common.email')}
                       </label>
                       <input
@@ -1948,7 +1948,7 @@ export function MemberAreaPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {lang === 'en' ? 'Subject *' : 'Assunto *'}
                       </label>
                       <input
@@ -1960,7 +1960,7 @@ export function MemberAreaPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {lang === 'en' ? 'Message *' : 'Mensagem *'}
                       </label>
                       <textarea
@@ -1974,7 +1974,7 @@ export function MemberAreaPage() {
                     <button
                       type="submit"
                       disabled={contactSubmitting}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
                     >
                       <Send className="w-4 h-4" />
                       {contactSubmitting ? t('common.saving') : t('contact.sendMessage')}
@@ -1983,25 +1983,25 @@ export function MemberAreaPage() {
                 )}
               </div>
 
-              <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-5 space-y-3 h-fit text-xs sm:text-sm text-[#2B465F]">
-                <h3 className="font-serif text-lg font-semibold text-[#172033]">
+              <div className="lg:col-span-5 bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5 space-y-3 h-fit text-xs sm:text-sm text-[#2B465F]">
+                <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
                   {t('contact.title')}
                 </h3>
                 {settings.address && (
                   <p className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-[#1C4FD6] shrink-0 mt-0.5" />
+                    <MapPin className="w-4 h-4 text-[#9A6F18] shrink-0 mt-0.5" />
                     <span><Tx text={settings.address} /></span>
                   </p>
                 )}
                 {settings.phone && (
                   <p className="flex items-center gap-2 tabular-nums">
-                    <Phone className="w-4 h-4 text-[#1C4FD6] shrink-0" />
+                    <Phone className="w-4 h-4 text-[#9A6F18] shrink-0" />
                     {settings.phone}
                   </p>
                 )}
                 {settings.email && (
                   <p className="flex items-center gap-2 min-w-0">
-                    <Mail className="w-4 h-4 text-[#1C4FD6] shrink-0" />
+                    <Mail className="w-4 h-4 text-[#9A6F18] shrink-0" />
                     <span className="truncate">{settings.email}</span>
                   </p>
                 )}
@@ -2010,7 +2010,7 @@ export function MemberAreaPage() {
                     href={`https://wa.me/${whatsappDigits}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center w-full py-2 px-3 bg-[#1C4FD6] hover:bg-[#163FB0] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                    className="inline-flex items-center justify-center w-full py-2 px-3 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                   >
                     WhatsApp
                   </a>
@@ -2022,18 +2022,18 @@ export function MemberAreaPage() {
           {/* TAB: TESTEMUNHO */}
           {activeTab === 'testemunho' && (
             <div className="space-y-4">
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-6">
+              <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6">
                 {testSuccess ? (
                   <div className="text-center py-6 space-y-3">
-                    <CheckCircle2 className="w-10 h-10 text-[#1C4FD6] mx-auto" />
-                    <h2 className="font-serif text-2xl font-semibold text-[#172033]">
+                    <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
+                    <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
                       {lang === 'en' ? 'Testimony Submitted' : 'Testemunho Enviado'}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#64748B]">{t('testimonials.submitted')}</p>
+                    <p className="text-xs sm:text-sm text-[#5E5649]">{t('testimonials.submitted')}</p>
                     <button
                       type="button"
                       onClick={() => setTestSuccess(false)}
-                      className="px-4 py-2 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                      className="px-4 py-2 bg-[#1F1B16] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                     >
                       {t('testimonials.share')}
                     </button>
@@ -2041,10 +2041,10 @@ export function MemberAreaPage() {
                 ) : (
                   <form onSubmit={(e) => void handleTestimonySubmit(e)} className="space-y-3.5">
                     <div>
-                      <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
+                      <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
                         {t('testimonials.share')}
                       </h2>
-                      <p className="text-xs text-[#64748B] mt-0.5">
+                      <p className="text-xs text-[#5E5649] mt-0.5">
                         {lang === 'en'
                           ? 'Testimonies are reviewed by leadership before appearing publicly.'
                           : 'Os testemunhos são revistos pela liderança antes da publicação.'}
@@ -2052,7 +2052,7 @@ export function MemberAreaPage() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#172033] mb-1">
+                        <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                           {t('common.name')} *
                         </label>
                         <input
@@ -2065,7 +2065,7 @@ export function MemberAreaPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#172033] mb-1">
+                        <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                           {lang === 'en' ? 'City (optional)' : 'Cidade (opcional)'}
                         </label>
                         <input
@@ -2078,7 +2078,7 @@ export function MemberAreaPage() {
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#172033] mb-1">
+                        <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                           {t('common.category')} *
                         </label>
                         <select
@@ -2095,7 +2095,7 @@ export function MemberAreaPage() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {t('common.title')} *
                       </label>
                       <input
@@ -2108,7 +2108,7 @@ export function MemberAreaPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {t('testimonials.title')} *
                       </label>
                       <textarea
@@ -2124,7 +2124,7 @@ export function MemberAreaPage() {
                     <button
                       type="submit"
                       disabled={testSubmitting}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
                     >
                       <Send className="w-4 h-4" />
                       {testSubmitting ? t('common.saving') : t('testimonials.share')}
@@ -2138,21 +2138,21 @@ export function MemberAreaPage() {
                   {approvedTestimonials.map((item) => (
                     <article
                       key={item.id}
-                      className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between gap-2.5"
+                      className="bg-white border border-[#E8E1D2] rounded-xl p-4 flex flex-col justify-between gap-2.5"
                     >
                       <div className="space-y-1">
-                        <p className="text-[11px] font-semibold text-[#1C4FD6]">
+                        <p className="text-[11px] font-semibold text-[#9A6F18]">
                           {translateTestimonialCategory(item.category)}
                         </p>
-                        <h3 className="font-serif text-base font-semibold text-[#172033]">
+                        <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
                           <Tx text={item.title} />
                         </h3>
                         <p className="text-xs text-[#2B465F] leading-relaxed">
                           “<Tx text={item.content} />”
                         </p>
                       </div>
-                      <p className="text-[11px] text-[#64748B] pt-2 border-t border-[#E2E8F0]">
-                        <span className="font-semibold text-[#172033]">{item.authorName}</span>
+                      <p className="text-[11px] text-[#5E5649] pt-2 border-t border-[#E8E1D2]">
+                        <span className="font-semibold text-[#1F1B16]">{item.authorName}</span>
                         {item.authorLocation ? ` · ${item.authorLocation}` : ''}
                       </p>
                     </article>
@@ -2166,12 +2166,12 @@ export function MemberAreaPage() {
           {activeTab === 'conversas' && (
             <div className="space-y-4">
               {notifications.filter((n) => !n.isRead).length > 0 && (
-                <div className="bg-white border border-[#1C4FD6]/50 rounded-xl p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C4FD6]">
+                <div className="bg-white border border-[#9A6F18]/50 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9A6F18]">
                     <Bell className="w-4 h-4" />
                     {lang === 'en' ? 'New Notifications' : 'Novas Notificações'}
                   </div>
-                  <div className="divide-y divide-[#E2E8F0]">
+                  <div className="divide-y divide-[#E8E1D2]">
                     {notifications
                       .filter((n) => !n.isRead)
                       .slice(0, 6)
@@ -2192,10 +2192,10 @@ export function MemberAreaPage() {
                             }}
                             className="text-left flex-1 min-w-0"
                           >
-                            <p className="text-xs sm:text-sm font-semibold text-[#172033] truncate">
+                            <p className="text-xs sm:text-sm font-semibold text-[#1F1B16] truncate">
                               <Tx text={n.title} />
                             </p>
-                            <p className="text-[11px] text-[#64748B] truncate">
+                            <p className="text-[11px] text-[#5E5649] truncate">
                               <Tx text={n.preview} />
                             </p>
                           </button>
@@ -2207,7 +2207,7 @@ export function MemberAreaPage() {
                                 prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x))
                               );
                             }}
-                            className="text-[11px] font-semibold text-[#64748B] hover:text-[#172033] shrink-0"
+                            className="text-[11px] font-semibold text-[#5E5649] hover:text-[#1F1B16] shrink-0"
                           >
                             {lang === 'en' ? 'Mark read' : 'Marcar lida'}
                           </button>
@@ -2218,12 +2218,12 @@ export function MemberAreaPage() {
               )}
 
               {loadingThreads ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center text-xs sm:text-sm text-[#64748B]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs sm:text-sm text-[#5E5649]">
                   {t('common.loading')}
                 </div>
               ) : threads.length === 0 ? (
-                <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 text-center space-y-2">
-                  <p className="text-sm text-[#172033]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center space-y-2">
+                  <p className="text-sm text-[#1F1B16]">
                     {lang === 'en'
                       ? 'You have not submitted any requests yet.'
                       : 'Ainda não tem pedidos registados com esta conta.'}
@@ -2231,14 +2231,14 @@ export function MemberAreaPage() {
                   <button
                     type="button"
                     onClick={() => handleSelectTab('oracao')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[38px]"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#9A6F18] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[38px]"
                   >
                     {t('home.sendPrayer')}
                   </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                  <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0] overflow-hidden">
+                  <div className="lg:col-span-5 bg-white border border-[#E8E1D2] rounded-xl divide-y divide-[#E8E1D2] overflow-hidden">
                     {threads.map((thread) => {
                       const isSelected = selectedThread?.id === thread.id;
                       return (
@@ -2247,22 +2247,22 @@ export function MemberAreaPage() {
                           type="button"
                           onClick={() => setSelectedThreadId(thread.id)}
                           className={`w-full text-left p-3.5 transition-colors ${
-                            isSelected ? 'bg-[#EEF2FF]' : 'hover:bg-[#F5F7FC]'
+                            isSelected ? 'bg-[#FBF7EE]' : 'hover:bg-[#FAF8F4]'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-[#64748B] mb-0.5">
-                            <span className="font-semibold text-[#1C4FD6] truncate">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-[#5E5649] mb-0.5">
+                            <span className="font-semibold text-[#9A6F18] truncate">
                               {translateInboxCategory(thread.category)}
                             </span>
                             <span className="font-mono tabular-nums shrink-0">
                               {formatDisplayDate(thread.lastMessageAt || thread.createdAt)}
                             </span>
                           </div>
-                          <p className="text-sm font-semibold text-[#172033] truncate">
+                          <p className="text-sm font-semibold text-[#1F1B16] truncate">
                             {thread.unreadByMember ? '● ' : ''}
                             {thread.subject}
                           </p>
-                          <p className="text-[11px] text-[#64748B] mt-0.5">
+                          <p className="text-[11px] text-[#5E5649] mt-0.5">
                             {translateMessageStatus(thread.status)}
                             {thread.replyCount > 0 && ` · ${thread.replyCount}`}
                           </p>
@@ -2271,40 +2271,40 @@ export function MemberAreaPage() {
                     })}
                   </div>
 
-                  <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-5 space-y-4">
+                  <div className="lg:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5 space-y-4">
                     {selectedThread ? (
                       <>
-                        <div className="pb-3 border-b border-[#E2E8F0] space-y-1">
-                          <p className="text-[11px] font-semibold text-[#1C4FD6]">
+                        <div className="pb-3 border-b border-[#E8E1D2] space-y-1">
+                          <p className="text-[11px] font-semibold text-[#9A6F18]">
                             {translateInboxCategory(selectedThread.category)} ·{' '}
-                            <span className="text-[#172033]">
+                            <span className="text-[#1F1B16]">
                               {translateMessageStatus(selectedThread.status)}
                             </span>
                           </p>
-                          <h3 className="font-serif text-xl font-semibold text-[#172033]">
+                          <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
                             {selectedThread.subject}
                           </h3>
-                          <p className="text-[11px] text-[#64748B]">
+                          <p className="text-[11px] text-[#5E5649]">
                             {formatDisplayDate(selectedThread.createdAt)}
                             {selectedThread.isConfidential &&
                               ` · ${lang === 'en' ? 'Confidential' : 'Confidencial'}`}
                           </p>
                         </div>
 
-                        <div className="bg-[#F5F7FC] border border-[#E2E8F0] rounded-lg p-3.5 space-y-1">
-                          <p className="text-xs font-bold text-[#172033]">
+                        <div className="bg-[#FAF8F4] border border-[#E8E1D2] rounded-lg p-3.5 space-y-1">
+                          <p className="text-xs font-bold text-[#1F1B16]">
                             {selectedThread.senderName}
                           </p>
-                          <p className="text-xs sm:text-sm text-[#172033] leading-relaxed whitespace-pre-line">
+                          <p className="text-xs sm:text-sm text-[#1F1B16] leading-relaxed whitespace-pre-line">
                             {selectedThread.message}
                           </p>
                         </div>
 
                         <div className="space-y-2.5">
                           {loadingReplies ? (
-                            <p className="text-xs text-[#64748B]">{t('common.loading')}</p>
+                            <p className="text-xs text-[#5E5649]">{t('common.loading')}</p>
                           ) : replies.length === 0 ? (
-                            <p className="text-xs text-[#64748B] italic">
+                            <p className="text-xs text-[#5E5649] italic">
                               {lang === 'en'
                                 ? 'No pastoral replies yet. Our team will respond soon.'
                                 : 'Ainda não há respostas registadas. A liderança responderá brevemente.'}
@@ -2315,21 +2315,21 @@ export function MemberAreaPage() {
                                 key={rep.id}
                                 className={`rounded-lg p-3.5 border ${
                                   rep.senderRole === 'admin'
-                                    ? 'bg-white border-[#1C4FD6]'
-                                    : 'bg-[#F5F7FC] border-[#E2E8F0]'
+                                    ? 'bg-white border-[#9A6F18]'
+                                    : 'bg-[#FAF8F4] border-[#E8E1D2]'
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
-                                  <span className="font-bold text-[#172033]">
+                                  <span className="font-bold text-[#1F1B16]">
                                     {rep.senderName}
                                     {rep.senderRole === 'admin' &&
                                       ` · ${lang === 'en' ? 'Leadership' : 'Liderança'}`}
                                   </span>
-                                  <span className="font-mono text-[#64748B] tabular-nums">
+                                  <span className="font-mono text-[#5E5649] tabular-nums">
                                     {formatDisplayDate(rep.createdAt)}
                                   </span>
                                 </div>
-                                <p className="text-xs sm:text-sm text-[#172033] whitespace-pre-line leading-relaxed">
+                                <p className="text-xs sm:text-sm text-[#1F1B16] whitespace-pre-line leading-relaxed">
                                   {rep.message}
                                 </p>
                               </div>
@@ -2340,7 +2340,7 @@ export function MemberAreaPage() {
                         {selectedThread.status !== 'arquivada' && (
                           <form
                             onSubmit={(e) => void handleSendMemberReply(e)}
-                            className="space-y-2.5 pt-2 border-t border-[#E2E8F0]"
+                            className="space-y-2.5 pt-2 border-t border-[#E8E1D2]"
                           >
                             <textarea
                               required
@@ -2358,9 +2358,9 @@ export function MemberAreaPage() {
                             <button
                               type="submit"
                               disabled={sendingReply || !replyText.trim()}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#172033] hover:bg-[#1C4FD6] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1F1B16] hover:bg-[#9A6F18] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                             >
-                              <Send className="w-3.5 h-3.5 text-[#1C4FD6]" />
+                              <Send className="w-3.5 h-3.5 text-[#9A6F18]" />
                               {sendingReply
                                 ? t('common.saving')
                                 : lang === 'en'
@@ -2371,7 +2371,7 @@ export function MemberAreaPage() {
                         )}
                       </>
                     ) : (
-                      <p className="text-xs text-[#64748B]">{t('common.noResults')}</p>
+                      <p className="text-xs text-[#5E5649]">{t('common.noResults')}</p>
                     )}
                   </div>
                 </div>
@@ -2381,18 +2381,18 @@ export function MemberAreaPage() {
 
           {/* TAB: PERFIL */}
           {activeTab === 'perfil' && (
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 sm:p-6 max-w-xl space-y-5">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6 max-w-xl space-y-5">
               <div>
-                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#172033]">
+                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
                   {lang === 'en' ? 'Personal Profile & Account' : 'Perfil e Definições da Conta'}
                 </h2>
-                <p className="text-xs text-[#64748B] mt-0.5">{user.email}</p>
+                <p className="text-xs text-[#5E5649] mt-0.5">{user.email}</p>
               </div>
 
               <form onSubmit={(e) => void handleSaveMemberSettings(e)} className="space-y-3.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#172033] mb-1">
+                    <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                       {t('common.name')}
                     </label>
                     <input
@@ -2404,7 +2404,7 @@ export function MemberAreaPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#172033] mb-1">
+                    <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                       {t('common.phone')}
                     </label>
                     <input
@@ -2417,15 +2417,15 @@ export function MemberAreaPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                     {lang === 'en' ? 'Preferred Language' : 'Idioma Preferido'}
                   </label>
-                  <div className="inline-flex items-center border border-[#E2E8F0] rounded-lg bg-[#F5F7FC] p-0.5">
+                  <div className="inline-flex items-center border border-[#E8E1D2] rounded-lg bg-[#FAF8F4] p-0.5">
                     <button
                       type="button"
                       onClick={() => setLang('pt')}
                       className={`px-3 py-1.5 text-xs font-bold rounded-md min-h-[36px] ${
-                        lang === 'pt' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                        lang === 'pt' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                       }`}
                     >
                       Português (PT-MZ)
@@ -2434,7 +2434,7 @@ export function MemberAreaPage() {
                       type="button"
                       onClick={() => setLang('en')}
                       className={`px-3 py-1.5 text-xs font-bold rounded-md min-h-[36px] ${
-                        lang === 'en' ? 'bg-[#172033] text-white' : 'text-[#64748B]'
+                        lang === 'en' ? 'bg-[#1F1B16] text-white' : 'text-[#5E5649]'
                       }`}
                     >
                       English (EN)
@@ -2443,9 +2443,9 @@ export function MemberAreaPage() {
                 </div>
 
                 {hasPasswordProvider && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#E2E8F0]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#E8E1D2]">
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {lang === 'en'
                           ? 'Current password (only to change)'
                           : 'Palavra-passe actual (para alterar)'}
@@ -2458,7 +2458,7 @@ export function MemberAreaPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#172033] mb-1">
+                      <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                         {lang === 'en' ? 'New password (optional)' : 'Nova palavra-passe (opcional)'}
                       </label>
                       <input
@@ -2475,7 +2475,7 @@ export function MemberAreaPage() {
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="px-5 py-2.5 bg-[#1C4FD6] hover:bg-[#163FB0] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                    className="px-5 py-2.5 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
                   >
                     {savingProfile ? t('common.saving') : t('common.save')}
                   </button>
@@ -2497,7 +2497,7 @@ export function MemberAreaPage() {
       {/* Compact Mobile Bottom Quick Navigation (56px) */}
       <nav
         aria-label={t('portal.title')}
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-[56px] bg-white/95 backdrop-blur-sm border-t border-[#E2E8F0] grid grid-cols-5 items-center"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-[56px] bg-white/95 backdrop-blur-sm border-t border-[#E8E1D2] grid grid-cols-5 items-center"
       >
         {[
           { id: 'inicio' as const, label: t('portal.tab.home'), icon: Home },
@@ -2513,13 +2513,13 @@ export function MemberAreaPage() {
               type="button"
               onClick={() => handleSelectTab(item.id)}
               className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold relative ${
-                active ? 'text-[#1C4FD6]' : 'text-[#64748B]'
+                active ? 'text-[#9A6F18]' : 'text-[#5E5649]'
               }`}
             >
               <Icon className="w-4.5 h-4.5" />
               <span className="truncate max-w-full px-1">{item.label}</span>
               {item.id === 'conversas' && unreadNotifsCount > 0 && (
-                <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#1C4FD6]" />
+                <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#9A6F18]" />
               )}
             </button>
           );
@@ -2527,7 +2527,7 @@ export function MemberAreaPage() {
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#64748B]"
+          className="h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[#5E5649]"
         >
           <Menu className="w-4.5 h-4.5" />
           <span>{t('portal.menu')}</span>
@@ -2541,8 +2541,8 @@ export function MemberAreaPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-[#E2E8F0] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
-            <div className="aspect-[16/9] bg-[#172033] relative">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div className="aspect-[16/9] bg-[#1F1B16] relative">
               <MediaWithFallback
                 src={selectedEvent.bannerUrl || GENERATED_IMAGES.worship}
                 alt={selectedEvent.title}
@@ -2551,19 +2551,19 @@ export function MemberAreaPage() {
                 type="button"
                 onClick={() => setSelectedEvent(null)}
                 aria-label={t('common.close')}
-                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/95 text-[#172033] flex items-center justify-center"
+                className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/95 text-[#1F1B16] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-5 space-y-3">
-              <p className="text-xs text-[#64748B]">
-                <span className="font-semibold text-[#1C4FD6]">
+              <p className="text-xs text-[#5E5649]">
+                <span className="font-semibold text-[#9A6F18]">
                   <Tx text={EVENT_TYPE_LABELS[selectedEvent.eventType] || selectedEvent.eventType} />
                 </span>{' '}
                 · <Tx text={EVENT_STATUS_LABELS[selectedEvent.status] || selectedEvent.status} />
               </p>
-              <h3 className="font-serif text-2xl font-semibold text-[#172033]">
+              <h3 className="font-serif text-2xl font-semibold text-[#1F1B16]">
                 <Tx text={selectedEvent.title} />
               </h3>
               <div className="space-y-1 text-xs sm:text-sm text-[#2B465F] tabular-nums">
@@ -2580,14 +2580,14 @@ export function MemberAreaPage() {
                   </p>
                 )}
               </div>
-              <p className="text-sm text-[#64748B] leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-[#5E5649] leading-relaxed whitespace-pre-line">
                 <Tx text={selectedEvent.description} />
               </p>
               <div className="pt-2 flex justify-end">
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(null)}
-                  className="px-4 py-2 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                  className="px-4 py-2 bg-[#1F1B16] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
                 >
                   {t('common.close')}
                 </button>
@@ -2605,12 +2605,12 @@ export function MemberAreaPage() {
           aria-modal="true"
         >
           <div className="bg-white rounded-xl max-w-4xl w-full max-h-[92vh] overflow-hidden flex flex-col">
-            <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
+            <div className="px-4 py-3 border-b border-[#E8E1D2] flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#1C4FD6]">
+                <p className="text-[11px] font-semibold text-[#9A6F18]">
                   {translateGalleryCategory(lightboxItem.category)}
                 </p>
-                <h3 className="font-serif text-lg font-semibold text-[#172033] truncate">
+                <h3 className="font-serif text-lg font-semibold text-[#1F1B16] truncate">
                   <Tx text={lightboxItem.title} />
                 </h3>
               </div>
@@ -2618,12 +2618,12 @@ export function MemberAreaPage() {
                 type="button"
                 onClick={() => setLightboxItem(null)}
                 aria-label={t('common.close')}
-                className="w-10 h-10 rounded-lg border border-[#E2E8F0] flex items-center justify-center text-[#172033]"
+                className="w-10 h-10 rounded-lg border border-[#E8E1D2] flex items-center justify-center text-[#1F1B16]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 bg-[#F5F7FC] flex items-center justify-center p-3 overflow-auto">
+            <div className="flex-1 bg-[#FAF8F4] flex items-center justify-center p-3 overflow-auto">
               {lightboxItem.mediaType === 'video' ? (
                 <ProtectedVideo
                   src={lightboxItem.mediaUrl}
@@ -2643,7 +2643,7 @@ export function MemberAreaPage() {
               )}
             </div>
             {lightboxItem.description && (
-              <div className="px-4 py-2.5 border-t border-[#E2E8F0] text-xs sm:text-sm text-[#64748B]">
+              <div className="px-4 py-2.5 border-t border-[#E8E1D2] text-xs sm:text-sm text-[#5E5649]">
                 <Tx text={lightboxItem.description} />
               </div>
             )}
@@ -2658,13 +2658,13 @@ export function MemberAreaPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-[#E2E8F0] rounded-xl max-w-4xl w-full h-[85vh] flex flex-col overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl max-w-4xl w-full h-[85vh] flex flex-col overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#E8E1D2] flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] text-[#1C4FD6] font-semibold">
+                <p className="text-[11px] text-[#9A6F18] font-semibold">
                   <Tx text={previewDoc.category} /> · {previewDoc.fileType}
                 </p>
-                <h3 className="font-serif text-lg font-semibold text-[#172033] truncate">
+                <h3 className="font-serif text-lg font-semibold text-[#1F1B16] truncate">
                   <Tx text={previewDoc.title} />
                 </h3>
               </div>
@@ -2672,7 +2672,7 @@ export function MemberAreaPage() {
                 <button
                   type="button"
                   onClick={() => void handleDownloadDoc(previewDoc)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#1C4FD6] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[38px]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#9A6F18] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[38px]"
                 >
                   <Download className="w-3.5 h-3.5" />
                   {t('common.download')}
@@ -2681,21 +2681,21 @@ export function MemberAreaPage() {
                   type="button"
                   onClick={closePreview}
                   aria-label={t('common.close')}
-                  className="w-10 h-10 rounded-lg border border-[#E2E8F0] flex items-center justify-center text-[#172033]"
+                  className="w-10 h-10 rounded-lg border border-[#E8E1D2] flex items-center justify-center text-[#1F1B16]"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
-            <div className="flex-1 bg-[#F5F7FC] flex items-center justify-center overflow-auto p-3">
+            <div className="flex-1 bg-[#FAF8F4] flex items-center justify-center overflow-auto p-3">
               {previewLoading ? (
-                <p className="text-sm text-[#64748B]">{t('common.loading')}</p>
+                <p className="text-sm text-[#5E5649]">{t('common.loading')}</p>
               ) : previewBlobUrl ? (
                 previewDoc.fileType === 'PDF' ? (
                   <iframe
                     src={previewBlobUrl}
                     title={previewDoc.title}
-                    className="w-full h-full rounded-lg border border-[#E2E8F0] bg-white"
+                    className="w-full h-full rounded-lg border border-[#E8E1D2] bg-white"
                   />
                 ) : previewDoc.fileType === 'JPG' || previewDoc.fileType === 'PNG' ? (
                   <img

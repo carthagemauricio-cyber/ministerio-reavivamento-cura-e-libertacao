@@ -328,13 +328,13 @@ export function AdminInboxTab({
               key={card.label}
               type="button"
               onClick={card.onClick}
-              className="text-left bg-white border border-[#E2E8F0] hover:border-[#1C4FD6] rounded-xl p-4 transition-colors"
+              className="text-left bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-xl p-4 transition-colors"
             >
-              <Icon className="w-4 h-4 text-[#1C4FD6] mb-2" />
-              <p className="font-mono text-2xl font-semibold text-[#172033] tabular-nums">
+              <Icon className="w-4 h-4 text-[#9A6F18] mb-2" />
+              <p className="font-mono text-2xl font-semibold text-[#1F1B16] tabular-nums">
                 {card.value}
               </p>
-              <p className="text-[11px] font-medium text-[#64748B] mt-0.5 leading-snug">
+              <p className="text-[11px] font-medium text-[#5E5649] mt-0.5 leading-snug">
                 {card.label}
               </p>
             </button>
@@ -344,16 +344,16 @@ export function AdminInboxTab({
 
       {/* Unread Internal Notifications */}
       {unreadNotifs.length > 0 && (
-        <div className="bg-white border border-[#1C4FD6] rounded-xl p-4 space-y-2.5">
+        <div className="bg-white border border-[#9A6F18] rounded-xl p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C4FD6]">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9A6F18]">
               <Bell className="w-4 h-4" />
               {lang === 'en'
                 ? `Unread Notifications (${unreadNotifs.length})`
                 : `Notificações Não Lidas (${unreadNotifs.length})`}
             </span>
           </div>
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-[#E8E1D2]">
             {unreadNotifs.slice(0, 4).map((n) => (
               <div key={n.id} className="py-2 flex items-center justify-between gap-3">
                 <button
@@ -365,8 +365,8 @@ export function AdminInboxTab({
                   }}
                   className="text-left flex-1 min-w-0"
                 >
-                  <p className="text-xs font-bold text-[#172033] truncate">{n.title}</p>
-                  <p className="text-xs text-[#64748B] truncate">{n.preview}</p>
+                  <p className="text-xs font-bold text-[#1F1B16] truncate">{n.title}</p>
+                  <p className="text-xs text-[#5E5649] truncate">{n.preview}</p>
                 </button>
                 <button
                   type="button"
@@ -374,7 +374,7 @@ export function AdminInboxTab({
                     await markNotificationRead(n.id);
                     await onRefresh();
                   }}
-                  className="text-[11px] font-semibold text-[#64748B] hover:text-[#172033] shrink-0"
+                  className="text-[11px] font-semibold text-[#5E5649] hover:text-[#1F1B16] shrink-0"
                 >
                   {lang === 'en' ? 'Dismiss' : 'Marcar lida'}
                 </button>
@@ -385,7 +385,7 @@ export function AdminInboxTab({
       )}
 
       {/* Filters & Search Bar */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Status Filter Buttons */}
           <div className="flex flex-wrap gap-1.5">
@@ -396,8 +396,8 @@ export function AdminInboxTab({
                 onClick={() => setStatusFilter(tab.id)}
                 className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors min-h-[38px] ${
                   statusFilter === tab.id
-                    ? 'bg-[#172033] text-white'
-                    : 'bg-[#F5F7FC] text-[#64748B] hover:text-[#172033]'
+                    ? 'bg-[#1F1B16] text-white'
+                    : 'bg-[#FAF8F4] text-[#5E5649] hover:text-[#1F1B16]'
                 }`}
               >
                 {lang === 'en' ? tab.en : tab.pt}
@@ -407,7 +407,7 @@ export function AdminInboxTab({
 
           {/* Search Input */}
           <div className="relative w-full lg:w-72">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#5E5649] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -415,13 +415,13 @@ export function AdminInboxTab({
               placeholder={
                 lang === 'en' ? 'Search name, phone or message...' : 'Pesquisar nome, telefone ou texto...'
               }
-              className="w-full pl-9 pr-3.5 py-2 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
+              className="w-full pl-9 pr-3.5 py-2 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
             />
           </div>
         </div>
 
         {/* Category Filters */}
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#E2E8F0]">
+        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#E8E1D2]">
           {['Todas', ...INBOX_CATEGORIES].map((cat) => (
             <button
               key={cat}
@@ -429,8 +429,8 @@ export function AdminInboxTab({
               onClick={() => setCategoryFilter(cat)}
               className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
                 categoryFilter === cat
-                  ? 'bg-[#1C4FD6] text-white font-bold'
-                  : 'border border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
+                  ? 'bg-[#9A6F18] text-white font-bold'
+                  : 'border border-[#E8E1D2] text-[#5E5649] hover:text-[#1F1B16]'
               }`}
             >
               {cat === 'Todas'
@@ -445,8 +445,8 @@ export function AdminInboxTab({
 
       {/* Master-Detail Conversation Area */}
       {filteredThreads.length === 0 ? (
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-12 text-center">
-          <p className="text-sm text-[#64748B]">
+        <div className="bg-white border border-[#E8E1D2] rounded-xl p-12 text-center">
+          <p className="text-sm text-[#5E5649]">
             {lang === 'en'
               ? 'No messages match the selected filters.'
               : 'Nenhuma mensagem encontrada para os filtros seleccionados.'}
@@ -455,7 +455,7 @@ export function AdminInboxTab({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Inbox Thread List */}
-          <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0] max-h-[700px] overflow-y-auto">
+          <div className="lg:col-span-5 bg-white border border-[#E8E1D2] rounded-xl divide-y divide-[#E8E1D2] max-h-[700px] overflow-y-auto">
             {filteredThreads.map((thread) => {
               const selected = selectedThread?.id === thread.id;
               return (
@@ -465,14 +465,14 @@ export function AdminInboxTab({
                   onClick={() => void handleSelectThread(thread)}
                   className={`w-full text-left p-4 transition-colors ${
                     selected
-                      ? 'bg-[#EEF2FF] ring-1 ring-inset ring-[#1C4FD6]/30'
+                      ? 'bg-[#FBF7EE] ring-1 ring-inset ring-[#9A6F18]/30'
                       : thread.unreadByAdmin
-                      ? 'bg-[#EEF2FF]/60 hover:bg-[#F5F7FC]'
-                      : 'hover:bg-[#F5F7FC]/50'
+                      ? 'bg-[#FBF7EE]/60 hover:bg-[#FAF8F4]'
+                      : 'hover:bg-[#FAF8F4]/50'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#64748B] mb-1">
-                    <span className="font-semibold text-[#1C4FD6] truncate">
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#5E5649] mb-1">
+                    <span className="font-semibold text-[#9A6F18] truncate">
                       {translateInboxCategory(thread.category)}
                     </span>
                     <span className="font-mono tabular-nums shrink-0">
@@ -483,32 +483,32 @@ export function AdminInboxTab({
                   <div className="flex items-center gap-2">
                     {thread.unreadByAdmin && (
                       <span
-                        className="w-2 h-2 rounded-full bg-[#1C4FD6] shrink-0"
+                        className="w-2 h-2 rounded-full bg-[#9A6F18] shrink-0"
                         aria-label={lang === 'en' ? 'Unread' : 'Não lida'}
                       />
                     )}
                     <p
                       className={`text-sm truncate ${
                         thread.unreadByAdmin
-                          ? 'font-bold text-[#172033]'
-                          : 'font-semibold text-[#172033]'
+                          ? 'font-bold text-[#1F1B16]'
+                          : 'font-semibold text-[#1F1B16]'
                       }`}
                     >
                       {thread.senderName}
                     </p>
                   </div>
 
-                  <p className="text-xs font-medium text-[#172033] truncate mt-0.5">
+                  <p className="text-xs font-medium text-[#1F1B16] truncate mt-0.5">
                     {thread.subject}
                   </p>
-                  <p className="text-xs text-[#64748B] line-clamp-2 mt-1">
+                  <p className="text-xs text-[#5E5649] line-clamp-2 mt-1">
                     {thread.lastReplyPreview || thread.message}
                   </p>
 
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#64748B]">
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#5E5649]">
                     <span>{translateMessageStatus(thread.status)}</span>
                     {thread.isConfidential && (
-                      <span className="inline-flex items-center gap-1 text-[#1C4FD6] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[#9A6F18] font-semibold">
                         <Lock className="w-3 h-3" />
                         {lang === 'en' ? 'Confidential' : 'Confidencial'}
                       </span>
@@ -520,19 +520,19 @@ export function AdminInboxTab({
           </div>
 
           {/* Right Column: Thread Detail & Reply */}
-          <div className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-5">
+          <div className="lg:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-5">
             {selectedThread ? (
               <>
-                <div className="pb-4 border-b border-[#E2E8F0] space-y-3">
+                <div className="pb-4 border-b border-[#E8E1D2] space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-[#1C4FD6]">
+                      <p className="text-xs font-semibold text-[#9A6F18]">
                         {translateInboxCategory(selectedThread.category)}
                         {selectedThread.assistanceType
                           ? ` · ${selectedThread.assistanceType}`
                           : ''}
                       </p>
-                      <h3 className="font-serif text-2xl font-semibold text-[#172033] mt-0.5">
+                      <h3 className="font-serif text-2xl font-semibold text-[#1F1B16] mt-0.5">
                         {selectedThread.subject}
                       </h3>
                     </div>
@@ -543,7 +543,7 @@ export function AdminInboxTab({
                         void handleStatusChange(selectedThread, e.target.value as MessageStatus)
                       }
                       aria-label={lang === 'en' ? 'Message status' : 'Estado da mensagem'}
-                      className="px-3 py-2 bg-[#F5F7FC] border border-[#E2E8F0] rounded-lg text-xs font-bold text-[#172033]"
+                      className="px-3 py-2 bg-[#FAF8F4] border border-[#E8E1D2] rounded-lg text-xs font-bold text-[#1F1B16]"
                     >
                       {Object.keys(MESSAGE_STATUS_LABELS).map((st) => (
                         <option key={st} value={st}>
@@ -555,26 +555,26 @@ export function AdminInboxTab({
 
                   {/* Sender Info */}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#2B465F]">
-                    <span className="font-semibold text-[#172033]">
+                    <span className="font-semibold text-[#1F1B16]">
                       {selectedThread.senderName}
                     </span>
                     {selectedThread.senderPhone && (
                       <span className="inline-flex items-center gap-1 font-mono">
-                        <Phone className="w-3.5 h-3.5 text-[#1C4FD6]" />
+                        <Phone className="w-3.5 h-3.5 text-[#9A6F18]" />
                         {selectedThread.senderPhone}
                       </span>
                     )}
                     {selectedThread.senderEmail && (
                       <span className="inline-flex items-center gap-1">
-                        <Mail className="w-3.5 h-3.5 text-[#1C4FD6]" />
+                        <Mail className="w-3.5 h-3.5 text-[#9A6F18]" />
                         {selectedThread.senderEmail}
                       </span>
                     )}
-                    <span className="font-mono text-[#64748B]">
+                    <span className="font-mono text-[#5E5649]">
                       {formatDisplayDate(selectedThread.createdAt)}
                     </span>
                     {selectedThread.isConfidential && (
-                      <span className="inline-flex items-center gap-1 text-[#1C4FD6] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[#9A6F18] font-semibold">
                         <Lock className="w-3.5 h-3.5" />
                         {lang === 'en' ? 'Confidential' : 'Confidencial'}
                       </span>
@@ -587,9 +587,9 @@ export function AdminInboxTab({
                       <button
                         type="button"
                         onClick={() => void handleStatusChange(selectedThread, 'resolvida')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#172033] text-white text-xs font-semibold rounded-lg"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1F1B16] text-white text-xs font-semibold rounded-lg"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#1C4FD6]" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#9A6F18]" />
                         {lang === 'en' ? 'Mark Resolved' : 'Marcar como Resolvida'}
                       </button>
                     )}
@@ -597,7 +597,7 @@ export function AdminInboxTab({
                       <button
                         type="button"
                         onClick={() => void handleStatusChange(selectedThread, 'arquivada')}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#E2E8F0] text-[#172033] text-xs font-semibold rounded-lg hover:bg-[#F5F7FC]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#E8E1D2] text-[#1F1B16] text-xs font-semibold rounded-lg hover:bg-[#FAF8F4]"
                       >
                         <Archive className="w-3.5 h-3.5" />
                         {lang === 'en' ? 'Archive' : 'Arquivar'}
@@ -616,7 +616,7 @@ export function AdminInboxTab({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-2.5 py-1.5 border border-[#E2E8F0] text-xs rounded-lg"
+                          className="px-2.5 py-1.5 border border-[#E8E1D2] text-xs rounded-lg"
                         >
                           {lang === 'en' ? 'Cancel' : 'Cancelar'}
                         </button>
@@ -636,13 +636,13 @@ export function AdminInboxTab({
 
                 {/* Linked Testimony Moderation Panel */}
                 {selectedThread.category === 'Testemunhos' && linkedTestimonial && (
-                  <div className="bg-[#EEF2FF] border border-[#C7D2FE] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="bg-[#FBF7EE] border border-[#E5D4AC] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <p className="text-xs font-bold text-[#172033]">
+                      <p className="text-xs font-bold text-[#1F1B16]">
                         {lang === 'en'
                           ? 'Public Testimony Status:'
                           : 'Estado de Publicação do Testemunho:'}{' '}
-                        <span className="text-[#1C4FD6]">
+                        <span className="text-[#9A6F18]">
                           {linkedTestimonial.status === 'pending'
                             ? lang === 'en'
                               ? 'Pending Approval'
@@ -656,7 +656,7 @@ export function AdminInboxTab({
                             : 'Rejeitado'}
                         </span>
                       </p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-[11px] text-[#5E5649]">
                         {lang === 'en'
                           ? 'Approve to display on the public Testimonials page.'
                           : 'Aprove para publicar na página pública de Testemunhos.'}
@@ -667,7 +667,7 @@ export function AdminInboxTab({
                         <button
                           type="button"
                           onClick={() => void handleModerateTestimonial('approved')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#172033] text-white text-xs font-semibold rounded-lg"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#1F1B16] text-white text-xs font-semibold rounded-lg"
                         >
                           <Check className="w-3.5 h-3.5" />
                           {lang === 'en' ? 'Approve' : 'Aprovar'}
@@ -677,7 +677,7 @@ export function AdminInboxTab({
                         <button
                           type="button"
                           onClick={() => void handleModerateTestimonial('rejected')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E2E8F0] bg-white text-xs font-semibold rounded-lg"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E8E1D2] bg-white text-xs font-semibold rounded-lg"
                         >
                           <X className="w-3.5 h-3.5" />
                           {lang === 'en' ? 'Reject' : 'Rejeitar'}
@@ -688,29 +688,29 @@ export function AdminInboxTab({
                 )}
 
                 {/* Original Message */}
-                <div className="bg-[#F5F7FC] border border-[#E2E8F0] rounded-xl p-4 space-y-2">
-                  <p className="text-xs font-bold text-[#172033]">
+                <div className="bg-[#FAF8F4] border border-[#E8E1D2] rounded-xl p-4 space-y-2">
+                  <p className="text-xs font-bold text-[#1F1B16]">
                     {lang === 'en' ? 'Original Message' : 'Mensagem Original'}
                   </p>
-                  <p className="text-sm text-[#172033] leading-relaxed whitespace-pre-line">
+                  <p className="text-sm text-[#1F1B16] leading-relaxed whitespace-pre-line">
                     {selectedThread.message}
                   </p>
                 </div>
 
                 {/* Conversation Replies */}
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#5E5649]">
                     {lang === 'en'
                       ? `Conversation Thread (${replies.length})`
                       : `Histórico de Respostas (${replies.length})`}
                   </h4>
 
                   {loadingReplies ? (
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-[#5E5649]">
                       {lang === 'en' ? 'Loading replies...' : 'A carregar respostas...'}
                     </p>
                   ) : replies.length === 0 ? (
-                    <p className="text-xs text-[#64748B] italic">
+                    <p className="text-xs text-[#5E5649] italic">
                       {lang === 'en'
                         ? 'No replies recorded yet.'
                         : 'Nenhuma resposta enviada até ao momento.'}
@@ -722,14 +722,14 @@ export function AdminInboxTab({
                           key={rep.id}
                           className={`rounded-xl p-3.5 border ${
                             rep.senderRole === 'admin'
-                              ? 'bg-white border-[#1C4FD6]'
-                              : 'bg-[#F5F7FC]/70 border-[#E2E8F0]'
+                              ? 'bg-white border-[#9A6F18]'
+                              : 'bg-[#FAF8F4]/70 border-[#E8E1D2]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 text-xs mb-1">
-                            <span className="font-bold text-[#172033]">
+                            <span className="font-bold text-[#1F1B16]">
                               {rep.senderName} ·{' '}
-                              <span className="font-normal text-[#1C4FD6]">
+                              <span className="font-normal text-[#9A6F18]">
                                 {rep.senderRole === 'admin'
                                   ? lang === 'en'
                                     ? 'Admin'
@@ -739,11 +739,11 @@ export function AdminInboxTab({
                                   : 'Membro'}
                               </span>
                             </span>
-                            <span className="font-mono text-[#64748B]">
+                            <span className="font-mono text-[#5E5649]">
                               {formatDisplayDate(rep.createdAt)}
                             </span>
                           </div>
-                          <p className="text-sm text-[#172033] whitespace-pre-line">
+                          <p className="text-sm text-[#1F1B16] whitespace-pre-line">
                             {rep.message}
                           </p>
                         </div>
@@ -755,14 +755,14 @@ export function AdminInboxTab({
                 {/* Admin Reply Form */}
                 <form
                   onSubmit={(e) => void handleSendReply(e)}
-                  className="pt-3 border-t border-[#E2E8F0] space-y-3"
+                  className="pt-3 border-t border-[#E8E1D2] space-y-3"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <label className="text-xs font-semibold text-[#172033]">
+                    <label className="text-xs font-semibold text-[#1F1B16]">
                       {lang === 'en' ? 'Send Reply' : 'Responder'}
                     </label>
                     {!selectedThread.memberUid && (
-                      <span className="text-[11px] text-[#64748B]">
+                      <span className="text-[11px] text-[#5E5649]">
                         {lang === 'en'
                           ? 'Submitted without a member account — also contact by phone/email above if needed.'
                           : 'Enviado sem conta de membro — utilize também o telefone/e-mail acima se necessário.'}
@@ -780,12 +780,12 @@ export function AdminInboxTab({
                         ? 'Write your pastoral or administrative response...'
                         : 'Escreva a sua resposta pastoral ou administrativa...'
                     }
-                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-sm"
                   />
                   <button
                     type="submit"
                     disabled={sendingReply || !replyText.trim()}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[42px]"
                   >
                     <Send className="w-3.5 h-3.5" />
                     {sendingReply
@@ -799,7 +799,7 @@ export function AdminInboxTab({
                 </form>
               </>
             ) : (
-              <p className="text-sm text-[#64748B]">
+              <p className="text-sm text-[#5E5649]">
                 {lang === 'en'
                   ? 'Select a conversation on the left to read and respond.'
                   : 'Seleccione uma mensagem à esquerda para ler e responder.'}

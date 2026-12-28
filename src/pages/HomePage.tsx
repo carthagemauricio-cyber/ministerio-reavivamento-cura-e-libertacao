@@ -80,7 +80,7 @@ export function HomePage() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-36">
           <div className="max-w-3xl">
-            <p className="text-xs sm:text-sm uppercase tracking-[0.24em] text-[#1C4FD6] font-semibold mb-5">
+            <p className="text-xs sm:text-sm uppercase tracking-[0.24em] text-[#9A6F18] font-semibold mb-5">
               <Tx text={settings.slogan} />
             </p>
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white leading-[1.08]">
@@ -105,7 +105,7 @@ export function HomePage() {
                 onClick={() => navigate('/pedido-de-oracao')}
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/40 text-xs sm:text-sm font-semibold uppercase tracking-wider rounded-lg transition-colors min-h-[48px]"
               >
-                <HeartHandshake className="w-4 h-4 text-[#1C4FD6]" />
+                <HeartHandshake className="w-4 h-4 text-[#9A6F18]" />
                 {t('nav.prayerBtn')}
               </button>
             </div>
@@ -194,11 +194,11 @@ export function HomePage() {
       {/* C. BIBLE VERSE SECTION */}
       <section className="bg-church-brown text-white border-b border-white/15">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
-          <Quote className="w-8 h-8 text-[#1C4FD6] mx-auto mb-5 opacity-90" />
+          <Quote className="w-8 h-8 text-[#9A6F18] mx-auto mb-5 opacity-90" />
           <blockquote className="font-serif italic text-2xl sm:text-4xl font-medium text-white leading-snug">
             “<Tx text={settings.verseText} />”
           </blockquote>
-          <p className="mt-5 text-sm uppercase tracking-[0.2em] text-[#1C4FD6] font-semibold">
+          <p className="mt-5 text-sm uppercase tracking-[0.2em] text-[#9A6F18] font-semibold">
             <Tx text={settings.verseReference} />
           </p>
         </div>
@@ -235,7 +235,7 @@ export function HomePage() {
                   className="inline-flex items-center gap-2 px-5 py-3 bg-church-brown hover:bg-church-brown-soft text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
                 >
                   {t('nav.history')}
-                  <ArrowRight className="w-4 h-4 text-[#1C4FD6]" />
+                  <ArrowRight className="w-4 h-4 text-[#9A6F18]" />
                 </button>
                 <button
                   type="button"
@@ -393,17 +393,17 @@ export function HomePage() {
                   >
                     {sermon.category === 'video' ? (
                       <>
-                        <Video className="w-4 h-4 text-[#1C4FD6]" />
+                        <Video className="w-4 h-4 text-[#9A6F18]" />
                         {t('sermons.watchListen')}
                       </>
                     ) : sermon.category === 'audio' ? (
                       <>
-                        <Headphones className="w-4 h-4 text-[#1C4FD6]" />
+                        <Headphones className="w-4 h-4 text-[#9A6F18]" />
                         {t('sermons.watchListen')}
                       </>
                     ) : (
                       <>
-                        <BookOpen className="w-4 h-4 text-[#1C4FD6]" />
+                        <BookOpen className="w-4 h-4 text-[#9A6F18]" />
                         {t('sermons.readMessage')}
                       </>
                     )}

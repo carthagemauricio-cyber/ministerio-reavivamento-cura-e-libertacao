@@ -1,46 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  /* Corporate SaaS / B2B Color System — Light Mode */
-  --color-brand-blue: #1C4FD6;
-  --color-brand-blue-hover: #163FB0;
-  --color-brand-blue-soft: #EEF2FF;
-  --color-brand-blue-border: #C7D2FE;
-  --color-cta-orange: #FF7B22;
-  --color-cta-orange-hover: #EA6B15;
-  --color-cta-orange-text: #C2510A;
-  --color-surface-page: #F5F7FC;
+  /* Official Ministry Premium Palette — Gold, Warm Metallic Gold, Ivory, White & Charcoal */
+  --color-gold-primary: #9A6F18;
+  --color-gold-hover: #7F5A10;
+  --color-gold-metallic: #C69736;
+  --color-gold-soft: #FBF7EE;
+  --color-gold-border: #E5D4AC;
+  --color-ivory: #FAF8F4;
+  --color-ivory-muted: #F3EFE6;
   --color-surface-card: #FFFFFF;
-  --color-border-subtle: #E2E8F0;
-  --color-text-primary: #172033;
-  --color-text-secondary: #64748B;
-  --color-text-muted: #94A3B8;
+  --color-border-subtle: #E8E1D2;
+  --color-charcoal: #1F1B16;
+  --color-charcoal-soft: #332C24;
+  --color-text-secondary: #5E5649;
+  --color-text-muted: #7D7465;
 
-  /* Semantic Status Colors (used strictly for data state) */
+  /* Semantic Status Colors (kept crisp and distinct for real data states) */
   --color-status-success: #15803D;
   --color-status-warning: #B45309;
   --color-status-error: #B91C1C;
-  --color-status-info: #1C4FD6;
+  --color-status-info: #1D4ED8;
 
-  /* Mapped legacy theme aliases so every existing module inherits the Corporate SaaS identity */
-  --color-church-gold: #1C4FD6;
-  --color-church-gold-light: #3B6EF0;
-  --color-church-gold-dark: #163FB0;
-  --color-church-brown: #172033;
-  --color-church-brown-soft: #24324B;
-  --color-church-cream: #F5F7FC;
-  --color-church-beige: #E2E8F0;
-  --color-church-beige-light: #EDF1FA;
-  --color-church-ink: #172033;
-  --color-church-muted: #64748B;
+  /* Mapped legacy theme aliases so every module inherits the Gold & Ivory identity */
+  --color-church-gold: #9A6F18;
+  --color-church-gold-light: #C69736;
+  --color-church-gold-dark: #7F5A10;
+  --color-church-brown: #1F1B16;
+  --color-church-brown-soft: #332C24;
+  --color-church-cream: #FAF8F4;
+  --color-church-beige: #E8E1D2;
+  --color-church-beige-light: #F3EFE6;
+  --color-church-ink: #1F1B16;
+  --color-church-muted: #5E5649;
 
-  --color-mrcl-green: #1C4FD6;
-  --color-mrcl-green-dark: #163FB0;
-  --color-mrcl-blue: #172033;
-  --color-mrcl-blue-mid: #1C4FD6;
-  --color-mrcl-blue-soft: #EEF2FF;
+  --color-mrcl-green: #9A6F18;
+  --color-mrcl-green-dark: #7F5A10;
+  --color-mrcl-blue: #1F1B16;
+  --color-mrcl-blue-mid: #9A6F18;
+  --color-mrcl-blue-soft: #FBF7EE;
 
-  --font-serif: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -49,15 +49,15 @@
   html {
     color-scheme: light;
     scroll-behavior: smooth;
-    background-color: #F5F7FC;
-    color: #172033;
+    background-color: #FAF8F4;
+    color: #1F1B16;
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
 
   body {
-    background-color: #F5F7FC;
-    color: #172033;
+    background-color: #FAF8F4;
+    color: #1F1B16;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -65,36 +65,35 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: var(--font-sans);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
-  /* Consistent accessible focus states across light-mode controls */
+  /* Accessible warm gold focus states */
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible,
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid rgba(28, 79, 214, 0.45);
+    outline: 2px solid rgba(154, 111, 24, 0.5);
     outline-offset: 1px;
   }
 
-  /* Ensure readable light-theme native controls */
+  /* Ensure crisp light-theme native controls */
   select,
   input,
   textarea {
     background-color: #FFFFFF;
-    color: #172033;
+    color: #1F1B16;
   }
 }
 
-/* Unified Corporate SaaS surface & button helpers */
+/* Unified Gold & Ivory luxury SaaS helpers */
 .saas-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid #E8E1D2;
   border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(23, 32, 51, 0.05), 0 1px 2px rgba(23, 32, 51, 0.03);
+  box-shadow: 0 2px 10px rgba(31, 27, 22, 0.04), 0 1px 2px rgba(31, 27, 22, 0.03);
 }
 
 .saas-input {
@@ -102,60 +101,93 @@
   min-height: 40px;
   padding: 0.5rem 0.75rem;
   background-color: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: 1px solid #E8E1D2;
   border-radius: 0.5rem;
-  color: #172033;
+  color: #1F1B16;
   font-size: 0.875rem;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .saas-input:focus {
-  border-color: #1C4FD6;
-  box-shadow: 0 0 0 3px rgba(28, 79, 214, 0.14);
+  border-color: #9A6F18;
+  box-shadow: 0 0 0 3px rgba(198, 151, 54, 0.18);
   outline: none;
 }
 
-.cta-orange {
-  background-color: #FF7B22;
-  color: #172033;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(23, 32, 51, 0.08);
-  transition: background-color 150ms ease, box-shadow 150ms ease;
+/* Apostle photograph watermark masking — keeps facial identity crisp & fades edges gracefully */
+.apostle-watermark-bg {
+  background-image: url('/assets/aistudio/apostolo_dc3a8f8b.jpeg');
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: contain;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(
+      to top,
+      transparent 0%,
+      rgba(0, 0, 0, 0.85) 14%,
+      rgba(0, 0, 0, 1) 30%,
+      rgba(0, 0, 0, 1) 100%
+    ),
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.9) 18%,
+      rgba(0, 0, 0, 1) 42%,
+      rgba(0, 0, 0, 1) 100%
+    );
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(
+      to top,
+      transparent 0%,
+      rgba(0, 0, 0, 0.85) 14%,
+      rgba(0, 0, 0, 1) 30%,
+      rgba(0, 0, 0, 1) 100%
+    ),
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.9) 18%,
+      rgba(0, 0, 0, 1) 42%,
+      rgba(0, 0, 0, 1) 100%
+    );
+  mask-composite: intersect;
 }
 
-.cta-orange:hover {
-  background-color: #EA6B15;
+@media (max-width: 767px) {
+  .apostle-watermark-bg {
+    background-position: center top;
+  }
 }
 
 .church-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, #E2E8F0 25%, #CBD5E1 50%, #E2E8F0 75%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, #E5D4AC 25%, #C69736 50%, #E5D4AC 75%, transparent 100%);
 }
 
 .gold-rule {
   width: 48px;
-  height: 3px;
-  background: linear-gradient(90deg, #1C4FD6 0%, #FF7B22 100%);
+  height: 2.5px;
+  background: linear-gradient(90deg, #9A6F18 0%, #C69736 100%);
   border-radius: 999px;
 }
 
-/* Subtle light-mode scrollbars */
+/* Subtle warm ivory scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5F7FC;
+  background: #FAF8F4;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #D8C9A6;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1C4FD6;
+  background: #9A6F18;
 }
 
-/* Touch-friendly Android/mobile tap behavior */
+/* Touch-friendly Android/iPhone tap behavior */
 button, a, input, select, textarea {
   touch-action: manipulation;
 }

@@ -23,10 +23,10 @@ export function GoogleSignInButton({
       type="button"
       disabled={disabled || loading}
       onClick={onClick}
-      className="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-4 border border-[#E2E8F0] bg-white hover:bg-[#F5F7FC] hover:border-[#C7D2FE] text-[#172033] disabled:opacity-60 disabled:cursor-not-allowed text-xs font-semibold rounded-lg min-h-[42px] transition-colors shadow-xs"
+      className="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-4 border border-[#E8E1D2] bg-white hover:bg-[#FBF7EE] hover:border-[#C69736] text-[#1F1B16] disabled:opacity-60 disabled:cursor-not-allowed text-xs font-semibold rounded-lg min-h-[42px] transition-colors shadow-xs"
     >
       {loading ? (
-        <Loader2 className="w-4 h-4 animate-spin text-[#1C4FD6] shrink-0" />
+        <Loader2 className="w-4 h-4 animate-spin text-[#9A6F18] shrink-0" />
       ) : (
         <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path

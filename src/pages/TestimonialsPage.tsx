@@ -73,7 +73,7 @@ export function TestimonialsPage() {
       />
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="flex flex-wrap gap-2 mb-10 pb-4 border-b border-[#E2E8F0]">
+        <div className="flex flex-wrap gap-2 mb-10 pb-4 border-b border-[#E8E1D2]">
           {['Todos', ...TESTIMONIAL_CATEGORIES].map((cat) => (
             <button
               key={cat}
@@ -81,8 +81,8 @@ export function TestimonialsPage() {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap min-h-[40px] ${
                 selectedCategory === cat
-                  ? 'bg-[#172033] text-white'
-                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:text-[#172033]'
+                  ? 'bg-[#1F1B16] text-white'
+                  : 'bg-white border border-[#E8E1D2] text-[#5E5649] hover:text-[#1F1B16]'
               }`}
             >
               {cat === 'Todos' ? t('common.all') : translateTestimonialCategory(cat)}
@@ -94,26 +94,26 @@ export function TestimonialsPage() {
           {/* Testimonials Feed */}
           <div className="lg:col-span-7 space-y-6">
             {approved.length === 0 ? (
-              <div className="bg-white border border-[#E2E8F0] rounded-xl p-10 text-center">
+              <div className="bg-white border border-[#E8E1D2] rounded-xl p-10 text-center">
                 <p className="text-base text-[#2B465F]">{t('common.noResults')}</p>
               </div>
             ) : (
               approved.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-white border border-[#E2E8F0] rounded-xl p-7"
+                  className="bg-white border border-[#E8E1D2] rounded-xl p-7"
                 >
-                  <p className="text-xs text-[#1C4FD6] font-semibold mb-2">
+                  <p className="text-xs text-[#9A6F18] font-semibold mb-2">
                     {translateTestimonialCategory(item.category)}
                   </p>
-                  <h2 className="font-serif text-2xl font-semibold text-[#172033] mb-3">
+                  <h2 className="font-serif text-2xl font-semibold text-[#1F1B16] mb-3">
                     <Tx text={item.title} />
                   </h2>
                   <p className="text-sm sm:text-base text-[#2B465F] leading-relaxed whitespace-pre-line">
                     “<Tx text={item.content} />”
                   </p>
-                  <div className="mt-5 pt-4 border-t border-[#E2E8F0] text-xs text-[#64748B]">
-                    <span className="font-semibold text-[#172033]">{item.authorName}</span>
+                  <div className="mt-5 pt-4 border-t border-[#E8E1D2] text-xs text-[#5E5649]">
+                    <span className="font-semibold text-[#1F1B16]">{item.authorName}</span>
                     {item.authorLocation && <span> · {item.authorLocation}</span>}
                   </div>
                 </article>
@@ -122,18 +122,18 @@ export function TestimonialsPage() {
           </div>
 
           {/* Submit Testimonial Form */}
-          <div className="lg:col-span-5 bg-white border border-[#E2E8F0] rounded-xl p-7">
-            <h2 className="font-serif text-2xl font-semibold text-[#172033] mb-2">
+          <div className="lg:col-span-5 bg-white border border-[#E8E1D2] rounded-xl p-7">
+            <h2 className="font-serif text-2xl font-semibold text-[#1F1B16] mb-2">
               Partilhar o Seu Testemunho
             </h2>
-            <p className="text-sm text-[#64748B] mb-6 leading-relaxed">
+            <p className="text-sm text-[#5E5649] mb-6 leading-relaxed">
               Conte como Deus tem operado na sua vida. Todos os testemunhos passam pela aprovação do administrador antes de serem publicados.
             </p>
 
             {submitted ? (
-              <div className="bg-[#F5F7FC] border border-[#1C4FD6] rounded-xl p-6 text-center space-y-3">
-                <CheckCircle2 className="w-8 h-8 text-[#1C4FD6] mx-auto" />
-                <h3 className="font-serif text-xl font-semibold text-[#172033]">
+              <div className="bg-[#FAF8F4] border border-[#9A6F18] rounded-xl p-6 text-center space-y-3">
+                <CheckCircle2 className="w-8 h-8 text-[#9A6F18] mx-auto" />
+                <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
                   Testemunho Recebido com Gratidão
                 </h3>
                 <p className="text-sm text-[#2B465F]">
@@ -143,14 +143,14 @@ export function TestimonialsPage() {
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
-                    className="px-4 py-2 bg-[#172033] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
+                    className="px-4 py-2 bg-[#1F1B16] text-white text-xs font-bold uppercase tracking-wider rounded-lg"
                   >
                     {lang === 'en' ? 'Submit Another' : 'Enviar Outro Testemunho'}
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/area-dos-membros')}
-                    className="px-4 py-2 border border-[#E2E8F0] bg-white text-[#172033] text-xs font-bold uppercase tracking-wider rounded-lg"
+                    className="px-4 py-2 border border-[#E8E1D2] bg-white text-[#1F1B16] text-xs font-bold uppercase tracking-wider rounded-lg"
                   >
                     {lang === 'en' ? 'Member Area' : 'Área dos Membros'}
                   </button>
@@ -159,7 +159,7 @@ export function TestimonialsPage() {
             ) : (
               <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1.5">
                     O seu nome *
                   </label>
                   <input
@@ -169,12 +169,12 @@ export function TestimonialsPage() {
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
                     placeholder="Ex.: Maria João"
-                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1.5">
                     Cidade ou Congregação (opcional)
                   </label>
                   <input
@@ -183,18 +183,18 @@ export function TestimonialsPage() {
                     value={authorLocation}
                     onChange={(e) => setAuthorLocation(e.target.value)}
                     placeholder="Ex.: Maputo"
-                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1.5">
                     Categoria *
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as TestimonialCategory)}
-                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
                   >
                     {TESTIMONIAL_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -205,7 +205,7 @@ export function TestimonialsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1.5">
                     Título do Testemunho *
                   </label>
                   <input
@@ -215,12 +215,12 @@ export function TestimonialsPage() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Um resumo breve do que Deus fez"
-                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#172033] mb-1.5">
+                  <label className="block text-xs font-semibold text-[#1F1B16] mb-1.5">
                     O seu testemunho *
                   </label>
                   <textarea
@@ -231,14 +231,14 @@ export function TestimonialsPage() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="Escreva aqui o seu testemunho..."
-                    className="w-full px-3.5 py-2.5 bg-[#F5F7FC]/60 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1C4FD6]"
+                    className="w-full px-3.5 py-2.5 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 bg-[#1C4FD6] hover:bg-[#163FB0] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors min-h-[44px]"
                 >
                   <Send className="w-4 h-4" />
                   {submitting ? 'A enviar...' : 'Submeter Testemunho'}
