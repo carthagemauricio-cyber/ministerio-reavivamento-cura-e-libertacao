@@ -1197,13 +1197,14 @@ export function MemberAreaPage() {
             </div>
           )}
 
-          {/* TAB: INICIO (Full Institutional Homepage integrated inside Member Dashboard) */}
+          {/* TAB: INICIO (Compact Member Navigation Dashboard) */}
           {activeTab === 'inicio' && (
             <MemberHomeView
               memberName={defaultName}
+              memberEmail={user.email || ''}
               unreadCount={unreadNotifsCount}
               onSelectTab={handleSelectTab}
-              onDownloadDoc={(doc) => void handleDownloadDoc(doc)}
+              onLogout={() => void logout()}
             />
           )}
 
