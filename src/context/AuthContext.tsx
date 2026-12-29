@@ -2,42 +2,24 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
-  getRedirectResult,
-  GoogleAuthProvider,
-  linkWithCredential,
   onAuthStateChanged,
   reauthenticateWithCredential,
-  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
-  signInWithRedirect,
   signOut,
   updatePassword,
   updateProfile,
-  type AuthCredential,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { auth, authPersistenceReady, BOOTSTRAPPED_ADMIN_EMAIL, db, googleProvider } from '../firebase';
+import { doc, getDoc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
+import { auth, authPersistenceReady, BOOTSTRAPPED_ADMIN_EMAIL, db } from '../firebase';
 import type { MemberProfile, MemberStatus, StaffRole } from '../types/church';
-import { extractAuthErrorCode, isInIframe, isMobileBrowser } from '../utils/authErrors';
-
-const RETURN_ROUTE_KEY = 'mrcl_auth_return_route';
-const ALLOWED_RETURN_ROUTES = new Set(['/admin', '/area-dos-membros']);
-
-export type AuthReturnRoute = '/admin' | '/area-dos-membros';
-
-export interface GoogleSignInOptions {
-  returnRoute?: AuthReturnRoute;
-  forceRedirect?: boolean;
-  preferredLanguage?: 'pt' | 'en';
-}
 
 interface AuthContextValue {
   user: User | null;
   authReady: boolean;
   isAdmin: boolean;
+  isRootAdmin: boolean;
   isSuperAdmin: boolean;
   isGeneralAdmin: boolean;
   isContentManager: boolean;
@@ -48,15 +30,7 @@ interface AuthContextValue {
   claimsStatus: 'provisioned' | 'needs_iam' | null;
   memberProfile: MemberProfile | null;
   hasPasswordProvider: boolean;
-  redirectReturnRoute: AuthReturnRoute | null;
-  redirectError: unknown | null;
-  pendingLinkEmail: string | null;
-  hasPendingGoogleLink: boolean;
-  clearRedirectReturnRoute: () => void;
-  clearRedirectError: () => void;
-  clearPendingGoogleLink: () => void;
-  signInWithGoogle: (options?: GoogleSignInOptions) => Promise<'popup' | 'redirect'>;
-  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<StaffRole | null>;
   registerMember: (input: {
     displayName: string;
     email: string;
@@ -67,8 +41,6 @@ interface AuthContextValue {
   resetPassword: (email: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   updateAccountName: (displayName: string) => Promise<void>;
-  resendVerificationEmail: () => Promise<void>;
-  refreshUserSession: () => Promise<{ emailVerified: boolean }>;
   refreshMemberProfile: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -98,50 +70,16 @@ function getHigherRole(a: StaffRole | null, b: StaffRole | null): StaffRole | nu
   return rank[a] >= rank[b] ? a : b;
 }
 
-function storeReturnRoute(route?: AuthReturnRoute): void {
-  if (!route || !ALLOWED_RETURN_ROUTES.has(route)) return;
-  try {
-    sessionStorage.setItem(RETURN_ROUTE_KEY, route);
-  } catch {
-    // Ignore storage restrictions
-  }
-}
-
-function consumeReturnRoute(): AuthReturnRoute | null {
-  try {
-    const raw = sessionStorage.getItem(RETURN_ROUTE_KEY);
-    if (raw) sessionStorage.removeItem(RETURN_ROUTE_KEY);
-    if (raw && ALLOWED_RETURN_ROUTES.has(raw)) {
-      return raw as AuthReturnRoute;
-    }
-  } catch {
-    // Ignore storage restrictions
-  }
-  return null;
-}
-
-function clearStoredReturnRoute(): void {
-  try {
-    sessionStorage.removeItem(RETURN_ROUTE_KEY);
-  } catch {
-    // Ignore storage restrictions
-  }
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [, setUserRevision] = useState(0);
   const [authReady, setAuthReady] = useState(false);
   const [adminRole, setAdminRole] = useState<StaffRole | null>(null);
+  const [isRootAdmin, setIsRootAdmin] = useState(false);
   const [checkingRole, setCheckingRole] = useState(false);
   const [claimsStatus, setClaimsStatus] = useState<'provisioned' | 'needs_iam' | null>(null);
   const [memberProfile, setMemberProfile] = useState<MemberProfile | null>(null);
-  const [redirectReturnRoute, setRedirectReturnRoute] = useState<AuthReturnRoute | null>(null);
-  const [redirectError, setRedirectError] = useState<unknown | null>(null);
-  const [pendingLinkEmail, setPendingLinkEmail] = useState<string | null>(null);
-  const pendingLinkCredentialRef = useRef<AuthCredential | null>(null);
-  const googleAuthInFlightRef = useRef(false);
-  const redirectCheckedRef = useRef(false);
+  const inFlightRoleCheckRef = useRef<{ uid: string; promise: Promise<StaffRole | null> } | null>(null);
 
   const loadMemberProfile = useCallback(async (currentUser: User | null) => {
     if (!currentUser) {
@@ -157,11 +95,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           rawStatus === 'inactive' || rawStatus === 'pending' || rawStatus === 'suspended'
             ? rawStatus
             : 'active';
+        const hasPhotoField = Object.prototype.hasOwnProperty.call(data, 'photoURL');
         setMemberProfile({
           uid: snap.id,
           displayName: String(data.displayName || currentUser.displayName || currentUser.email || ''),
           email: String(data.email || currentUser.email || ''),
           phone: typeof data.phone === 'string' ? data.phone : '',
+          photoURL: hasPhotoField ? String(data.photoURL || '') : currentUser.photoURL || '',
+          photoPath: typeof data.photoPath === 'string' ? data.photoPath : '',
+          photoUpdatedAt: typeof data.photoUpdatedAt === 'number' ? data.photoUpdatedAt : undefined,
           preferredLanguage: data.preferredLanguage === 'en' ? 'en' : 'pt',
           status,
           role: 'member',
@@ -175,134 +117,178 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Idempotent member profile creation: never overwrites existing member data or admin privileges
-  const ensureGoogleMemberProfile = useCallback(
-    async (currentUser: User, preferredLanguage: 'pt' | 'en' = 'pt') => {
-      if (!currentUser.email) return;
-      try {
-        const ref = doc(db, 'members', currentUser.uid);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) {
-          await setDoc(ref, {
-            uid: currentUser.uid,
-            displayName: (
-              currentUser.displayName ||
-              currentUser.email.split('@')[0] ||
-              'Membro'
-            ).slice(0, 120),
-            email: currentUser.email.slice(0, 160),
-            phone: '',
-            preferredLanguage: preferredLanguage === 'en' ? 'en' : 'pt',
-            status: 'active',
-            role: 'member',
-            joinedAt: new Date().toISOString().slice(0, 10),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
-      } catch {
-        // Non-fatal if Firestore service is unavailable or user is entering /admin
+  // Keep the signed-in member's profile (including profile photo) synced in real time
+  useEffect(() => {
+    if (!user?.uid) return;
+    const ref = doc(db, 'members', user.uid);
+    const unsubscribe = onSnapshot(
+      ref,
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const rawStatus = String(data.status || 'active');
+        const status: MemberStatus =
+          rawStatus === 'inactive' || rawStatus === 'pending' || rawStatus === 'suspended'
+            ? rawStatus
+            : 'active';
+        const hasPhotoField = Object.prototype.hasOwnProperty.call(data, 'photoURL');
+        setMemberProfile({
+          uid: snap.id,
+          displayName: String(data.displayName || user.displayName || user.email || ''),
+          email: String(data.email || user.email || ''),
+          phone: typeof data.phone === 'string' ? data.phone : '',
+          photoURL: hasPhotoField ? String(data.photoURL || '') : user.photoURL || '',
+          photoPath: typeof data.photoPath === 'string' ? data.photoPath : '',
+          photoUpdatedAt: typeof data.photoUpdatedAt === 'number' ? data.photoUpdatedAt : undefined,
+          preferredLanguage: data.preferredLanguage === 'en' ? 'en' : 'pt',
+          status,
+          role: 'member',
+          joinedAt: typeof data.joinedAt === 'string' ? data.joinedAt : undefined,
+        });
+      },
+      () => {
+        // Non-fatal if Firestore service is unavailable
       }
-    },
-    []
-  );
+    );
+    return () => unsubscribe();
+  }, [user?.uid, user?.displayName, user?.email, user?.photoURL]);
 
-  const checkAdminRole = useCallback(async (currentUser: User | null) => {
-    if (!currentUser || !currentUser.emailVerified) {
+  const checkAdminRole = useCallback(async (currentUser: User | null): Promise<StaffRole | null> => {
+    if (!currentUser) {
       setAdminRole(null);
+      setIsRootAdmin(false);
       setClaimsStatus(null);
       setCheckingRole(false);
-      return;
+      return null;
+    }
+
+    if (inFlightRoleCheckRef.current && inFlightRoleCheckRef.current.uid === currentUser.uid) {
+      return inFlightRoleCheckRef.current.promise;
     }
 
     setCheckingRole(true);
-    let resolvedRole: StaffRole | null = null;
-    try {
-      // 1) Read verified ID token custom claims
-      const tokenResult = await currentUser.getIdTokenResult();
-      const claims = tokenResult.claims;
-      if (claims.superAdmin === true || claims.role === 'super_admin') {
-        resolvedRole = getHigherRole(resolvedRole, 'super_admin');
-      } else if (isValidStaffRole(claims.role)) {
-        resolvedRole = getHigherRole(resolvedRole, claims.role);
-      }
-
-      // 2) Verify identity and provision Super Admin custom claim through trusted backend endpoint
+    const rolePromise = (async (): Promise<StaffRole | null> => {
+      let resolvedRole: StaffRole | null = null;
+      let resolvedRoot = false;
       try {
-        const resp = await fetch('/api/auth/sync-role', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${tokenResult.token}` },
-        });
-        if (resp.ok) {
-          const data = (await resp.json()) as {
-            role?: unknown;
-            isSuperAdmin?: boolean;
-            claimsProvisioned?: boolean;
-            claimsRequireIam?: boolean;
-          };
-          if (data.isSuperAdmin) {
-            resolvedRole = getHigherRole(resolvedRole, 'super_admin');
-          } else if (isValidStaffRole(data.role)) {
-            resolvedRole = getHigherRole(resolvedRole, data.role);
-          }
-          if (data.claimsProvisioned) {
-            setClaimsStatus('provisioned');
-            // Refresh token if claims were just written so Firestore rules see them immediately
-            if (data.isSuperAdmin && !(claims.superAdmin === true && claims.role === 'super_admin')) {
-              await currentUser.getIdToken(true);
+        // 1) Read verified Firebase ID token custom claims (authoritative, UID-bound)
+        const tokenResult = await currentUser.getIdTokenResult();
+        const claims = tokenResult.claims;
+        if (claims.rootAdmin === true) {
+          resolvedRoot = true;
+          resolvedRole = getHigherRole(resolvedRole, 'super_admin');
+        } else if (
+          claims.superAdmin === true ||
+          claims.role === 'super_admin' ||
+          claims.role === 'superadmin'
+        ) {
+          resolvedRole = getHigherRole(resolvedRole, 'super_admin');
+        } else if (isValidStaffRole(claims.role)) {
+          resolvedRole = getHigherRole(resolvedRole, claims.role);
+        }
+
+        // 2) Verify identity and provision Root Admin custom claim through trusted backend endpoint
+        try {
+          const resp = await fetch('/api/auth/sync-role', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${tokenResult.token}` },
+          });
+          if (resp.ok) {
+            const data = (await resp.json()) as {
+              role?: unknown;
+              isSuperAdmin?: boolean;
+              isPrimarySuperAdmin?: boolean;
+              claimsProvisioned?: boolean;
+              claimsRequireIam?: boolean;
+            };
+            if (data.isPrimarySuperAdmin) {
+              resolvedRoot = true;
+              resolvedRole = getHigherRole(resolvedRole, 'super_admin');
+            } else if (data.isSuperAdmin) {
+              resolvedRole = getHigherRole(resolvedRole, 'super_admin');
+            } else if (isValidStaffRole(data.role)) {
+              resolvedRole = getHigherRole(resolvedRole, data.role);
             }
-          } else if (data.claimsRequireIam) {
-            setClaimsStatus('needs_iam');
+            if (data.claimsProvisioned) {
+              setClaimsStatus('provisioned');
+              // Refresh token if claims were just written so Firestore rules see them immediately
+              if (
+                data.isPrimarySuperAdmin &&
+                !(claims.rootAdmin === true && claims.superAdmin === true && claims.role === 'super_admin')
+              ) {
+                await currentUser.getIdToken(true);
+              }
+            } else if (data.claimsRequireIam) {
+              setClaimsStatus('needs_iam');
+            }
           }
+        } catch {
+          // Backend sync is resilient; continue checking Firestore /admins/{uid}
         }
-      } catch {
-        // Backend sync is resilient; continue checking Firestore /admins/{uid}
-      }
 
-      // 3) Check designated primary Super Admin verified email only as fallback when backend is unreachable
-      if (
-        !resolvedRole &&
-        currentUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase() &&
-        currentUser.emailVerified
-      ) {
-        resolvedRole = 'super_admin';
-      }
-
-      // 4) Read Firestore staff role document (/admins/{uid}) — preserves all existing staff roles
-      try {
-        const snap = await getDoc(doc(db, 'admins', currentUser.uid));
-        if (snap.exists()) {
-          const raw = snap.data()?.role;
-          if (isValidStaffRole(raw)) {
-            resolvedRole = getHigherRole(resolvedRole, raw);
-          } else {
-            resolvedRole = getHigherRole(resolvedRole, 'editor');
+        // 3) Read Firestore staff role document (/admins/{uid}) — authoritative UID-bound record
+        try {
+          const snap = await getDoc(doc(db, 'admins', currentUser.uid));
+          if (snap.exists()) {
+            const data = snap.data();
+            const raw = data?.role;
+            if (isValidStaffRole(raw)) {
+              resolvedRole = getHigherRole(resolvedRole, raw);
+            } else {
+              resolvedRole = getHigherRole(resolvedRole, 'editor');
+            }
+            if (
+              raw === 'super_admin' &&
+              typeof data?.email === 'string' &&
+              data.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+            ) {
+              resolvedRoot = true;
+            }
           }
+        } catch {
+          // Non-fatal if Firestore is unavailable or rules deny
         }
-      } catch {
-        // Non-fatal if Firestore is unavailable or rules deny
-      }
 
-      setAdminRole(resolvedRole);
-    } catch {
-      setAdminRole(null);
-    } finally {
-      setCheckingRole(false);
-    }
+        // 4) Last-resort fallback for verified primary Root Admin email when backend/Firestore are unreachable
+        if (
+          !resolvedRole &&
+          currentUser.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase() &&
+          currentUser.emailVerified
+        ) {
+          resolvedRole = 'super_admin';
+          resolvedRoot = true;
+        }
+
+        setAdminRole(resolvedRole);
+        setIsRootAdmin(resolvedRoot);
+        return resolvedRole;
+      } catch {
+        setAdminRole(null);
+        setIsRootAdmin(false);
+        return null;
+      } finally {
+        if (inFlightRoleCheckRef.current?.uid === currentUser.uid) {
+          inFlightRoleCheckRef.current = null;
+        }
+        setCheckingRole(false);
+      }
+    })();
+
+    inFlightRoleCheckRef.current = { uid: currentUser.uid, promise: rolePromise };
+    return rolePromise;
   }, []);
 
-  // Process getRedirectResult ONCE after persistence initializes, and synchronize onAuthStateChanged
+  // Initialize single onAuthStateChanged listener after persistence is configured
   useEffect(() => {
     let active = true;
-    let redirectDone = false;
-    let firstAuthEventDone = false;
     let unsubscribe: (() => void) | undefined;
 
-    const finalizeReady = () => {
-      if (active && redirectDone && firstAuthEventDone) {
+    // Safety timer prevents infinite loading in restricted mobile WebViews
+    const readyFallbackTimer = window.setTimeout(() => {
+      if (active) {
         setAuthReady(true);
       }
-    };
+    }, 8_000);
 
     const initAuth = async () => {
       await authPersistenceReady;
@@ -311,168 +297,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
         if (!active) return;
         setUser(firebaseUser);
-        if (firebaseUser && firebaseUser.emailVerified) {
+        if (firebaseUser) {
           setCheckingRole(true);
         } else {
           setAdminRole(null);
+          setIsRootAdmin(false);
           setClaimsStatus(null);
           setCheckingRole(false);
         }
-        firstAuthEventDone = true;
+        window.clearTimeout(readyFallbackTimer);
+        setAuthReady(true);
         void checkAdminRole(firebaseUser);
         void loadMemberProfile(firebaseUser);
-        finalizeReady();
       });
-
-      if (!redirectCheckedRef.current) {
-        redirectCheckedRef.current = true;
-        try {
-          const result = await getRedirectResult(auth);
-          if (active && result?.user) {
-            const targetRoute = consumeReturnRoute();
-            if (targetRoute) {
-              setRedirectReturnRoute(targetRoute);
-            }
-            if (targetRoute !== '/admin') {
-              await ensureGoogleMemberProfile(result.user);
-              await loadMemberProfile(result.user);
-            }
-            void checkAdminRole(result.user);
-          }
-        } catch (err) {
-          if (active) {
-            clearStoredReturnRoute();
-            const code = extractAuthErrorCode(err);
-            if (code === 'auth/account-exists-with-different-credential') {
-              const cred = GoogleAuthProvider.credentialFromError(err as Parameters<typeof GoogleAuthProvider.credentialFromError>[0]);
-              const customEmail = (err as { customData?: { email?: string } })?.customData?.email;
-              if (cred) {
-                pendingLinkCredentialRef.current = cred;
-                setPendingLinkEmail(customEmail || null);
-              }
-            }
-            setRedirectError(err);
-          }
-        }
-      }
-
-      redirectDone = true;
-      finalizeReady();
     };
 
     void initAuth();
 
     return () => {
       active = false;
+      window.clearTimeout(readyFallbackTimer);
       if (unsubscribe) unsubscribe();
     };
-  }, [checkAdminRole, ensureGoogleMemberProfile, loadMemberProfile]);
-
-  const signInWithGoogle = useCallback(
-    async (options?: GoogleSignInOptions): Promise<'popup' | 'redirect'> => {
-      if (googleAuthInFlightRef.current) {
-        const dupErr = new Error('auth/cancelled-popup-request') as Error & { code: string };
-        dupErr.code = 'auth/cancelled-popup-request';
-        throw dupErr;
-      }
-
-      googleAuthInFlightRef.current = true;
-      setRedirectError(null);
-      const returnRoute = options?.returnRoute;
-      const preferredLanguage = options?.preferredLanguage || 'pt';
-
-      try {
-        await authPersistenceReady;
-        storeReturnRoute(returnRoute);
-
-        // Explicit redirect requested (e.g. Android fallback button after popup blocked)
-        if (options?.forceRedirect && !isInIframe()) {
-          await signInWithRedirect(auth, googleProvider);
-          return 'redirect';
-        }
-
-        try {
-          const result = await signInWithPopup(auth, googleProvider);
-          clearStoredReturnRoute();
-          pendingLinkCredentialRef.current = null;
-          setPendingLinkEmail(null);
-
-          // Ensure non-destructive member profile creation only outside pure admin login check
-          if (returnRoute !== '/admin') {
-            await ensureGoogleMemberProfile(result.user, preferredLanguage);
-            await loadMemberProfile(result.user);
-          }
-          await checkAdminRole(result.user);
-          return 'popup';
-        } catch (popupErr) {
-          const code = extractAuthErrorCode(popupErr);
-
-          // On standalone Android/mobile browsers, fall back automatically to signInWithRedirect if popup is blocked
-          if (
-            !isInIframe() &&
-            isMobileBrowser() &&
-            (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')
-          ) {
-            await signInWithRedirect(auth, googleProvider);
-            return 'redirect';
-          }
-
-          clearStoredReturnRoute();
-
-          // Safely capture pending Google credential for explicit linking after password verification
-          if (code === 'auth/account-exists-with-different-credential') {
-            const cred = GoogleAuthProvider.credentialFromError(
-              popupErr as Parameters<typeof GoogleAuthProvider.credentialFromError>[0]
-            );
-            const customEmail = (popupErr as { customData?: { email?: string } })?.customData?.email;
-            if (cred) {
-              pendingLinkCredentialRef.current = cred;
-              setPendingLinkEmail(customEmail || null);
-            }
-          }
-
-          throw popupErr;
-        }
-      } finally {
-        googleAuthInFlightRef.current = false;
-      }
-    },
-    [checkAdminRole, ensureGoogleMemberProfile, loadMemberProfile]
-  );
-
-  const linkPendingCredentialIfMatches = useCallback(async (signedInUser: User) => {
-    const pending = pendingLinkCredentialRef.current;
-    if (!pending) return;
-    if (
-      pendingLinkEmail &&
-      signedInUser.email &&
-      signedInUser.email.toLowerCase() !== pendingLinkEmail.toLowerCase()
-    ) {
-      return;
-    }
-    try {
-      await linkWithCredential(signedInUser, pending);
-    } finally {
-      pendingLinkCredentialRef.current = null;
-      setPendingLinkEmail(null);
-    }
-  }, [pendingLinkEmail]);
+  }, [checkAdminRole, loadMemberProfile]);
 
   const signInWithEmail = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string): Promise<StaffRole | null> => {
       await authPersistenceReady;
       const result = await signInWithEmailAndPassword(auth, email.trim(), password);
-      if (pendingLinkCredentialRef.current) {
-        try {
-          await linkPendingCredentialIfMatches(result.user);
-        } catch {
-          // Account sign-in still succeeded; leave link error non-fatal if already linked
-        }
-      }
       await loadMemberProfile(result.user);
-      await checkAdminRole(result.user);
+      return checkAdminRole(result.user);
     },
-    [checkAdminRole, linkPendingCredentialIfMatches, loadMemberProfile]
+    [checkAdminRole, loadMemberProfile]
   );
 
   const registerMember = useCallback(
@@ -507,11 +363,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Keep authentication session valid if Firestore service is temporarily unavailable
       }
-      try {
-        await sendEmailVerification(cred.user);
-      } catch {
-        // Non-fatal in dev
-      }
       await loadMemberProfile(cred.user);
     },
     [loadMemberProfile]
@@ -545,54 +396,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [loadMemberProfile]
   );
 
-  const resendVerificationEmail = useCallback(async () => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) {
-      throw new Error('Sessão expirada. Por favor, inicie sessão novamente.');
-    }
-    if (currentUser.emailVerified) {
-      return;
-    }
-    await sendEmailVerification(currentUser);
-  }, []);
-
-  const refreshUserSession = useCallback(async (): Promise<{ emailVerified: boolean }> => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) {
-      throw new Error('Sessão expirada. Por favor, inicie sessão novamente.');
-    }
-    await currentUser.reload();
-    const reloaded = auth.currentUser || currentUser;
-    await reloaded.getIdToken(true);
-    setUser(reloaded);
-    setUserRevision((r) => r + 1);
-    const verified = Boolean(reloaded.emailVerified);
-    if (verified) {
-      await checkAdminRole(reloaded);
-    }
-    await loadMemberProfile(reloaded);
-    return { emailVerified: verified };
-  }, [checkAdminRole, loadMemberProfile]);
-
   const refreshMemberProfile = useCallback(async () => {
     await loadMemberProfile(auth.currentUser);
   }, [loadMemberProfile]);
 
   const logout = useCallback(async () => {
-    clearStoredReturnRoute();
-    pendingLinkCredentialRef.current = null;
-    setPendingLinkEmail(null);
     setAdminRole(null);
+    setIsRootAdmin(false);
     setClaimsStatus(null);
     setMemberProfile(null);
     await signOut(auth);
-  }, []);
-
-  const clearRedirectReturnRoute = useCallback(() => setRedirectReturnRoute(null), []);
-  const clearRedirectError = useCallback(() => setRedirectError(null), []);
-  const clearPendingGoogleLink = useCallback(() => {
-    pendingLinkCredentialRef.current = null;
-    setPendingLinkEmail(null);
   }, []);
 
   const hasPasswordProvider = Boolean(
@@ -618,6 +431,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         authReady,
         isAdmin: isContentManager,
+        isRootAdmin,
         isSuperAdmin,
         isGeneralAdmin,
         isContentManager,
@@ -628,21 +442,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         claimsStatus,
         memberProfile,
         hasPasswordProvider,
-        redirectReturnRoute,
-        redirectError,
-        pendingLinkEmail,
-        hasPendingGoogleLink: Boolean(pendingLinkCredentialRef.current),
-        clearRedirectReturnRoute,
-        clearRedirectError,
-        clearPendingGoogleLink,
-        signInWithGoogle,
         signInWithEmail,
         registerMember,
         resetPassword,
         changePassword,
         updateAccountName,
-        resendVerificationEmail,
-        refreshUserSession,
         refreshMemberProfile,
         logout,
       }}

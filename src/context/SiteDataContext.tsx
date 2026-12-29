@@ -46,6 +46,7 @@ interface SiteDataContextValue {
   testimonials: Testimonial[];
   financeSummaries: FinanceSummary[];
   loading: boolean;
+  isOnline: boolean;
   syncError: string | null;
   refreshSiteData: () => Promise<void>;
   refreshGallery: () => Promise<void>;
@@ -69,8 +70,29 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
   const [testimonials, setTestimonials] = useState<Testimonial[]>(PLACEHOLDER_TESTIMONIALS);
   const [financeSummaries, setFinanceSummaries] = useState<FinanceSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
   const [syncError, setSyncError] = useState<string | null>(null);
   const [resubKey, setResubKey] = useState(0);
+
+  // Track connectivity and automatically recover Firestore listeners when internet returns
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      setSyncError(null);
+      setResubKey((k) => k + 1);
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Public real-time listeners (always active)
   useEffect(() => {
@@ -86,7 +108,12 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
     let serviceWarned = false;
     const handleErr = (label: string) => (err: unknown) => {
       const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
-      if (msg.includes('permission denied on the service') || msg.includes('client is offline')) {
+      if (
+        msg.includes('permission denied on the service') ||
+        msg.includes('client is offline') ||
+        msg.includes('does not exist') ||
+        msg.includes('not-found')
+      ) {
         if (!serviceWarned) {
           serviceWarned = true;
           console.warn(
@@ -113,6 +140,9 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
               id: snap.id,
               updatedAt: formatTimestamp(data.updatedAt),
             });
+          }
+          if (!snap.metadata.fromCache) {
+            setSyncError(null);
           }
           markReady();
         },
@@ -254,7 +284,12 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
     let scopedServiceWarned = false;
     const handleErr = (label: string) => (err: unknown) => {
       const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
-      if (msg.includes('permission denied on the service') || msg.includes('client is offline')) {
+      if (
+        msg.includes('permission denied on the service') ||
+        msg.includes('client is offline') ||
+        msg.includes('does not exist') ||
+        msg.includes('not-found')
+      ) {
         if (!scopedServiceWarned) {
           scopedServiceWarned = true;
           console.warn(
@@ -435,6 +470,7 @@ export function SiteDataProvider({ children }: { children: React.ReactNode }) {
         testimonials,
         financeSummaries,
         loading,
+        isOnline,
         syncError,
         refreshSiteData: triggerResub,
         refreshGallery: triggerResub,

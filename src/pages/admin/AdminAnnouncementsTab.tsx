@@ -5,10 +5,10 @@ import { Tx, useLanguage } from '../../context/LanguageContext';
 import {
   deleteAnnouncement,
   listAllMembers,
-  listAnnouncements,
   logActivity,
   saveAnnouncement,
   sendDirectMemberNotification,
+  subscribeToAdminAnnouncements,
 } from '../../services/firestoreService';
 import type {
   Announcement,
@@ -37,22 +37,25 @@ export function AdminAnnouncementsTab() {
   const [notifyMembers, setNotifyMembers] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
+  useEffect(() => {
     setLoading(true);
     setError(null);
-    try {
-      const list = await listAnnouncements('all');
-      setItems(list);
-    } catch {
-      setError(t('common.errorGeneric'));
-    } finally {
-      setLoading(false);
-    }
+    const unsub = subscribeToAdminAnnouncements(
+      (list) => {
+        setItems(list);
+        setLoading(false);
+      },
+      () => {
+        setError(t('common.errorGeneric'));
+        setLoading(false);
+      }
+    );
+    return () => unsub();
   }, [t]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const load = useCallback(async () => {
+    // Synchronized in real time via subscribeToAdminAnnouncements
+  }, []);
 
   const openCreate = () => {
     setEditing(null);

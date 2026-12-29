@@ -347,6 +347,9 @@ export interface MemberProfile {
   displayName: string;
   email: string;
   phone?: string;
+  photoURL?: string;
+  photoPath?: string;
+  photoUpdatedAt?: number;
   preferredLanguage: 'pt' | 'en';
   status?: MemberStatus;
   role?: 'member';

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useEffect } from 'react';
+import React from 'react';
 import { ApostleWatermark } from './components/ApostleWatermark';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
@@ -16,17 +16,8 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
 function AppRoutes() {
-  const { route, navigate } = useRouter();
-  const { user, authReady, redirectReturnRoute, clearRedirectReturnRoute } = useAuth();
-
-  useEffect(() => {
-    if (authReady && user && redirectReturnRoute) {
-      if (route !== redirectReturnRoute) {
-        navigate(redirectReturnRoute);
-      }
-      clearRedirectReturnRoute();
-    }
-  }, [authReady, user, redirectReturnRoute, route, navigate, clearRedirectReturnRoute]);
+  const { route } = useRouter();
+  const { user } = useAuth();
 
   const isHeroRoute = route === '/' || route === '/privacidade' || !user;
 

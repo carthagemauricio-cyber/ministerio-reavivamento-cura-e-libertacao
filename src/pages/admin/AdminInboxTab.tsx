@@ -20,11 +20,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { INBOX_CATEGORIES, MESSAGE_STATUS_LABELS } from '../../data/defaults';
 import {
   deleteConversationThread,
-  listConversationReplies,
   markConversationRead,
   markNotificationRead,
   saveAdminTestimonial,
   sendConversationReply,
+  subscribeToConversationReplies,
   updateConversationStatus,
 } from '../../services/firestoreService';
 import type {
@@ -137,28 +137,38 @@ export function AdminInboxTab({
     [selectedThread, testimonials]
   );
 
-  const loadSelectedReplies = useCallback(async (thread: ConversationThread | null) => {
-    if (!thread) {
+  const selectedThreadId = selectedThread?.id || null;
+  const selectedUnreadByAdmin = Boolean(selectedThread?.unreadByAdmin);
+
+  useEffect(() => {
+    if (!selectedThreadId) {
       setReplies([]);
+      setLoadingReplies(false);
       return;
     }
     setLoadingReplies(true);
-    try {
-      const list = await listConversationReplies(thread.id);
-      setReplies(list);
-      if (thread.unreadByAdmin) {
-        await markConversationRead(thread, 'admin');
+    const unsub = subscribeToConversationReplies(
+      selectedThreadId,
+      (list) => {
+        setReplies(list);
+        setLoadingReplies(false);
+      },
+      () => {
+        setLoadingReplies(false);
       }
-    } catch {
-      setReplies([]);
-    } finally {
-      setLoadingReplies(false);
-    }
-  }, []);
+    );
+    return () => unsub();
+  }, [selectedThreadId]);
 
   useEffect(() => {
-    void loadSelectedReplies(selectedThread);
-  }, [selectedThread, loadSelectedReplies]);
+    if (selectedThread && selectedUnreadByAdmin) {
+      void markConversationRead(selectedThread, 'admin');
+    }
+  }, [selectedThread, selectedUnreadByAdmin]);
+
+  const loadSelectedReplies = useCallback(async (_thread: ConversationThread | null) => {
+    // Replies stay synchronized in real time via subscribeToConversationReplies
+  }, []);
 
   const handleSelectThread = async (thread: ConversationThread) => {
     setSelectedId(thread.id);

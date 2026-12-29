@@ -4,6 +4,7 @@ import {
   Lock,
   Plus,
   Save,
+  Shield,
   Trash2,
   UserPlus,
   X,
@@ -19,6 +20,7 @@ import {
   saveAdminTestimonial,
   saveSiteSettings,
   syncBackendAdminAllowlist,
+  updateAdminUserRole,
   updateContactMessageStatus,
   updatePrayerRequest,
 } from '../../services/firestoreService';
@@ -569,7 +571,7 @@ export function AdminUsersTab({
             Autorizar Novo Administrador
           </h2>
           <p className="text-xs text-church-muted">
-            Peça ao colaborador para iniciar sessão uma vez com a conta Google no ecrã do Painel Administrativo para obter o respectivo UID, e registe-o aqui.
+            Peça ao colaborador para criar conta ou iniciar sessão com e-mail e palavra-passe para obter o respectivo UID Firebase, e registe-o aqui.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input
@@ -585,7 +587,7 @@ export function AdminUsersTab({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="E-mail Google do utilizador"
+              placeholder="E-mail do utilizador"
               className="px-3.5 py-2.5 bg-church-cream/60 border border-church-beige rounded-lg text-sm"
             />
             <input
@@ -623,37 +625,92 @@ export function AdminUsersTab({
           Administradores Registados
         </h3>
         <div className="divide-y divide-[#E8E1D2]">
-          {admins.map((a) => (
-            <div key={a.uid} className="py-3 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold text-[#1F1B16]">
-                  {a.name} · <span className="text-[#9A6F18]">{a.role}</span>
-                </p>
-                <p className="text-xs text-[#5E5649] font-mono">
-                  {a.email} · {a.uid}
-                </p>
+          {admins.map((a) => {
+            const isProtectedRoot =
+              a.email.toLowerCase() === 'carthagemauricio@gmail.com';
+            return (
+              <div
+                key={a.uid}
+                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#1F1B16] flex flex-wrap items-center gap-2">
+                    <span>{a.name}</span>
+                    {isProtectedRoot ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FBF4E2] border border-[#DFC78B] text-[#7F5A10] text-[10px] font-bold uppercase tracking-wider">
+                        <Shield className="w-3 h-3" />
+                        Root Admin
+                      </span>
+                    ) : (
+                      <span className="text-[#9A6F18] text-xs font-medium">{a.role}</span>
+                    )}
+                  </p>
+                  <p className="text-xs text-[#5E5649] font-mono break-all">
+                    {a.email} · {a.uid}
+                  </p>
+                </div>
+                {isSuperAdmin && !isProtectedRoot && (
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <select
+                      aria-label={`Papel de ${a.name}`}
+                      value={a.role}
+                      onChange={async (e) => {
+                        const nextRole = e.target.value as
+                          | 'admin'
+                          | 'content_manager'
+                          | 'financial_admin'
+                          | 'editor'
+                          | 'super_admin';
+                        try {
+                          await updateAdminUserRole(a.uid, nextRole);
+                          showToast('Permissões actualizadas.');
+                          await onRefresh();
+                        } catch (err) {
+                          showToast(
+                            err instanceof Error
+                              ? err.message
+                              : 'Erro ao actualizar permissões.',
+                            'error'
+                          );
+                        }
+                      }}
+                      className="min-h-[38px] px-2.5 py-1.5 bg-[#FAF8F4] border border-[#E8E1D2] rounded-lg text-xs text-[#1F1B16]"
+                    >
+                      <option value="admin">Administrador</option>
+                      <option value="content_manager">Gestor de Conteúdo</option>
+                      <option value="financial_admin">Admin Financeiro</option>
+                      <option value="editor">Editor</option>
+                      <option value="super_admin">Super Administrador</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await removeAdminUser(a.uid);
+                          const remaining = admins
+                            .filter((x) => x.uid !== a.uid)
+                            .map((x) => x.email);
+                          await syncBackendAdminAllowlist(remaining);
+                          await onRefresh();
+                          showToast('Acesso removido.');
+                        } catch (err) {
+                          showToast(
+                            err instanceof Error
+                              ? err.message
+                              : 'Erro ao remover administrador.',
+                            'error'
+                          );
+                        }
+                      }}
+                      className="min-h-[38px] px-2.5 text-xs font-semibold text-red-700 hover:underline"
+                    >
+                      Remover
+                    </button>
+                  </div>
+                )}
               </div>
-              {isSuperAdmin && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await removeAdminUser(a.uid);
-                      const remaining = admins.filter((x) => x.uid !== a.uid).map((x) => x.email);
-                      await syncBackendAdminAllowlist(remaining);
-                      await onRefresh();
-                      showToast('Acesso removido.');
-                    } catch {
-                      showToast('Erro ao remover administrador.', 'error');
-                    }
-                  }}
-                  className="text-xs text-red-700 hover:underline"
-                >
-                  Remover
-                </button>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

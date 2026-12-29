@@ -15,8 +15,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   deleteFinanceTransaction,
-  listFinanceSummaries,
-  listFinanceTransactions,
+  subscribeToFinanceSummaries,
+  subscribeToFinanceTransactions,
   logActivity,
   saveFinanceSummary,
   saveFinanceTransaction,
@@ -70,30 +70,45 @@ export function AdminFinanceTab() {
   const [pubGoalLabel, setPubGoalLabel] = useState('');
   const [pubNotes, setPubNotes] = useState('');
 
-  const load = useCallback(async () => {
+  useEffect(() => {
     setLoading(true);
     setError(null);
-    try {
-      const [tList, sList] = await Promise.all([
-        listFinanceTransactions(500),
-        listFinanceSummaries(false),
-      ]);
-      setTxs(tList);
-      setSummaries(sList);
-    } catch {
+    let txReady = false;
+    let sumReady = false;
+    const done = () => {
+      if (txReady && sumReady) setLoading(false);
+    };
+    const handleErr = () => {
       setError(
         lang === 'en'
           ? 'Could not load financial records. Only authorized Financial Administrators can access this module.'
           : 'Não foi possível carregar os registos financeiros. Apenas administradores financeiros autorizados têm acesso.'
       );
-    } finally {
       setLoading(false);
-    }
+    };
+    const unsubTx = subscribeToFinanceTransactions((list) => {
+      setTxs(list);
+      txReady = true;
+      done();
+    }, handleErr);
+    const unsubSum = subscribeToFinanceSummaries(
+      false,
+      (list) => {
+        setSummaries(list);
+        sumReady = true;
+        done();
+      },
+      handleErr
+    );
+    return () => {
+      unsubTx();
+      unsubSum();
+    };
   }, [lang]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const load = useCallback(async () => {
+    // Synchronized in real time via Firestore listeners
+  }, []);
 
   const availableMonths = useMemo(() => {
     const set = new Set<string>();

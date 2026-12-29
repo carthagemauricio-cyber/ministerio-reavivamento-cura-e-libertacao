@@ -11,6 +11,7 @@ import {
   UserX,
   X,
 } from 'lucide-react';
+import { MemberAvatar } from '../../components/MemberAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -20,6 +21,7 @@ import {
   listAllMembers,
   logActivity,
   removeAdminUser,
+  subscribeToAllMembers,
   syncBackendAdminAllowlist,
   updateMemberByAdmin,
 } from '../../services/firestoreService';
@@ -55,11 +57,21 @@ export function AdminMembersTab() {
       const [mList, aList] = await Promise.all([listAllMembers(400), listAdminUsers()]);
       setMembers(mList);
       setAdmins(aList);
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      const unavailable =
+        msg.includes('does not exist') ||
+        msg.includes('not-found') ||
+        msg.includes('client is offline') ||
+        msg.includes('permission denied on the service');
       setError(
-        lang === 'en'
-          ? 'Could not load member records. Check your administrator permissions.'
-          : 'Não foi possível carregar os registos de membros. Verifique as suas permissões.'
+        unavailable
+          ? lang === 'en'
+            ? 'Cloud Firestore is not yet active for project "reavivamento-cura-e-libertacao". Create the (default) database and publish firestore.rules in the Firebase Console.'
+            : 'A base de dados Cloud Firestore ainda não está activa no projecto "reavivamento-cura-e-libertacao". Crie a base de dados (default) e publique as regras na Consola Firebase.'
+          : lang === 'en'
+            ? 'Could not load member records. Check your administrator permissions.'
+            : 'Não foi possível carregar os registos de membros. Verifique as suas permissões.'
       );
     } finally {
       setLoading(false);
@@ -68,6 +80,34 @@ export function AdminMembersTab() {
 
   useEffect(() => {
     void loadData();
+    const unsubscribe = subscribeToAllMembers(
+      (liveMembers) => {
+        setMembers(liveMembers);
+        setLoading(false);
+        setSelected((prev) => {
+          if (!prev) return prev;
+          const updated = liveMembers.find((m) => m.uid === prev.uid);
+          if (!updated) return prev;
+          if (
+            updated.photoURL !== prev.photoURL ||
+            updated.photoUpdatedAt !== prev.photoUpdatedAt
+          ) {
+            return {
+              ...prev,
+              photoURL: updated.photoURL,
+              photoPath: updated.photoPath,
+              photoUpdatedAt: updated.photoUpdatedAt,
+            };
+          }
+          return prev;
+        });
+      },
+      () => {
+        // Initial loadData fallback already handles errors cleanly
+      },
+      400
+    );
+    return () => unsubscribe();
   }, [loadData]);
 
   const adminRoleMap = useMemo(() => {
@@ -331,7 +371,18 @@ export function AdminMembersTab() {
                     const adm = adminRoleMap.get(m.uid);
                     return (
                       <tr key={m.uid} className="hover:bg-church-cream/40">
-                        <td className="px-4 py-3 font-medium text-church-ink">{m.displayName}</td>
+                        <td className="px-4 py-3 font-medium text-church-ink">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <MemberAvatar
+                              src={m.photoURL}
+                              updatedAt={m.photoUpdatedAt}
+                              name={m.displayName}
+                              email={m.email}
+                              size="sm"
+                            />
+                            <span className="truncate">{m.displayName}</span>
+                          </div>
+                        </td>
                         <td className="px-4 py-3 text-church-muted">{m.email}</td>
                         <td className="px-4 py-3 text-church-muted">{m.phone || '—'}</td>
                         <td className="px-4 py-3">
@@ -404,10 +455,19 @@ export function AdminMembersTab() {
                 return (
                   <div key={m.uid} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="font-semibold text-church-ink truncate">{m.displayName}</p>
-                        <p className="text-xs text-church-muted truncate">{m.email}</p>
-                        {m.phone && <p className="text-xs text-church-muted mt-0.5">{m.phone}</p>}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <MemberAvatar
+                          src={m.photoURL}
+                          updatedAt={m.photoUpdatedAt}
+                          name={m.displayName}
+                          email={m.email}
+                          size="md"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-church-ink truncate">{m.displayName}</p>
+                          <p className="text-xs text-church-muted truncate">{m.email}</p>
+                          {m.phone && <p className="text-xs text-church-muted mt-0.5">{m.phone}</p>}
+                        </div>
                       </div>
                       <span
                         className={`shrink-0 text-[11px] font-medium px-2 py-0.5 rounded border ${statusBadgeClass(st)}`}
@@ -484,16 +544,26 @@ export function AdminMembersTab() {
       {selected && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-church-beige">
-            <div className="flex items-center justify-between p-5 border-b border-church-beige">
-              <div>
-                <h3 className="font-serif text-xl font-semibold text-church-brown">
-                  {t('members.profile')}
-                </h3>
-                <p className="text-xs text-church-muted mt-0.5">{selected.email}</p>
+            <div className="flex items-center justify-between gap-3 p-5 border-b border-church-beige">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <MemberAvatar
+                  src={selected.photoURL}
+                  updatedAt={selected.photoUpdatedAt}
+                  name={selected.displayName}
+                  email={selected.email}
+                  size="xl"
+                />
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl font-semibold text-church-brown truncate">
+                    {t('members.profile')}
+                  </h3>
+                  <p className="text-sm font-medium text-church-ink truncate">{selected.displayName}</p>
+                  <p className="text-xs text-church-muted truncate mt-0.5">{selected.email}</p>
+                </div>
               </div>
               <button
                 onClick={() => setSelected(null)}
-                className="p-2 rounded-lg hover:bg-church-cream text-church-muted"
+                className="p-2 rounded-lg hover:bg-church-cream text-church-muted shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -38,10 +38,23 @@ service cloud.firestore {
         request.auth.token.email.lower() == 'carthagemauricio@gmail.com';
     }
 
+    function hasClaimRootAdmin() {
+      return isVerifiedUser() && request.auth.token.rootAdmin == true;
+    }
+
+    function isRootAdmin() {
+      return isBootstrappedAdmin() || hasClaimRootAdmin();
+    }
+
+    function isProtectedRootAdminDoc(data) {
+      return data.email is string &&
+        data.email.lower() == 'carthagemauricio@gmail.com';
+    }
+
     function hasClaimSuperAdmin() {
       return isVerifiedUser() && (
         request.auth.token.superAdmin == true ||
-        request.auth.token.role == 'super_admin'
+        request.auth.token.role in ['super_admin', 'superadmin']
       );
     }
 
@@ -58,7 +71,7 @@ service cloud.firestore {
     }
 
     function isSuperAdmin() {
-      return isBootstrappedAdmin() || hasClaimSuperAdmin() || (hasAdminDoc() && adminRole() == 'super_admin');
+      return isRootAdmin() || hasClaimSuperAdmin() || (hasAdminDoc() && adminRole() == 'super_admin');
     }
 
     function isGeneralAdmin() {
@@ -377,12 +390,15 @@ service cloud.firestore {
 
     function isValidMemberProfile(data, memberId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'preferredLanguage', 'status', 'role', 'membershipNotes', 'joinedAt', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'photoURL', 'photoPath', 'photoUpdatedAt', 'preferredLanguage', 'status', 'role', 'membershipNotes', 'joinedAt', 'createdAt', 'updatedAt']) &&
         data.uid == memberId &&
         isValidId(data.uid) &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
         isOptionalString(data, 'phone', 60) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 600 && (data.photoURL == '' || data.photoURL.matches('^https://.*')))) &&
+        (!('photoPath' in data) || (data.photoPath is string && data.photoPath.size() <= 200 && (data.photoPath == '' || data.photoPath == 'profile-photos/' + memberId + '/profile.jpg'))) &&
+        isOptionalNumber(data, 'photoUpdatedAt', 0, 9999999999999) &&
         data.preferredLanguage in ['pt', 'en'] &&
         (!('status' in data) || data.status in ['active', 'inactive', 'pending', 'suspended']) &&
         (!('role' in data) || data.role == 'member') &&
@@ -453,11 +469,23 @@ service cloud.firestore {
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isGeneralAdmin());
       allow list: if isGeneralAdmin();
-      allow create: if isSuperAdmin() && isValidId(adminId) && isValidAdminUser(incoming(), adminId) && incoming().createdAt == request.time;
-      allow update: if isValidId(adminId) && isValidAdminUser(incoming(), adminId) &&
-        incoming().createdAt == existing().createdAt && incoming().uid == existing().uid &&
-        (isSuperAdmin() || (isAnyStaff() && request.auth.uid == adminId && incoming().diff(existing()).affectedKeys().hasOnly(['name'])));
-      allow delete: if isSuperAdmin() && isValidId(adminId);
+      allow create: if isSuperAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming(), adminId) &&
+        incoming().createdAt == request.time &&
+        (!isProtectedRootAdminDoc(incoming()) || isRootAdmin());
+      allow update: if isValidId(adminId) &&
+        isValidAdminUser(incoming(), adminId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().uid == existing().uid &&
+        (
+          (isProtectedRootAdminDoc(existing()) && isRootAdmin() &&
+            incoming().role == 'super_admin' &&
+            incoming().email.lower() == existing().email.lower()) ||
+          (!isProtectedRootAdminDoc(existing()) && !isProtectedRootAdminDoc(incoming()) && isSuperAdmin()) ||
+          (isAnyStaff() && request.auth.uid == adminId && incoming().diff(existing()).affectedKeys().hasOnly(['name']))
+        );
+      allow delete: if isSuperAdmin() && isValidId(adminId) && !isProtectedRootAdminDoc(existing());
     }
 
     match /members/{memberId} {
@@ -472,7 +500,7 @@ service cloud.firestore {
       allow update: if isSignedIn() && isValidId(memberId) && isValidMemberProfile(incoming(), memberId) &&
         incoming().uid == existing().uid && incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        (isGeneralAdmin() || (request.auth.uid == memberId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'preferredLanguage', 'updatedAt'])));
+        (isGeneralAdmin() || (request.auth.uid == memberId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'photoURL', 'photoPath', 'photoUpdatedAt', 'preferredLanguage', 'updatedAt'])));
       allow delete: if isGeneralAdmin() && isValidId(memberId);
     }
 

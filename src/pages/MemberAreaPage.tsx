@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   Bell,
   BookOpen,
   Calendar,
+  Camera,
   CheckCircle2,
   Download,
   Eye,
@@ -32,19 +33,22 @@ import {
   Send,
   Settings,
   Sparkles,
+  Trash2,
   UserPlus,
   Video,
   X,
 } from 'lucide-react';
 import { ChurchLogo } from '../components/ChurchLogo';
-import { GoogleSignInButton } from '../components/GoogleSignInButton';
+import { MemberAvatar } from '../components/MemberAvatar';
 import { MemberChurchInfoView } from '../components/MemberChurchInfoView';
 import { MemberHomeView } from '../components/MemberHomeView';
 import { MemberSermonsView } from '../components/MemberSermonsView';
 import { MediaWithFallback } from '../components/MediaWithFallback';
+import { ProfilePhotoEditorModal } from '../components/ProfilePhotoEditorModal';
 import { ProtectedImage, ProtectedVideo } from '../components/ProtectedMedia';
 import { useToast } from '../components/Toast';
-import { isInIframe, mapFirebaseAuthError as mapAuthErrorDetail } from '../utils/authErrors';
+import { mapStorageError, removeMemberProfilePhoto } from '../services/profilePhotoService';
+import { mapFirebaseAuthError as mapAuthErrorDetail } from '../utils/authErrors';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage, Tx } from '../context/LanguageContext';
 import { useRouter, type MemberPortalTab } from '../context/RouterContext';
@@ -59,14 +63,14 @@ import {
 import {
   fetchProtectedFileBlobUrl,
   formatFileSize,
-  listConversationReplies,
-  listConversationsForMember,
-  listNotificationsForMember,
   markConversationRead,
   markNotificationRead,
   sendConversationReply,
   submitPrayerRequest,
   submitUnifiedMessage,
+  subscribeToConversationReplies,
+  subscribeToConversationsForMember,
+  subscribeToNotificationsForMember,
   updateMemberProfileSelf,
 } from '../services/firestoreService';
 import type {
@@ -142,13 +146,8 @@ export function MemberAreaPage() {
     authReady,
     memberProfile,
     hasPasswordProvider,
-    redirectError,
-    pendingLinkEmail,
-    clearRedirectError,
-    clearPendingGoogleLink,
     signInWithEmail,
     registerMember,
-    signInWithGoogle,
     resetPassword,
     changePassword,
     updateAccountName,
@@ -174,6 +173,8 @@ export function MemberAreaPage() {
     galleryAlbums,
     testimonials,
     financeSummaries,
+    isOnline,
+    syncError,
   } = useSiteData();
   const { navigate, memberTabIntent, clearMemberTabIntent } = useRouter();
   const { showToast } = useToast();
@@ -262,25 +263,13 @@ export function MemberAreaPage() {
   const [authPhone, setAuthPhone] = useState('');
   const [showAuthPassword, setShowAuthPassword] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [authErrorText, setAuthErrorText] = useState<string | null>(null);
-  const [offerRedirectFallback, setOfferRedirectFallback] = useState(false);
 
   useEffect(() => {
-    if (redirectError) {
-      const mapped = mapAuthErrorDetail(redirectError, lang);
-      setAuthErrorText(mapped.message);
-      setOfferRedirectFallback(mapped.shouldOfferRedirectFallback && !isInIframe());
-      clearRedirectError();
+    if (user) {
+      setAuthErrorText(null);
     }
-  }, [redirectError, lang, clearRedirectError]);
-
-  useEffect(() => {
-    if (pendingLinkEmail) {
-      setAuthMode('login');
-      setAuthEmail((prev) => prev || pendingLinkEmail);
-    }
-  }, [pendingLinkEmail]);
+  }, [user]);
 
   const [threads, setThreads] = useState<ConversationThread[]>([]);
   const [notifications, setNotifications] = useState<PortalNotification[]>([]);
@@ -297,70 +286,175 @@ export function MemberAreaPage() {
   const [currentPwd, setCurrentPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
+  const [confirmRemovePhoto, setConfirmRemovePhoto] = useState(false);
+  const [removingPhoto, setRemovingPhoto] = useState(false);
+  const [profileUpdatedRecently, setProfileUpdatedRecently] = useState(false);
+
+  const memberPhotoURL = useMemo(() => {
+    if (memberProfile && Object.prototype.hasOwnProperty.call(memberProfile, 'photoURL')) {
+      return memberProfile.photoURL || '';
+    }
+    return user?.photoURL || '';
+  }, [memberProfile, user?.photoURL]);
+
+  const markProfileUpdated = useCallback(() => {
+    setProfileUpdatedRecently(true);
+    window.setTimeout(() => setProfileUpdatedRecently(false), 6000);
+  }, []);
+
+  const handleQuickRemovePhoto = useCallback(async () => {
+    if (!user) return;
+    setRemovingPhoto(true);
+    try {
+      await removeMemberProfilePhoto({
+        uid: user.uid,
+        displayName: defaultName,
+        email: user.email || '',
+        preferredLanguage: lang,
+      });
+      await refreshMemberProfile();
+      setConfirmRemovePhoto(false);
+      markProfileUpdated();
+      showToast(
+        lang === 'en' ? 'Profile photograph removed.' : 'Fotografia de perfil removida.',
+        'success'
+      );
+    } catch (err) {
+      showToast(mapStorageError(err, lang), 'error');
+    } finally {
+      setRemovingPhoto(false);
+    }
+  }, [user, defaultName, lang, refreshMemberProfile, markProfileUpdated, showToast]);
 
   useEffect(() => {
     setProfileName(defaultName);
     setProfilePhone(defaultPhone);
   }, [defaultName, defaultPhone]);
 
-  const loadMemberConversations = useCallback(async () => {
+  const seenAnnIdsRef = useRef<Set<string> | null>(null);
+  const seenNotifIdsRef = useRef<Set<string> | null>(null);
+
+  // Notify signed-in members gently when a new published announcement arrives live
+  useEffect(() => {
     if (!user) {
+      seenAnnIdsRef.current = null;
+      return;
+    }
+    const published = announcements.filter((a) => a.status === 'published');
+    if (seenAnnIdsRef.current) {
+      const newlyPublished = published.find((a) => !seenAnnIdsRef.current!.has(a.id));
+      if (newlyPublished) {
+        showToast(
+          lang === 'en'
+            ? `New announcement: ${newlyPublished.title}`
+            : `Novo aviso publicado: ${newlyPublished.title}`
+        );
+      }
+    }
+    seenAnnIdsRef.current = new Set(published.map((a) => a.id));
+  }, [announcements, user, lang, showToast]);
+
+  // Real-time conversations & notifications scoped strictly to the signed-in member UID
+  useEffect(() => {
+    if (!user?.uid) {
       setThreads([]);
       setNotifications([]);
+      setSelectedThreadId(null);
+      seenNotifIdsRef.current = null;
       return;
     }
     setLoadingThreads(true);
-    try {
-      const [convList, notifList] = await Promise.all([
-        listConversationsForMember(user.uid),
-        listNotificationsForMember(user.uid),
-      ]);
-      setThreads(convList);
-      setNotifications(notifList);
-      if (convList.length > 0 && !selectedThreadId) {
-        setSelectedThreadId(convList[0].id);
-      }
-    } catch {
-      // Non-fatal
-    } finally {
-      setLoadingThreads(false);
-    }
-  }, [user, selectedThreadId]);
+    let convReady = false;
+    let notifReady = false;
+    const markDone = () => {
+      if (convReady && notifReady) setLoadingThreads(false);
+    };
 
-  useEffect(() => {
-    void loadMemberConversations();
-  }, [loadMemberConversations]);
+    const unsubConv = subscribeToConversationsForMember(
+      user.uid,
+      (convList) => {
+        setThreads(convList);
+        setSelectedThreadId((prev) =>
+          prev && convList.some((c) => c.id === prev) ? prev : convList[0]?.id || null
+        );
+        convReady = true;
+        markDone();
+      },
+      () => {
+        convReady = true;
+        markDone();
+      }
+    );
+
+    const unsubNotif = subscribeToNotificationsForMember(
+      user.uid,
+      (notifList) => {
+        if (seenNotifIdsRef.current) {
+          const freshUnread = notifList.find(
+            (n) => !seenNotifIdsRef.current!.has(n.id) && !n.isRead
+          );
+          if (freshUnread) {
+            showToast(freshUnread.title);
+          }
+        }
+        seenNotifIdsRef.current = new Set(notifList.map((n) => n.id));
+        setNotifications(notifList);
+        notifReady = true;
+        markDone();
+      },
+      () => {
+        notifReady = true;
+        markDone();
+      }
+    );
+
+    return () => {
+      unsubConv();
+      unsubNotif();
+    };
+  }, [user?.uid, showToast]);
+
+  const loadMemberConversations = useCallback(async () => {
+    // Synchronized in real time via Firestore listeners
+  }, []);
 
   const selectedThread = useMemo(
     () => threads.find((item) => item.id === selectedThreadId) || null,
     [threads, selectedThreadId]
   );
 
-  const loadRepliesForThread = useCallback(async (thread: ConversationThread | null) => {
-    if (!thread) {
+  // Real-time replies for the currently open conversation thread
+  const selectedUnreadByMember = Boolean(selectedThread?.unreadByMember);
+  useEffect(() => {
+    if (!selectedThreadId) {
       setReplies([]);
+      setLoadingReplies(false);
       return;
     }
     setLoadingReplies(true);
-    try {
-      const list = await listConversationReplies(thread.id);
-      setReplies(list);
-      if (thread.unreadByMember) {
-        await markConversationRead(thread, 'member');
-        setThreads((prev) =>
-          prev.map((item) => (item.id === thread.id ? { ...item, unreadByMember: false } : item))
-        );
+    const unsub = subscribeToConversationReplies(
+      selectedThreadId,
+      (list) => {
+        setReplies(list);
+        setLoadingReplies(false);
+      },
+      () => {
+        setLoadingReplies(false);
       }
-    } catch {
-      setReplies([]);
-    } finally {
-      setLoadingReplies(false);
-    }
-  }, []);
+    );
+    return () => unsub();
+  }, [selectedThreadId]);
 
   useEffect(() => {
-    void loadRepliesForThread(selectedThread);
-  }, [selectedThread, loadRepliesForThread]);
+    if (selectedThread && selectedUnreadByMember) {
+      void markConversationRead(selectedThread, 'member');
+    }
+  }, [selectedThread, selectedUnreadByMember]);
+
+  const loadRepliesForThread = useCallback(async (_thread: ConversationThread | null) => {
+    // Synchronized in real time via subscribeToConversationReplies
+  }, []);
 
   const unreadNotifsCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
@@ -626,11 +720,13 @@ export function MemberAreaPage() {
     e.preventDefault();
     setAuthLoading(true);
     setAuthErrorText(null);
-    setOfferRedirectFallback(false);
     try {
       if (authMode === 'login') {
-        await signInWithEmail(authEmail, authPassword);
+        const resolvedRole = await signInWithEmail(authEmail, authPassword);
         showToast(lang === 'en' ? 'Welcome back!' : 'Sessão iniciada com sucesso!');
+        if (resolvedRole) {
+          navigate('/admin');
+        }
       } else if (authMode === 'register') {
         if (!authName.trim()) {
           const msg =
@@ -667,29 +763,6 @@ export function MemberAreaPage() {
       showToast(mapped.message, 'error');
     } finally {
       setAuthLoading(false);
-    }
-  };
-
-  const handleGoogleSignIn = async (forceRedirect = false) => {
-    setGoogleLoading(true);
-    setAuthErrorText(null);
-    setOfferRedirectFallback(false);
-    try {
-      const method = await signInWithGoogle({
-        returnRoute: '/area-dos-membros',
-        forceRedirect,
-        preferredLanguage: lang,
-      });
-      if (method === 'popup') {
-        showToast(lang === 'en' ? 'Signed in with Google.' : 'Sessão iniciada com Google.');
-      }
-    } catch (err) {
-      const mapped = mapAuthErrorDetail(err, lang);
-      setAuthErrorText(mapped.message);
-      setOfferRedirectFallback(mapped.shouldOfferRedirectFallback && !isInIframe());
-      showToast(mapped.message, 'error');
-    } finally {
-      setGoogleLoading(false);
     }
   };
 
@@ -746,6 +819,7 @@ export function MemberAreaPage() {
         setNewPwd('');
       }
       await refreshMemberProfile();
+      markProfileUpdated();
       showToast(lang === 'en' ? 'Account details saved.' : 'Dados da conta actualizados.');
     } catch (err) {
       showToast(mapFirebaseAuthError(err, lang), 'error');
@@ -838,43 +912,11 @@ export function MemberAreaPage() {
           {authErrorText && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 space-y-2"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800"
             >
               <div className="flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
                 <p className="leading-relaxed">{authErrorText}</p>
-              </div>
-              <div className="flex flex-wrap gap-2 pl-6">
-                <button
-                  type="button"
-                  onClick={() => void handleGoogleSignIn(false)}
-                  disabled={googleLoading || authLoading}
-                  className="text-[11px] font-bold underline text-red-700 hover:text-red-900"
-                >
-                  {lang === 'en' ? 'Try again' : 'Tentar novamente'}
-                </button>
-                {offerRedirectFallback && (
-                  <button
-                    type="button"
-                    onClick={() => void handleGoogleSignIn(true)}
-                    disabled={googleLoading || authLoading}
-                    className="text-[11px] font-bold underline text-[#1F1B16] hover:text-[#9A6F18]"
-                  >
-                    {lang === 'en' ? 'Use Google redirect' : 'Usar redireccionamento Google'}
-                  </button>
-                )}
-                {pendingLinkEmail && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearPendingGoogleLink();
-                      setAuthErrorText(null);
-                    }}
-                    className="text-[11px] font-semibold underline text-[#5E5649]"
-                  >
-                    {lang === 'en' ? 'Cancel linking' : 'Cancelar associação'}
-                  </button>
-                )}
               </div>
             </div>
           )}
@@ -1015,32 +1057,36 @@ export function MemberAreaPage() {
           </form>
 
           {authMode !== 'reset' ? (
-            <div className="space-y-3 pt-2 border-t border-[#E8E1D2]">
-              <GoogleSignInButton
-                variant="member"
-                loading={googleLoading}
-                disabled={authLoading}
-                label={lang === 'en' ? 'Continue with Google' : 'Continuar com Google'}
-                loadingLabel={
-                  lang === 'en' ? 'Connecting to Google...' : 'A ligar ao Google...'
-                }
-                onClick={() => void handleGoogleSignIn(false)}
-              />
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => setAuthMode('reset')}
-                  className="text-xs font-semibold text-[#5E5649] hover:text-[#1F1B16] underline"
-                >
-                  {lang === 'en' ? 'Forgot password?' : 'Esqueceu a palavra-passe?'}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="text-center pt-2 border-t border-[#E8E1D2]">
+            <div className="space-y-2.5 pt-2 border-t border-[#E8E1D2] text-center">
               <button
                 type="button"
-                onClick={() => setAuthMode('login')}
+                onClick={() => {
+                  setAuthMode('reset');
+                  setAuthErrorText(null);
+                }}
+                className="text-xs font-semibold text-[#5E5649] hover:text-[#1F1B16] underline"
+              >
+                {lang === 'en' ? 'Forgot password?' : 'Esqueceu a palavra-passe?'}
+              </button>
+              <p className="text-[11px] text-[#5E5649] leading-relaxed">
+                {lang === 'en'
+                  ? 'Previously signed in without a password? Use "Forgot password?" to set one and keep your existing account.'
+                  : 'Entrava anteriormente sem palavra-passe? Utilize "Esqueceu a palavra-passe?" para definir uma e manter a sua conta.'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2 pt-2 border-t border-[#E8E1D2] text-center">
+              <p className="text-[11px] text-[#5E5649] leading-relaxed">
+                {lang === 'en'
+                  ? 'Enter your email address to receive a secure link to create or reset your password.'
+                  : 'Introduza o seu e-mail para receber uma ligação segura para criar ou redefinir a sua palavra-passe.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthErrorText(null);
+                }}
                 className="text-xs font-semibold text-[#1F1B16] underline"
               >
                 {lang === 'en' ? 'Back to Sign In' : 'Voltar ao Início de Sessão'}
@@ -1172,13 +1218,22 @@ export function MemberAreaPage() {
         </nav>
 
         <div className="p-3 border-t border-[#E8E1D2] space-y-2 bg-[#FAF8F4]/60">
-          <div className="px-1 text-xs truncate">
-            <span className="block text-[#1F1B16] font-semibold truncate">
-              {defaultName || user.email}
-            </span>
-            <span className="text-[11px] text-[#5E5649] truncate block">
-              {user.email}
-            </span>
+          <div className="flex items-center gap-2.5 px-1 min-w-0">
+            <MemberAvatar
+              src={memberPhotoURL}
+              updatedAt={memberProfile?.photoUpdatedAt}
+              name={defaultName}
+              email={user.email || ''}
+              size="sm"
+            />
+            <div className="text-xs min-w-0">
+              <span className="block text-[#1F1B16] font-semibold truncate">
+                {defaultName || user.email}
+              </span>
+              <span className="text-[11px] text-[#5E5649] truncate block">
+                {user.email}
+              </span>
+            </div>
           </div>
           <div className="flex gap-1.5">
             <button
@@ -1246,6 +1301,23 @@ export function MemberAreaPage() {
             </div>
           </div>
 
+          {/* Connectivity & Sync Notice */}
+          {(!isOnline || syncError) && (
+            <div
+              role="status"
+              className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5 text-amber-900"
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+              <p className="text-xs sm:text-sm font-medium">
+                {!isOnline
+                  ? lang === 'en'
+                    ? 'You are currently offline. Showing last synced information until connection returns.'
+                    : 'Está actualmente sem ligação à internet. A mostrar os últimos dados sincronizados até a ligação voltar.'
+                  : syncError}
+              </p>
+            </div>
+          )}
+
           {/* Account Status Banners */}
           {memberProfile?.status === 'suspended' && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-3 flex items-start gap-2.5 text-red-900">
@@ -1265,8 +1337,14 @@ export function MemberAreaPage() {
             <MemberHomeView
               memberName={defaultName}
               memberEmail={user.email || ''}
+              photoURL={memberPhotoURL}
+              photoUpdatedAt={memberProfile?.photoUpdatedAt}
+              profileUpdatedRecently={profileUpdatedRecently}
               unreadCount={unreadNotifsCount}
               onSelectTab={handleSelectTab}
+              onOpenPhotoModal={() => setPhotoModalOpen(true)}
+              onRemovePhoto={() => setPhotoModalOpen(true)}
+              removingPhoto={removingPhoto}
               onLogout={() => void logout()}
             />
           )}
@@ -2381,12 +2459,90 @@ export function MemberAreaPage() {
 
           {/* TAB: PERFIL */}
           {activeTab === 'perfil' && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6 max-w-xl space-y-5">
-              <div>
-                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
-                  {lang === 'en' ? 'Personal Profile & Account' : 'Perfil e Definições da Conta'}
-                </h2>
-                <p className="text-xs text-[#5E5649] mt-0.5">{user.email}</p>
+            <div className="bg-white/95 border border-[#E8E1D2] rounded-xl p-4 sm:p-6 max-w-xl space-y-5 shadow-[0_2px_10px_rgba(31,27,22,0.04)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E8E1D2]">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="relative shrink-0">
+                    <MemberAvatar
+                      src={memberPhotoURL}
+                      updatedAt={memberProfile?.photoUpdatedAt}
+                      name={defaultName}
+                      email={user.email || ''}
+                      size="xl"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPhotoModalOpen(true)}
+                      aria-label={lang === 'en' ? 'Change profile photo' : 'Alterar fotografia de perfil'}
+                      className="absolute -bottom-0.5 -right-0.5 w-8 h-8 rounded-full bg-[#9A6F18] hover:bg-[#7F5A10] text-white border-2 border-white flex items-center justify-center shadow-sm transition-colors"
+                    >
+                      <Camera className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16] truncate">
+                      {defaultName || (lang === 'en' ? 'Personal Profile' : 'Perfil Pessoal')}
+                    </h2>
+                    <p className="text-xs text-[#5E5649] truncate mt-0.5">{user.email}</p>
+                    {profileUpdatedRecently && (
+                      <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D] mt-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>{lang === 'en' ? 'Profile updated' : 'Perfil actualizado'}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPhotoModalOpen(true)}
+                  className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-semibold shadow-xs transition-colors"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>
+                    {memberPhotoURL
+                      ? lang === 'en'
+                        ? 'Change Photo'
+                        : 'Alterar Fotografia'
+                      : lang === 'en'
+                      ? 'Upload Photo'
+                      : 'Carregar Fotografia'}
+                  </span>
+                </button>
+                {memberPhotoURL &&
+                  (confirmRemovePhoto ? (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={removingPhoto}
+                        onClick={() => void handleQuickRemovePhoto()}
+                        className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-[#B91C1C] hover:bg-red-800 text-white text-xs font-semibold disabled:opacity-60"
+                      >
+                        {removingPhoto && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                        {lang === 'en' ? 'Confirm Remove' : 'Confirmar Remoção'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={removingPhoto}
+                        onClick={() => setConfirmRemovePhoto(false)}
+                        className="min-h-[42px] px-3 rounded-lg border border-[#E8E1D2] text-xs font-medium text-[#5E5649]"
+                      >
+                        {t('common.cancel')}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={removingPhoto}
+                      onClick={() => setConfirmRemovePhoto(true)}
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg border border-red-200 text-[#B91C1C] hover:bg-red-50 text-xs font-semibold"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{lang === 'en' ? 'Remove Photo' : 'Remover Foto'}</span>
+                    </button>
+                  ))}
               </div>
 
               <form onSubmit={(e) => void handleSaveMemberSettings(e)} className="space-y-3.5">
@@ -2442,7 +2598,7 @@ export function MemberAreaPage() {
                   </div>
                 </div>
 
-                {hasPasswordProvider && (
+                {hasPasswordProvider ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#E8E1D2]">
                     <div>
                       <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
@@ -2469,6 +2625,37 @@ export function MemberAreaPage() {
                       />
                     </div>
                   </div>
+                ) : (
+                  user.email && (
+                    <div className="pt-3 border-t border-[#E8E1D2] space-y-2.5">
+                      <p className="text-xs text-[#5E5649] leading-relaxed">
+                        {lang === 'en'
+                          ? 'Your account does not have a password set yet. Send a secure link to your email to create one.'
+                          : 'A sua conta ainda não tem uma palavra-passe definida. Envie uma ligação segura para o seu e-mail para criar uma.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await resetPassword(user.email || '');
+                            showToast(
+                              lang === 'en'
+                                ? 'Password setup link sent to your email.'
+                                : 'Ligação para definir palavra-passe enviada para o seu e-mail.'
+                            );
+                          } catch (err) {
+                            showToast(mapFirebaseAuthError(err, lang), 'error');
+                          }
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2 border border-[#E8E1D2] bg-[#FAF8F4] hover:bg-[#F5EBD3] text-[#1F1B16] text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px]"
+                      >
+                        <KeyRound className="w-3.5 h-3.5 text-[#9A6F18]" />
+                        {lang === 'en'
+                          ? 'Send Password Setup Link'
+                          : 'Enviar Ligação para Definir Palavra-passe'}
+                      </button>
+                    </div>
+                  )
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -2493,6 +2680,21 @@ export function MemberAreaPage() {
           )}
         </div>
       </main>
+
+      <ProfilePhotoEditorModal
+        open={photoModalOpen}
+        uid={user.uid}
+        currentPhotoURL={memberPhotoURL}
+        currentPhotoUpdatedAt={memberProfile?.photoUpdatedAt}
+        displayName={defaultName}
+        email={user.email || ''}
+        preferredLanguage={lang}
+        onClose={() => setPhotoModalOpen(false)}
+        onSuccess={() => {
+          markProfileUpdated();
+          void refreshMemberProfile();
+        }}
+      />
 
       {/* Compact Mobile Bottom Quick Navigation (56px) */}
       <nav

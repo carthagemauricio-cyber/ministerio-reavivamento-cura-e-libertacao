@@ -5,6 +5,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -14,6 +15,12 @@ import {
   where,
 } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import {
+  deleteFromFirebaseStorage,
+  isFirebaseStorageUrl,
+  uploadToFirebaseStorage,
+  type StorageFolder,
+} from './storageUploadService';
 import type {
   ActivityLog,
   AdminUserRecord,
@@ -72,24 +79,14 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
-  const errInfo: FirestoreErrorInfo = {
+  const errInfo = {
     error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
     operationType,
     path,
+    isAuthenticated: Boolean(auth.currentUser),
+    emailVerified: Boolean(auth.currentUser?.emailVerified),
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  console.error('Firestore Error:', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
 
@@ -516,7 +513,8 @@ export async function uploadFileWithProgress<T extends string = string>(
   file: File,
   visibility: 'public' | 'members' | 'private' = 'public',
   onProgress?: (percent: number) => void,
-  maxSizeBytes: number = VALIDATION_LIMITS.GALLERY.maxFileSizeBytes
+  maxSizeBytes: number = VALIDATION_LIMITS.GALLERY.maxFileSizeBytes,
+  folder: StorageFolder = 'gallery'
 ): Promise<UploadedFileResponse<T>> {
   const user = auth.currentUser;
   if (!user) {
@@ -527,44 +525,96 @@ export async function uploadFileWithProgress<T extends string = string>(
     throw new Error(`O ficheiro excede o limite máximo permitido de ${limitMb} MB.`);
   }
 
+  // Try Firebase Storage first on static hosts (e.g. Netlify) or whenever /api/files is unavailable
+  const isLocalBackendHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname.includes('.run.app'));
+
+  if (!isLocalBackendHost) {
+    const uploaded = await uploadToFirebaseStorage<T>({
+      file,
+      folder,
+      fileId: generateSafeId(folder === 'library' ? 'doc' : 'media'),
+      visibility,
+      maxSizeBytes,
+      onProgress,
+    });
+    return {
+      fileId: uploaded.fileId,
+      fileName: uploaded.fileName,
+      fileType: uploaded.fileType,
+      mimeType: uploaded.mimeType,
+      fileSize: uploaded.fileSize,
+      fileUrl: uploaded.fileUrl,
+      visibility: uploaded.visibility,
+    };
+  }
+
   const token = await user.getIdToken();
   const formData = new FormData();
   formData.append('visibility', visibility);
   formData.append('file', file);
 
-  return new Promise<UploadedFileResponse<T>>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/files');
-    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+  try {
+    return await new Promise<UploadedFileResponse<T>>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/files');
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && onProgress) {
-        const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
-        onProgress(percent);
-      }
-    };
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && onProgress) {
+          const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+          onProgress(percent);
+        }
+      };
 
-    xhr.onload = () => {
-      let payload: ({ error?: string } & Partial<UploadedFileResponse<T>>) | null = null;
-      try {
-        payload = JSON.parse(xhr.responseText || '{}') as { error?: string } & Partial<UploadedFileResponse<T>>;
-      } catch {
-        payload = null;
-      }
-      if (xhr.status >= 200 && xhr.status < 300 && payload?.fileId) {
-        if (onProgress) onProgress(100);
-        resolve(payload as UploadedFileResponse<T>);
-      } else {
-        reject(new Error(payload?.error || 'Falha ao carregar o ficheiro no servidor.'));
-      }
-    };
+      xhr.onload = () => {
+        let payload: ({ error?: string } & Partial<UploadedFileResponse<T>>) | null = null;
+        try {
+          payload = JSON.parse(xhr.responseText || '{}') as { error?: string } & Partial<UploadedFileResponse<T>>;
+        } catch {
+          payload = null;
+        }
+        if (xhr.status >= 200 && xhr.status < 300 && payload?.fileId) {
+          if (onProgress) onProgress(100);
+          resolve(payload as UploadedFileResponse<T>);
+        } else if (xhr.status === 404) {
+          reject(Object.assign(new Error('API_FILES_UNAVAILABLE'), { fallbackToStorage: true }));
+        } else {
+          reject(new Error(payload?.error || 'Falha ao carregar o ficheiro no servidor.'));
+        }
+      };
 
-    xhr.onerror = () => {
-      reject(new Error('Erro de ligação ao carregar o ficheiro. Verifique a sua internet e tente novamente.'));
-    };
+      xhr.onerror = () => {
+        reject(new Error('Erro de ligação ao carregar o ficheiro. Verifique a sua internet e tente novamente.'));
+      };
 
-    xhr.send(formData);
-  });
+      xhr.send(formData);
+    });
+  } catch (err) {
+    if (typeof err === 'object' && err !== null && 'fallbackToStorage' in err) {
+      const uploaded = await uploadToFirebaseStorage<T>({
+        file,
+        folder,
+        fileId: generateSafeId(folder === 'library' ? 'doc' : 'media'),
+        visibility,
+        maxSizeBytes,
+        onProgress,
+      });
+      return {
+        fileId: uploaded.fileId,
+        fileName: uploaded.fileName,
+        fileType: uploaded.fileType,
+        mimeType: uploaded.mimeType,
+        fileSize: uploaded.fileSize,
+        fileUrl: uploaded.fileUrl,
+        visibility: uploaded.visibility,
+      };
+    }
+    throw err;
+  }
 }
 
 export async function uploadFileToBackend(
@@ -575,7 +625,8 @@ export async function uploadFileToBackend(
     file,
     visibility,
     undefined,
-    VALIDATION_LIMITS.LIBRARY.maxFileSizeBytes
+    VALIDATION_LIMITS.LIBRARY.maxFileSizeBytes,
+    'library'
   );
   const normalizedType = result.fileType === 'JPEG' ? 'JPG' : result.fileType;
   return {
@@ -589,7 +640,7 @@ export async function updateBackendFileVisibility(
   visibility: 'public' | 'members' | 'private'
 ): Promise<void> {
   const user = auth.currentUser;
-  if (!user) return;
+  if (!user || !fileId) return;
   const token = await user.getIdToken();
   const response = await fetch(`/api/files/${encodeURIComponent(fileId)}`, {
     method: 'PATCH',
@@ -599,25 +650,37 @@ export async function updateBackendFileVisibility(
     },
     body: JSON.stringify({ visibility }),
   });
+  if (response.status === 404) {
+    // File is stored in Firebase Storage or already removed from legacy backend
+    return;
+  }
   if (!response.ok) {
     const data = (await response.json().catch(() => ({}))) as { error?: string };
     throw new Error(data.error || 'Erro ao actualizar permissões do ficheiro.');
   }
 }
 
-export async function deleteBackendFile(fileId: string): Promise<void> {
+export async function deleteBackendFile(fileIdOrUrl: string): Promise<void> {
   const user = auth.currentUser;
-  if (!user || !fileId) return;
+  if (!user || !fileIdOrUrl) return;
+  if (isFirebaseStorageUrl(fileIdOrUrl)) {
+    await deleteFromFirebaseStorage(fileIdOrUrl);
+    return;
+  }
   const token = await user.getIdToken();
-  await fetch(`/api/files/${encodeURIComponent(fileId)}`, {
+  await fetch(`/api/files/${encodeURIComponent(fileIdOrUrl)}`, {
     method: 'DELETE',
     headers: {
       Authorization: `Bearer ${token}`,
     },
-  });
+  }).catch(() => undefined);
 }
 
 export async function fetchProtectedFileBlobUrl(fileUrl: string, preview = false): Promise<string> {
+  // Firebase Storage download URLs carry signed access tokens and can be fetched directly
+  if (isFirebaseStorageUrl(fileUrl)) {
+    return fileUrl;
+  }
   const user = auth.currentUser;
   const headers: Record<string, string> = {};
   if (user) {
@@ -677,7 +740,7 @@ export async function deleteLibraryDocument(docItem: LibraryDocument): Promise<v
   const path = `library_documents/${docItem.id}`;
   try {
     await deleteDoc(doc(db, 'library_documents', docItem.id));
-    await deleteBackendFile(docItem.fileId);
+    await deleteBackendFile(isFirebaseStorageUrl(docItem.fileUrl) ? docItem.fileUrl : docItem.fileId);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -775,10 +838,13 @@ export async function saveGalleryItem(
 export async function deleteGalleryItem(itemOrId: GalleryItem | string): Promise<void> {
   const id = typeof itemOrId === 'string' ? itemOrId : itemOrId.id;
   const fileId = typeof itemOrId === 'string' ? undefined : itemOrId.fileId;
+  const mediaUrl = typeof itemOrId === 'string' ? undefined : itemOrId.mediaUrl;
   const path = `gallery_items/${id}`;
   try {
     await deleteDoc(doc(db, 'gallery_items', id));
-    if (fileId) {
+    if (isFirebaseStorageUrl(mediaUrl)) {
+      await deleteBackendFile(mediaUrl as string);
+    } else if (fileId) {
       await deleteBackendFile(fileId);
     }
   } catch (error) {
@@ -1456,23 +1522,66 @@ export async function listAdminUsers(): Promise<AdminUserRecord[]> {
   }
 }
 
+const ROOT_ADMIN_EMAIL = 'carthagemauricio@gmail.com';
+
 export async function addAdminUser(record: Omit<AdminUserRecord, 'createdAt' | 'addedBy'>): Promise<void> {
   const uid = sanitizeText(record.uid, 128);
   if (!VALIDATION_LIMITS.ID_PATTERN.test(uid)) {
     throw new Error('UID de utilizador inválido.');
   }
+  const cleanEmail = sanitizeText(record.email, 160);
+  if (cleanEmail.toLowerCase() === ROOT_ADMIN_EMAIL && record.role !== 'super_admin') {
+    throw new Error('O papel do administrador principal (Root Admin) não pode ser alterado.');
+  }
   const path = `admins/${uid}`;
   try {
+    const existing = await getDoc(doc(db, 'admins', uid));
+    if (existing.exists() && String(existing.data()?.email || '').toLowerCase() === ROOT_ADMIN_EMAIL) {
+      throw new Error('O registo do administrador principal (Root Admin) está protegido contra substituição.');
+    }
     await setDoc(doc(db, 'admins', uid), {
       uid,
-      email: sanitizeText(record.email, 160),
+      email: cleanEmail,
       name: sanitizeText(record.name, 120),
       role: record.role,
       addedBy: auth.currentUser?.uid || 'super_admin',
       createdAt: serverTimestamp(),
     });
   } catch (error) {
+    if (error instanceof Error && error.message.includes('administrador principal')) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateAdminUserRole(
+  uid: string,
+  role: AdminUserRecord['role']
+): Promise<void> {
+  const cleanUid = sanitizeText(uid, 128);
+  if (!VALIDATION_LIMITS.ID_PATTERN.test(cleanUid)) {
+    throw new Error('UID de utilizador inválido.');
+  }
+  const path = `admins/${cleanUid}`;
+  try {
+    const snap = await getDoc(doc(db, 'admins', cleanUid));
+    if (!snap.exists()) {
+      throw new Error('Administrador não encontrado.');
+    }
+    if (String(snap.data()?.email || '').toLowerCase() === ROOT_ADMIN_EMAIL) {
+      throw new Error('O papel do administrador principal (Root Admin) não pode ser alterado.');
+    }
+    await updateDoc(doc(db, 'admins', cleanUid), { role });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.message.includes('administrador principal') ||
+        error.message.includes('não encontrado'))
+    ) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 
@@ -1494,8 +1603,8 @@ export async function removeAdminUser(uid: string): Promise<void> {
   const path = `admins/${uid}`;
   try {
     const snap = await getDoc(doc(db, 'admins', uid));
-    if (snap.exists() && String(snap.data()?.email || '').toLowerCase() === 'carthagemauricio@gmail.com') {
-      throw new Error('O administrador principal não pode ser removido.');
+    if (snap.exists() && String(snap.data()?.email || '').toLowerCase() === ROOT_ADMIN_EMAIL) {
+      throw new Error('O administrador principal (Root Admin) não pode ser removido.');
     }
     await deleteDoc(doc(db, 'admins', uid));
   } catch (error) {
@@ -1578,6 +1687,9 @@ export async function listAllMembers(maxItems = 300): Promise<MemberProfile[]> {
         displayName: String(data.displayName || ''),
         email: String(data.email || ''),
         phone: typeof data.phone === 'string' ? data.phone : '',
+        photoURL: typeof data.photoURL === 'string' ? data.photoURL : '',
+        photoPath: typeof data.photoPath === 'string' ? data.photoPath : '',
+        photoUpdatedAt: typeof data.photoUpdatedAt === 'number' ? data.photoUpdatedAt : undefined,
         preferredLanguage: (data.preferredLanguage === 'en' ? 'en' : 'pt') as 'pt' | 'en',
         status: (data.status || 'active') as MemberStatus,
         role: 'member' as const,
@@ -1592,6 +1704,43 @@ export async function listAllMembers(maxItems = 300): Promise<MemberProfile[]> {
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export function subscribeToAllMembers(
+  onNext: (members: MemberProfile[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 400
+): () => void {
+  const q = query(collection(db, 'members'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          uid: d.id,
+          displayName: String(data.displayName || ''),
+          email: String(data.email || ''),
+          phone: typeof data.phone === 'string' ? data.phone : '',
+          photoURL: typeof data.photoURL === 'string' ? data.photoURL : '',
+          photoPath: typeof data.photoPath === 'string' ? data.photoPath : '',
+          photoUpdatedAt: typeof data.photoUpdatedAt === 'number' ? data.photoUpdatedAt : undefined,
+          preferredLanguage: (data.preferredLanguage === 'en' ? 'en' : 'pt') as 'pt' | 'en',
+          status: (data.status || 'active') as MemberStatus,
+          role: 'member' as const,
+          membershipNotes: typeof data.membershipNotes === 'string' ? data.membershipNotes : '',
+          joinedAt: typeof data.joinedAt === 'string' ? data.joinedAt : '',
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => {
+      onError?.(error);
+    }
+  );
 }
 
 export async function updateMemberByAdmin(
@@ -1935,3 +2084,394 @@ export async function deleteFinanceSummary(id: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+// ---------- REAL-TIME SYNCHRONIZATION SUBSCRIPTIONS ----------
+// Bounded onSnapshot listeners optimized for Android memory, slow networks, and desktop sync.
+
+export function subscribeToConversationsForAdmin(
+  onNext: (rows: ConversationThread[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 250
+): () => void {
+  const q = query(collection(db, 'conversations'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<ConversationThread, 'id' | 'createdAt' | 'updatedAt' | 'lastMessageAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+          lastMessageAt: formatTimestamp(data.lastMessageAt),
+        };
+      });
+      rows.sort((a, b) => (b.lastMessageAt || b.createdAt || '').localeCompare(a.lastMessageAt || a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToConversationsForMember(
+  uid: string,
+  onNext: (rows: ConversationThread[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 150
+): () => void {
+  const q = query(collection(db, 'conversations'), where('memberUid', '==', uid), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<ConversationThread, 'id' | 'createdAt' | 'updatedAt' | 'lastMessageAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+          lastMessageAt: formatTimestamp(data.lastMessageAt),
+        };
+      });
+      rows.sort((a, b) => (b.lastMessageAt || b.createdAt || '').localeCompare(a.lastMessageAt || a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToConversationReplies(
+  threadId: string,
+  onNext: (rows: ConversationReply[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 200
+): () => void {
+  const q = query(
+    collection(db, 'conversations', threadId, 'replies'),
+    orderBy('createdAt', 'asc'),
+    limit(maxItems)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<ConversationReply, 'id' | 'createdAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+        };
+      });
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToNotificationsForAdmin(
+  onNext: (rows: PortalNotification[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 100
+): () => void {
+  const q = query(collection(db, 'notifications'), where('targetRole', '==', 'admin'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<PortalNotification, 'id' | 'createdAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+        };
+      });
+      rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToNotificationsForMember(
+  uid: string,
+  onNext: (rows: PortalNotification[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 100
+): () => void {
+  const q = query(
+    collection(db, 'notifications'),
+    where('targetRole', '==', 'member'),
+    where('targetUid', '==', uid),
+    limit(maxItems)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<PortalNotification, 'id' | 'createdAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+        };
+      });
+      rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToPrayerRequests(
+  onNext: (rows: PrayerRequest[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 200
+): () => void {
+  const q = query(collection(db, 'prayer_requests'), orderBy('createdAt', 'desc'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<PrayerRequest, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToContactMessages(
+  onNext: (rows: ContactMessage[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 200
+): () => void {
+  const q = query(collection(db, 'contact_messages'), orderBy('createdAt', 'desc'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<ContactMessage, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToAdminAnnouncements(
+  onNext: (rows: Announcement[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 200
+): () => void {
+  const q = query(collection(db, 'announcements'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<Announcement, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => {
+        if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToAdminLibraryDocuments(
+  onNext: (rows: LibraryDocument[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 200
+): () => void {
+  const q = query(collection(db, 'library_documents'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<LibraryDocument, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToAdminGalleryItems(
+  onNext: (rows: GalleryItem[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 200
+): () => void {
+  const q = query(collection(db, 'gallery_items'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<GalleryItem, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          visibility: (data.visibility === 'members' ? 'members' : 'public') as 'public' | 'members',
+          status: (data.status === 'draft' ? 'draft' : 'published') as GalleryItem['status'],
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToAdminTestimonials(
+  onNext: (rows: Testimonial[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 200
+): () => void {
+  const q = query(collection(db, 'testimonials'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<Testimonial, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToAdminUsers(
+  onNext: (rows: AdminUserRecord[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 50
+): () => void {
+  const q = query(collection(db, 'admins'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<AdminUserRecord, 'createdAt'>),
+          uid: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+        };
+      });
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToFinanceTransactions(
+  onNext: (rows: FinanceTransaction[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 500
+): () => void {
+  const q = query(collection(db, 'finance_transactions'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<FinanceTransaction, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          amount: Number(data.amount) || 0,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => (b.date || b.createdAt || '').localeCompare(a.date || a.createdAt || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToFinanceSummaries(
+  publishedOnly: boolean,
+  onNext: (rows: FinanceSummary[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 50
+): () => void {
+  const q = publishedOnly
+    ? query(collection(db, 'finance_summaries'), where('isPublished', '==', true), limit(maxItems))
+    : query(collection(db, 'finance_summaries'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<FinanceSummary, 'id' | 'updatedAt'>),
+          id: d.id,
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => (b.monthKey || '').localeCompare(a.monthKey || ''));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToActivityLogs(
+  onNext: (rows: ActivityLog[]) => void,
+  onError?: (error: Error) => void,
+  maxItems = 25
+): () => void {
+  const q = query(collection(db, 'activity_logs'), orderBy('createdAt', 'desc'), limit(maxItems));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<ActivityLog, 'id' | 'createdAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+        };
+      });
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+

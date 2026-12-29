@@ -3,6 +3,8 @@ import {
   Bell,
   BookOpen,
   Calendar,
+  Camera,
+  CheckCircle2,
   ChevronRight,
   HeartHandshake,
   Image as ImageIcon,
@@ -14,10 +16,11 @@ import {
   MessageCircleHeart,
   MessageSquare,
   Sparkles,
+  Trash2,
   User,
   Video,
 } from 'lucide-react';
-import { ChurchLogo } from './ChurchLogo';
+import { MemberAvatar } from './MemberAvatar';
 import { useLanguage, Tx } from '../context/LanguageContext';
 import { useSiteData } from '../context/SiteDataContext';
 import type { MemberPortalTab } from '../context/RouterContext';
@@ -25,8 +28,14 @@ import type { MemberPortalTab } from '../context/RouterContext';
 interface MemberHomeViewProps {
   memberName: string;
   memberEmail?: string;
+  photoURL?: string;
+  photoUpdatedAt?: number;
+  profileUpdatedRecently?: boolean;
   unreadCount: number;
   onSelectTab: (tab: MemberPortalTab) => void;
+  onOpenPhotoModal: () => void;
+  onRemovePhoto?: () => void;
+  removingPhoto?: boolean;
   onLogout: () => void;
 }
 
@@ -41,8 +50,14 @@ interface NavCardItem {
 export function MemberHomeView({
   memberName,
   memberEmail,
+  photoURL,
+  photoUpdatedAt,
+  profileUpdatedRecently = false,
   unreadCount,
   onSelectTab,
+  onOpenPhotoModal,
+  onRemovePhoto,
+  removingPhoto = false,
   onLogout,
 }: MemberHomeViewProps) {
   const { lang, t } = useLanguage();
@@ -166,52 +181,113 @@ export function MemberHomeView({
 
   return (
     <div className="space-y-3">
-      {/* Compact Header: Official Logo, Church Name, Welcome, Profile & Logout */}
-      <section className="bg-white/93 backdrop-blur-[1px] border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_2px_10px_rgba(31,27,22,0.04)]">
-        <div className="flex items-center gap-3 min-w-0">
-          <ChurchLogo
-            logoUrl={settings.logoUrl}
-            churchName={settings.churchName}
-            size="md"
-            variant="dark"
-            showText={false}
-          />
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9A6F18] truncate">
-              <Tx text={settings.churchName} />
-            </p>
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1F1B16] leading-tight truncate">
-              {firstName
-                ? lang === 'en'
-                  ? `Welcome, ${firstName}`
-                  : `Bem-vindo, ${firstName}`
-                : lang === 'en'
-                ? 'Welcome'
-                : 'Bem-vindo'}
-            </h2>
-            {memberName && memberName !== firstName && (
-              <p className="text-[11px] text-[#5E5649] truncate">{memberName}</p>
-            )}
-          </div>
-        </div>
+      {/* Compact Member Profile & Photo Header Card */}
+      <section className="bg-white/94 backdrop-blur-[1px] border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 shadow-[0_2px_10px_rgba(31,27,22,0.04)] space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            {/* Circular Profile Photo with quick Camera upload button */}
+            <div className="relative shrink-0">
+              <MemberAvatar
+                src={photoURL}
+                updatedAt={photoUpdatedAt}
+                name={memberName}
+                email={memberEmail}
+                size="lg"
+              />
+              <button
+                type="button"
+                onClick={onOpenPhotoModal}
+                aria-label={
+                  photoURL
+                    ? lang === 'en'
+                      ? 'Change profile photograph'
+                      : 'Alterar fotografia de perfil'
+                    : lang === 'en'
+                    ? 'Upload profile photograph'
+                    : 'Carregar fotografia de perfil'
+                }
+                title={
+                  photoURL
+                    ? lang === 'en'
+                      ? 'Change photo'
+                      : 'Alterar foto'
+                    : lang === 'en'
+                    ? 'Add photo'
+                    : 'Adicionar foto'
+                }
+                className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-[#9A6F18] hover:bg-[#7F5A10] text-white border-2 border-white flex items-center justify-center shadow-sm transition-colors"
+              >
+                <Camera className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onSelectTab('perfil')}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#FBF7EE] hover:bg-[#F3E9D2] border border-[#E5D4AC] text-[#1F1B16] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
-          >
-            <User className="w-3.5 h-3.5 text-[#9A6F18] shrink-0" />
-            <span>{t('portal.tab.profile')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-[#E8E1D2] hover:border-[#B91C1C] hover:bg-red-50 hover:text-[#B91C1C] text-[#5E5649] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
-          >
-            <LogOut className="w-3.5 h-3.5 shrink-0" />
-            <span>{lang === 'en' ? 'Sign Out' : 'Sair'}</span>
-          </button>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9A6F18] truncate">
+                <Tx text={settings.churchName} />
+              </p>
+              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1F1B16] leading-tight truncate">
+                {memberName || firstName || (lang === 'en' ? 'Member' : 'Membro')}
+              </h2>
+              {memberEmail && (
+                <p className="text-xs text-[#5E5649] truncate">{memberEmail}</p>
+              )}
+              {profileUpdatedRecently && (
+                <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D] mt-0.5">
+                  <CheckCircle2 className="w-3 h-3 shrink-0" />
+                  <span>{lang === 'en' ? 'Profile updated' : 'Perfil actualizado'}</span>
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenPhotoModal}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors shadow-xs"
+            >
+              <Camera className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {photoURL
+                  ? lang === 'en'
+                    ? 'Change Photo'
+                    : 'Alterar Foto'
+                  : lang === 'en'
+                  ? 'Add Photo'
+                  : 'Adicionar Foto'}
+              </span>
+            </button>
+            {photoURL && onRemovePhoto && (
+              <button
+                type="button"
+                disabled={removingPhoto}
+                onClick={onRemovePhoto}
+                title={lang === 'en' ? 'Remove Photo' : 'Remover Foto'}
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-white border border-[#E8E1D2] hover:border-[#B91C1C] hover:text-[#B91C1C] text-[#5E5649] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden xl:inline">
+                  {lang === 'en' ? 'Remove' : 'Remover'}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onSelectTab('perfil')}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#FBF7EE] hover:bg-[#F3E9D2] border border-[#E5D4AC] text-[#1F1B16] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
+            >
+              <User className="w-3.5 h-3.5 text-[#9A6F18] shrink-0" />
+              <span>{lang === 'en' ? 'Edit Profile' : 'Editar Perfil'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 bg-white border border-[#E8E1D2] hover:border-[#B91C1C] hover:bg-red-50 hover:text-[#B91C1C] text-[#5E5649] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{lang === 'en' ? 'Sign Out' : 'Sair'}</span>
+            </button>
+          </div>
         </div>
       </section>
 

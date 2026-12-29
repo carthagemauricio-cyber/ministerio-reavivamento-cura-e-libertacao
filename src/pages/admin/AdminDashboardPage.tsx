@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -23,7 +23,6 @@ import {
   Megaphone,
   Menu,
   MessageSquareHeart,
-  RefreshCw,
   Settings,
   UserCog,
   Users,
@@ -31,25 +30,24 @@ import {
   X,
 } from 'lucide-react';
 import { ChurchLogo } from '../../components/ChurchLogo';
-import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useRouter } from '../../context/RouterContext';
 import { useSiteData } from '../../context/SiteDataContext';
-import { isInIframe, mapFirebaseAuthError } from '../../utils/authErrors';
+import { mapFirebaseAuthError } from '../../utils/authErrors';
 import {
-  listActivityLogs,
-  listAdminUsers,
-  listAllMembers,
-  listAnnouncements,
-  listContactMessages,
-  listConversationsForAdmin,
-  listFinanceTransactions,
-  listGalleryItems,
-  listLibraryDocuments,
-  listNotificationsForAdmin,
-  listPrayerRequests,
-  listTestimonials,
+  subscribeToActivityLogs,
+  subscribeToAdminAnnouncements,
+  subscribeToAdminGalleryItems,
+  subscribeToAdminLibraryDocuments,
+  subscribeToAdminTestimonials,
+  subscribeToAdminUsers,
+  subscribeToAllMembers,
+  subscribeToContactMessages,
+  subscribeToConversationsForAdmin,
+  subscribeToFinanceTransactions,
+  subscribeToNotificationsForAdmin,
+  subscribeToPrayerRequests,
 } from '../../services/firestoreService';
 import type {
   ActivityLog,
@@ -124,15 +122,8 @@ export function AdminDashboardPage() {
     isAnyStaff,
     adminRole,
     checkingRole,
-    redirectError,
-    pendingLinkEmail,
-    clearRedirectError,
-    clearPendingGoogleLink,
     signInWithEmail,
-    signInWithGoogle,
     resetPassword,
-    resendVerificationEmail,
-    refreshUserSession,
     logout,
   } = useAuth();
   const { lang, setLang, t, translateRole, formatDisplayDate } = useLanguage();
@@ -144,6 +135,8 @@ export function AdminDashboardPage() {
     events,
     sermons,
     testimonials,
+    isOnline,
+    syncError,
     refreshSiteData,
   } = useSiteData();
   const { showToast } = useToast();
@@ -154,41 +147,13 @@ export function AdminDashboardPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
   const [authSubmitting, setAuthSubmitting] = useState(false);
-  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [authErrorText, setAuthErrorText] = useState<string | null>(null);
-  const [offerRedirectFallback, setOfferRedirectFallback] = useState(false);
-  const [verifyChecking, setVerifyChecking] = useState(false);
-  const [resendSending, setResendSending] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [logoutLoading, setLogoutLoading] = useState(false);
-  const [verifyNotice, setVerifyNotice] = useState<{
-    type: 'success' | 'warning' | 'error';
-    text: string;
-  } | null>(null);
 
   useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = window.setTimeout(() => {
-      setResendCooldown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [resendCooldown]);
-
-  useEffect(() => {
-    if (redirectError) {
-      const mapped = mapFirebaseAuthError(redirectError, lang);
-      setAuthErrorText(mapped.message);
-      setOfferRedirectFallback(mapped.shouldOfferRedirectFallback && !isInIframe());
-      clearRedirectError();
+    if (user) {
+      setAuthErrorText(null);
     }
-  }, [redirectError, lang, clearRedirectError]);
-
-  useEffect(() => {
-    if (pendingLinkEmail) {
-      setForgotMode(false);
-      setLoginEmail((prev) => prev || pendingLinkEmail);
-    }
-  }, [pendingLinkEmail]);
+  }, [user]);
 
   // Dashboard States
   const [activeTab, setActiveTab] = useState<string>('overview');
@@ -224,44 +189,103 @@ export function AdminDashboardPage() {
     }
   }, [visibleTabs, activeTab]);
 
-  const loadAdminOnlyData = useCallback(async () => {
-    if (!authReady || !isAnyStaff) return;
-    const tasks: Promise<void>[] = [];
+  const seenConversationIdsRef = useRef<Set<string> | null>(null);
+  const seenPrayerIdsRef = useRef<Set<string> | null>(null);
+  const [adminSyncKey, setAdminSyncKey] = useState(0);
+
+  // Real-time role-scoped Firestore subscriptions (cleaned up automatically on unmount/role change)
+  useEffect(() => {
+    if (!authReady || !isAnyStaff) {
+      seenConversationIdsRef.current = null;
+      seenPrayerIdsRef.current = null;
+      return;
+    }
+
+    const unsubs: Array<() => void> = [];
+    let serviceWarned = false;
     const logErr = (label: string) => (err: unknown) => {
-      console.warn(`Aviso ao carregar ${label} no painel administrativo:`, err);
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      if (
+        msg.includes('permission denied on the service') ||
+        msg.includes('client is offline') ||
+        msg.includes('does not exist') ||
+        msg.includes('not-found')
+      ) {
+        if (!serviceWarned) {
+          serviceWarned = true;
+          console.warn(
+            'Cloud Firestore indisponível no painel administrativo: crie a base de dados (default) e publique as regras na Consola Firebase.'
+          );
+        }
+        return;
+      }
+      console.warn(`Aviso de sincronização (${label}) no painel administrativo:`, err);
     };
 
     if (isContentManager) {
-      tasks.push(
-        listConversationsForAdmin().then(setConversations).catch(logErr('conversas')),
-        listNotificationsForAdmin().then(setNotifications).catch(logErr('notificações')),
-        listPrayerRequests().then(setPrayerRequests).catch(logErr('pedidos de oração')),
-        listContactMessages().then(setContactMessages).catch(logErr('contactos')),
-        listAnnouncements('all').then(setAllAnnouncements).catch(logErr('avisos')),
-        listLibraryDocuments('all').then(setAllLibraryDocs).catch(logErr('biblioteca')),
-        listGalleryItems(true).then(setAllGalleryItems).catch(logErr('galeria')),
-        listTestimonials(true).then(setAllTestimonials).catch(logErr('testemunhos'))
+      unsubs.push(
+        subscribeToConversationsForAdmin((rows) => {
+          if (seenConversationIdsRef.current) {
+            const addedUnread = rows.find(
+              (r) => !seenConversationIdsRef.current!.has(r.id) && r.unreadByAdmin
+            );
+            if (addedUnread) {
+              showToast(
+                lang === 'en'
+                  ? `New message: ${addedUnread.subject}`
+                  : `Nova mensagem recebida: ${addedUnread.subject}`
+              );
+            }
+          }
+          seenConversationIdsRef.current = new Set(rows.map((r) => r.id));
+          setConversations(rows);
+        }, logErr('conversas')),
+        subscribeToNotificationsForAdmin(setNotifications, logErr('notificações')),
+        subscribeToPrayerRequests((rows) => {
+          if (seenPrayerIdsRef.current) {
+            const added = rows.find(
+              (r) => !seenPrayerIdsRef.current!.has(r.id) && r.status === 'new'
+            );
+            if (added) {
+              const sender = added.fullName?.trim() || (lang === 'en' ? 'a member' : 'um membro');
+              showToast(
+                lang === 'en'
+                  ? `New prayer request from ${sender}`
+                  : `Novo pedido de oração de ${sender}`
+              );
+            }
+          }
+          seenPrayerIdsRef.current = new Set(rows.map((r) => r.id));
+          setPrayerRequests(rows);
+        }, logErr('pedidos de oração')),
+        subscribeToContactMessages(setContactMessages, logErr('contactos')),
+        subscribeToAdminAnnouncements(setAllAnnouncements, logErr('avisos')),
+        subscribeToAdminLibraryDocuments(setAllLibraryDocs, logErr('biblioteca')),
+        subscribeToAdminGalleryItems(setAllGalleryItems, logErr('galeria')),
+        subscribeToAdminTestimonials(setAllTestimonials, logErr('testemunhos'))
       );
     }
 
     if (isGeneralAdmin) {
-      tasks.push(
-        listAdminUsers().then(setAdminUsers).catch(logErr('administradores')),
-        listAllMembers(300).then(setAllMembers).catch(logErr('membros')),
-        listActivityLogs(15).then(setRecentLogs).catch(logErr('actividades'))
+      unsubs.push(
+        subscribeToAdminUsers(setAdminUsers, logErr('administradores')),
+        subscribeToAllMembers(setAllMembers, logErr('membros'), 300),
+        subscribeToActivityLogs(setRecentLogs, logErr('actividades'), 15)
       );
     }
 
     if (isFinancialAdmin) {
-      tasks.push(listFinanceTransactions(500).then(setAllFinanceTxs).catch(logErr('finanças')));
+      unsubs.push(subscribeToFinanceTransactions(setAllFinanceTxs, logErr('finanças'), 500));
     }
 
-    await Promise.allSettled(tasks);
-  }, [authReady, isAnyStaff, isContentManager, isGeneralAdmin, isFinancialAdmin]);
+    return () => {
+      unsubs.forEach((unsub) => unsub());
+    };
+  }, [authReady, isAnyStaff, isContentManager, isGeneralAdmin, isFinancialAdmin, adminSyncKey, lang, showToast]);
 
-  useEffect(() => {
-    void loadAdminOnlyData();
-  }, [loadAdminOnlyData]);
+  const loadAdminOnlyData = useCallback(async () => {
+    setAdminSyncKey((k) => k + 1);
+  }, []);
 
   const handleRefreshAll = async () => {
     await Promise.all([refreshSiteData(), loadAdminOnlyData()]);
@@ -313,7 +337,6 @@ export function AdminDashboardPage() {
     e.preventDefault();
     setAuthSubmitting(true);
     setAuthErrorText(null);
-    setOfferRedirectFallback(false);
     try {
       if (forgotMode) {
         await resetPassword(loginEmail);
@@ -332,102 +355,6 @@ export function AdminDashboardPage() {
       showToast(mapped.message, 'error');
     } finally {
       setAuthSubmitting(false);
-    }
-  };
-
-  const handleAdminGoogleSignIn = async (forceRedirect = false) => {
-    setGoogleSubmitting(true);
-    setAuthErrorText(null);
-    setOfferRedirectFallback(false);
-    try {
-      const method = await signInWithGoogle({
-        returnRoute: '/admin',
-        forceRedirect,
-        preferredLanguage: lang,
-      });
-      if (method === 'popup') {
-        showToast(
-          lang === 'en' ? 'Authenticated with Google.' : 'Autenticação Google concluída.'
-        );
-      }
-    } catch (err) {
-      const mapped = mapFirebaseAuthError(err, lang);
-      setAuthErrorText(mapped.message);
-      setOfferRedirectFallback(mapped.shouldOfferRedirectFallback && !isInIframe());
-      showToast(mapped.message, 'error');
-    } finally {
-      setGoogleSubmitting(false);
-    }
-  };
-
-  const handleCheckEmailVerified = async () => {
-    setVerifyChecking(true);
-    setVerifyNotice(null);
-    try {
-      const result = await refreshUserSession();
-      if (result.emailVerified) {
-        const msg =
-          lang === 'en'
-            ? 'Email verified successfully! Opening dashboard...'
-            : 'E-mail verificado com sucesso! A abrir o painel...';
-        setVerifyNotice({ type: 'success', text: msg });
-        showToast(msg);
-      } else {
-        const msg =
-          lang === 'en'
-            ? `Your email (${user?.email || ''}) is not verified yet. Open the link sent to your inbox (check Spam/Junk too), then tap "I Have Verified" again.`
-            : `O e-mail (${user?.email || ''}) ainda não aparece como verificado. Abra a ligação enviada para a sua caixa de entrada (verifique também Spam/Lixo) e clique novamente em "Já Verifiquei".`;
-        setVerifyNotice({ type: 'warning', text: msg });
-        showToast(
-          lang === 'en' ? 'Email not verified yet.' : 'O e-mail ainda não foi verificado.',
-          'error'
-        );
-      }
-    } catch (err) {
-      const mapped = mapFirebaseAuthError(err, lang);
-      setVerifyNotice({ type: 'error', text: mapped.message });
-      showToast(mapped.message, 'error');
-    } finally {
-      setVerifyChecking(false);
-    }
-  };
-
-  const handleResendVerification = async () => {
-    if (resendCooldown > 0) return;
-    setResendSending(true);
-    setVerifyNotice(null);
-    try {
-      await resendVerificationEmail();
-      setResendCooldown(60);
-      const msg =
-        lang === 'en'
-          ? `Verification email sent to ${user?.email || 'your email'}. Please check your inbox and Spam folder.`
-          : `E-mail de verificação enviado para ${user?.email || 'o seu e-mail'}. Verifique a caixa de entrada e a pasta de Spam.`;
-      setVerifyNotice({ type: 'success', text: msg });
-      showToast(msg);
-    } catch (err) {
-      const mapped = mapFirebaseAuthError(err, lang);
-      setVerifyNotice({ type: 'error', text: mapped.message });
-      showToast(mapped.message, 'error');
-    } finally {
-      setResendSending(false);
-    }
-  };
-
-  const handleVerificationLogout = async () => {
-    setLogoutLoading(true);
-    setVerifyNotice(null);
-    try {
-      await logout();
-      showToast(
-        lang === 'en' ? 'Signed out successfully.' : 'Sessão terminada com sucesso.'
-      );
-    } catch (err) {
-      const mapped = mapFirebaseAuthError(err, lang);
-      setVerifyNotice({ type: 'error', text: mapped.message });
-      showToast(mapped.message, 'error');
-    } finally {
-      setLogoutLoading(false);
     }
   };
 
@@ -511,43 +438,11 @@ export function AdminDashboardPage() {
           {authErrorText && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 space-y-2"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800"
             >
               <div className="flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
                 <p className="leading-relaxed">{authErrorText}</p>
-              </div>
-              <div className="flex flex-wrap gap-2 pl-6">
-                <button
-                  type="button"
-                  onClick={() => void handleAdminGoogleSignIn(false)}
-                  disabled={googleSubmitting || authSubmitting}
-                  className="text-[11px] font-bold underline text-red-700 hover:text-red-900"
-                >
-                  {lang === 'en' ? 'Try again' : 'Tentar novamente'}
-                </button>
-                {offerRedirectFallback && (
-                  <button
-                    type="button"
-                    onClick={() => void handleAdminGoogleSignIn(true)}
-                    disabled={googleSubmitting || authSubmitting}
-                    className="text-[11px] font-bold underline text-church-brown"
-                  >
-                    {lang === 'en' ? 'Use Google redirect' : 'Usar redireccionamento Google'}
-                  </button>
-                )}
-                {pendingLinkEmail && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearPendingGoogleLink();
-                      setAuthErrorText(null);
-                    }}
-                    className="text-[11px] font-semibold underline text-church-muted"
-                  >
-                    {lang === 'en' ? 'Cancel linking' : 'Cancelar associação'}
-                  </button>
-                )}
               </div>
             </div>
           )}
@@ -617,160 +512,42 @@ export function AdminDashboardPage() {
           </form>
 
           {!forgotMode ? (
-            <>
-              <div className="flex items-center gap-3 text-[11px] text-church-muted">
-                <div className="flex-1 h-px bg-church-beige" />
-                <span>{lang === 'en' ? 'OR' : 'OU'}</span>
-                <div className="flex-1 h-px bg-church-beige" />
-              </div>
-
-              <GoogleSignInButton
-                variant="admin"
-                loading={googleSubmitting}
-                disabled={authSubmitting}
-                label={lang === 'en' ? 'Sign In with Google' : 'Iniciar Sessão com Google'}
-                loadingLabel={
-                  lang === 'en' ? 'Connecting to Google...' : 'A ligar ao Google...'
-                }
-                onClick={() => void handleAdminGoogleSignIn(false)}
-              />
-
-              <div className="text-center pt-1">
-                <button
-                  type="button"
-                  onClick={() => setForgotMode(true)}
-                  className="text-xs font-semibold text-church-muted hover:text-church-brown underline"
-                >
-                  {lang === 'en' ? 'Forgot password?' : 'Esqueceu a palavra-passe?'}
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="text-center pt-2 border-t border-church-beige">
+            <div className="space-y-2.5 pt-2 border-t border-church-beige text-center">
               <button
                 type="button"
-                onClick={() => setForgotMode(false)}
+                onClick={() => {
+                  setForgotMode(true);
+                  setAuthErrorText(null);
+                }}
+                className="text-xs font-semibold text-church-muted hover:text-church-brown underline"
+              >
+                {lang === 'en' ? 'Forgot password?' : 'Esqueceu a palavra-passe?'}
+              </button>
+              <p className="text-[11px] text-church-muted leading-relaxed">
+                {lang === 'en'
+                  ? 'Previously signed in without a password? Use "Forgot password?" to set one and keep your existing permissions.'
+                  : 'Entrava anteriormente sem palavra-passe? Utilize "Esqueceu a palavra-passe?" para definir uma e manter as suas permissões.'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2 pt-2 border-t border-church-beige text-center">
+              <p className="text-[11px] text-church-muted leading-relaxed">
+                {lang === 'en'
+                  ? 'Enter your administrator email to receive a secure link to create or reset your password.'
+                  : 'Introduza o seu e-mail de administrador para receber uma ligação segura para criar ou redefinir a sua palavra-passe.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotMode(false);
+                  setAuthErrorText(null);
+                }}
                 className="text-xs font-semibold text-church-brown underline"
               >
                 {t('common.back')}
               </button>
             </div>
           )}
-        </div>
-      </div>
-    );
-  }
-
-  if (!user.emailVerified) {
-    return (
-      <div className="min-h-screen bg-transparent flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-lg w-full bg-white/94 backdrop-blur-[1px] border border-[#E5D4AC] rounded-xl p-6 sm:p-8 text-center space-y-5 shadow-[0_6px_24px_rgba(31,27,22,0.06)]">
-          <Mail className="w-10 h-10 text-church-gold mx-auto" />
-          <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-church-brown leading-snug">
-            {lang === 'en' ? 'Email Verification Required' : 'Verificação de E-mail Necessária'}
-          </h1>
-          <p className="text-sm text-church-muted leading-relaxed">
-            {lang === 'en'
-              ? `For security, your email (${user.email}) must be verified before accessing private church records.`
-              : `Por segurança, o e-mail (${user.email}) deve ser verificado antes de aceder ao painel administrativo.`}
-          </p>
-
-          {verifyNotice && (
-            <div
-              role="status"
-              className={`rounded-lg border p-3 text-xs text-left leading-relaxed ${
-                verifyNotice.type === 'success'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : verifyNotice.type === 'warning'
-                    ? 'bg-amber-50 border-amber-200 text-amber-900'
-                    : 'bg-red-50 border-red-200 text-red-800'
-              }`}
-            >
-              {verifyNotice.text}
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 pt-1">
-            <button
-              type="button"
-              disabled={verifyChecking || resendSending || logoutLoading || googleSubmitting}
-              onClick={() => void handleCheckEmailVerified()}
-              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 bg-[#9A6F18] hover:bg-[#7F5A10] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-xs"
-            >
-              {verifyChecking ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              ) : (
-                <RefreshCw className="w-4 h-4 shrink-0" />
-              )}
-              <span>
-                {verifyChecking
-                  ? lang === 'en'
-                    ? 'Checking...'
-                    : 'A verificar...'
-                  : lang === 'en'
-                    ? 'I Have Verified'
-                    : 'Já Verifiquei'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              disabled={resendSending || resendCooldown > 0 || verifyChecking || logoutLoading || googleSubmitting}
-              onClick={() => void handleResendVerification()}
-              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 border border-church-beige hover:bg-church-cream disabled:opacity-60 disabled:cursor-not-allowed text-church-brown text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
-            >
-              {resendSending && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
-              <span>
-                {resendSending
-                  ? lang === 'en'
-                    ? 'Sending...'
-                    : 'A enviar...'
-                  : resendCooldown > 0
-                    ? lang === 'en'
-                      ? `Resend (${resendCooldown}s)`
-                      : `Reenviar (${resendCooldown}s)`
-                    : lang === 'en'
-                      ? 'Resend Email'
-                      : 'Reenviar E-mail'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              disabled={logoutLoading || verifyChecking || resendSending || googleSubmitting}
-              onClick={() => void handleVerificationLogout()}
-              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 bg-church-brown hover:bg-church-brown-soft disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
-            >
-              {logoutLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              ) : (
-                <LogOut className="w-4 h-4 shrink-0" />
-              )}
-              <span>
-                {logoutLoading
-                  ? lang === 'en'
-                    ? 'Signing out...'
-                    : 'A sair...'
-                  : t('common.logout')}
-              </span>
-            </button>
-          </div>
-
-          <div className="pt-3 border-t border-church-beige space-y-2.5">
-            <p className="text-[11px] text-church-muted">
-              {lang === 'en'
-                ? 'Using a Google account? Sign in directly with Google to verify automatically:'
-                : 'Usa uma conta Google? Inicie sessão directamente com Google para verificar automaticamente:'}
-            </p>
-            <GoogleSignInButton
-              variant="admin"
-              loading={googleSubmitting}
-              disabled={verifyChecking || resendSending || logoutLoading}
-              label={lang === 'en' ? 'Verify with Google' : 'Entrar e Verificar com Google'}
-              loadingLabel={lang === 'en' ? 'Connecting to Google...' : 'A ligar ao Google...'}
-              onClick={() => void handleAdminGoogleSignIn(false)}
-            />
-          </div>
         </div>
       </div>
     );
@@ -1020,6 +797,22 @@ export function AdminDashboardPage() {
             )}
           </div>
         </div>
+
+        {(!isOnline || syncError) && (
+          <div
+            role="status"
+            className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 flex items-center gap-2"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+            <span>
+              {!isOnline
+                ? lang === 'en'
+                  ? 'You are offline. Showing last received data until connection returns.'
+                  : 'Sem ligação à internet. A mostrar os últimos dados recebidos até a ligação voltar.'
+                : syncError}
+            </span>
+          </div>
+        )}
 
         {/* OVERVIEW (Section A) */}
         {activeTab === 'overview' && (

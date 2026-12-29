@@ -4,7 +4,7 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
-import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { cert, getApp, getApps, initializeApp, type ServiceAccount } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import multer from 'multer';
 import { GoogleGenAI } from '@google/genai';
@@ -18,9 +18,31 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const DEFAULT_FIREBASE_PROJECT_ID = 'reavivamento-cura-e-libertacao';
 const firebaseProjectId = process.env.FIREBASE_PROJECT_ID?.trim() || DEFAULT_FIREBASE_PROJECT_ID;
 
+function buildAdminInitOptions() {
+  const inlineJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+  if (inlineJson) {
+    try {
+      const parsed = JSON.parse(inlineJson) as ServiceAccount;
+      return { credential: cert(parsed), projectId: firebaseProjectId };
+    } catch {
+      console.warn('Invalid FIREBASE_SERVICE_ACCOUNT_JSON; falling back to default project config.');
+    }
+  }
+  const credPath = process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim();
+  if (credPath && fs.existsSync(credPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(credPath, 'utf-8')) as ServiceAccount;
+      return { credential: cert(parsed), projectId: firebaseProjectId };
+    } catch {
+      console.warn('Could not read GOOGLE_APPLICATION_CREDENTIALS; falling back to default project config.');
+    }
+  }
+  return { projectId: firebaseProjectId };
+}
+
 const adminApp = getApps().length
   ? getApp()
-  : initializeApp({ projectId: firebaseProjectId });
+  : initializeApp(buildAdminInitOptions());
 const adminAuth = getAuth(adminApp);
 
 // Storage paths with strict directory confinement
@@ -148,21 +170,29 @@ const VALID_STAFF_ROLES = new Set(['super_admin', 'admin', 'content_manager', 'f
 function resolveRoleFromToken(decoded: {
   email?: string;
   email_verified?: boolean;
+  rootAdmin?: unknown;
   superAdmin?: unknown;
   role?: unknown;
 }): string {
+  // Cryptographically signed custom claims do not depend on email verification
+  if (
+    decoded.rootAdmin === true ||
+    decoded.superAdmin === true ||
+    decoded.role === 'super_admin' ||
+    decoded.role === 'superadmin'
+  ) {
+    return 'super_admin';
+  }
+  if (typeof decoded.role === 'string' && VALID_STAFF_ROLES.has(decoded.role)) {
+    return decoded.role;
+  }
+  // Never grant administrator access from an unverified email address
   if (!decoded.email || decoded.email_verified !== true) {
     return 'member';
   }
   const email = decoded.email.toLowerCase();
   if (email === BOOTSTRAPPED_ADMIN_EMAIL) {
     return 'super_admin';
-  }
-  if (decoded.superAdmin === true || decoded.role === 'super_admin') {
-    return 'super_admin';
-  }
-  if (typeof decoded.role === 'string' && VALID_STAFF_ROLES.has(decoded.role)) {
-    return decoded.role;
   }
   const allowlist = loadExtraAdminEmails();
   if (allowlist.includes(email)) {
@@ -182,14 +212,11 @@ async function verifyAdminFromHeader(req: Request): Promise<VerifiedAdmin | null
   }
   try {
     const decoded = await adminAuth.verifyIdToken(token);
-    if (!decoded.email || decoded.email_verified !== true) {
-      return null;
-    }
     const role = resolveRoleFromToken(decoded);
     if (!VALID_STAFF_ROLES.has(role)) {
       return null;
     }
-    return { uid: decoded.uid, email: decoded.email.toLowerCase() };
+    return { uid: decoded.uid, email: (decoded.email || '').toLowerCase() };
   } catch {
     return null;
   }
@@ -334,7 +361,9 @@ async function startServer(): Promise<void> {
 
       if (isPrimarySuperAdmin) {
         const alreadyHasClaim =
-          decoded.superAdmin === true && decoded.role === 'super_admin';
+          decoded.rootAdmin === true &&
+          decoded.superAdmin === true &&
+          decoded.role === 'super_admin';
         if (alreadyHasClaim) {
           claimsProvisioned = true;
         } else {
@@ -342,6 +371,7 @@ async function startServer(): Promise<void> {
             await adminAuth.setCustomUserClaims(decoded.uid, {
               role: 'super_admin',
               superAdmin: true,
+              rootAdmin: true,
             });
             claimsProvisioned = true;
           } catch (claimErr) {

@@ -336,8 +336,8 @@ export function AdminSettingsTab({
             <div className="space-y-3 text-sm text-[#2B465F]">
               <p className="leading-relaxed">
                 {lang === 'en'
-                  ? 'You are signed in using Google authentication. You can also send a password setup link to your email if you want to sign in with email and password.'
-                  : 'Está autenticado com a conta Google. Se desejar entrar também com e-mail e palavra-passe, envie uma ligação de definição de palavra-passe para o seu e-mail.'}
+                  ? 'Your account does not have a password set yet. Send a password setup link to your email so you can continue signing in with email and password.'
+                  : 'A sua conta ainda não tem uma palavra-passe definida. Envie uma ligação de definição de palavra-passe para o seu e-mail para continuar a entrar com e-mail e palavra-passe.'}
               </p>
               <button
                 type="button"

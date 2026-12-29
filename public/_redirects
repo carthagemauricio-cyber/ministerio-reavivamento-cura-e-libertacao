@@ -1,0 +1,2 @@
+# SPA fallback for Netlify hosting so refreshing /area-dos-membros, /admin, or /privacidade serves index.html
+/*    /index.html   200

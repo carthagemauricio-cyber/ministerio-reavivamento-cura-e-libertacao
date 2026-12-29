@@ -1,0 +1,36 @@
+[
+  {
+    "origin": [
+      "https://ministerio-reavivamento.netlify.app",
+      "https://reavivamento-cura-e-libertacao.firebaseapp.com",
+      "https://reavivamento-cura-e-libertacao.web.app",
+      "https://ais-dev-fmaexvk2yeqfnzlqjot7pp-616215943073.europe-west2.run.app",
+      "https://ais-pre-fmaexvk2yeqfnzlqjot7pp-616215943073.europe-west2.run.app"
+    ],
+    "method": ["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS"],
+    "responseHeader": [
+      "Authorization",
+      "Content-Type",
+      "Content-Length",
+      "Content-Range",
+      "Range",
+      "X-Firebase-Storage-Version",
+      "X-Firebase-Storage-XSRF",
+      "X-Firebase-AppCheck",
+      "X-Firebase-GMPID",
+      "X-Goog-AuthUser",
+      "X-Goog-Upload-Command",
+      "X-Goog-Upload-Header-Content-Length",
+      "X-Goog-Upload-Header-Content-Type",
+      "X-Goog-Upload-Protocol",
+      "X-Goog-Upload-URL",
+      "X-Goog-Upload-Status",
+      "X-Goog-Upload-Chunk-Granularity",
+      "X-Goog-Upload-Control-URL",
+      "X-Goog-Upload-Size-Received",
+      "X-Goog-Meta-OwnerUid",
+      "X-Goog-Meta-UpdatedAt"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

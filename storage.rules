@@ -1,0 +1,133 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global deny-all safety net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'carthagemauricio@gmail.com';
+    }
+
+    function isAdminOrSuperAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerifiedUser() && (
+          request.auth.token.rootAdmin == true ||
+          request.auth.token.superAdmin == true ||
+          request.auth.token.role in ['super_admin', 'superadmin', 'admin']
+        )) ||
+        (isVerifiedUser() &&
+          firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+          firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'admin']);
+    }
+
+    function isContentManager() {
+      return isAdminOrSuperAdmin() ||
+        (isVerifiedUser() && request.auth.token.role in ['content_manager', 'editor']) ||
+        (isVerifiedUser() &&
+          firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+          firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'admin', 'content_manager', 'editor']);
+    }
+
+    function isValidImage(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= maxBytes &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidGalleryMedia() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 50 * 1024 * 1024 &&
+        request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm))');
+    }
+
+    function isValidLibraryFile() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 100 * 1024 * 1024 &&
+        request.resource.contentType.matches(
+          '(application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|application/vnd\\.ms-powerpoint|application/vnd\\.openxmlformats-officedocument\\.presentationml\\.presentation|application/vnd\\.ms-excel|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet|audio/(mpeg|mp3)|video/(mp4|webm)|image/(jpeg|png|webp))'
+        );
+    }
+
+    function isValidAttachment() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 15 * 1024 * 1024 &&
+        request.resource.contentType.matches(
+          '(image/(jpeg|png|webp)|application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)'
+        );
+    }
+
+    // 1. Member profile photographs: /profile-photos/{uid}/profile.jpg
+    match /profile-photos/{userId}/profile.jpg {
+      allow read: if isSignedIn() && (
+        request.auth.uid == userId ||
+        isAdminOrSuperAdmin()
+      );
+      allow create, update: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isValidImage(5 * 1024 * 1024);
+      allow delete: if isSignedIn() && (
+        request.auth.uid == userId ||
+        isBootstrappedAdmin() ||
+        (isVerifiedUser() && (
+          request.auth.token.rootAdmin == true ||
+          request.auth.token.superAdmin == true
+        ))
+      );
+    }
+
+    // 2. Church gallery images & videos: /gallery/{fileName}
+    // Public/member access via download URLs; direct writes strictly limited to content managers+
+    match /gallery/{fileName} {
+      allow read: if isSignedIn() || isContentManager();
+      allow create, update: if isContentManager() && isValidGalleryMedia();
+      allow delete: if isContentManager();
+    }
+
+    // 3. Digital library documents & PDFs: /library/{fileName}
+    match /library/{fileName} {
+      allow read: if isSignedIn() || isContentManager();
+      allow create, update: if isContentManager() && isValidLibraryFile();
+      allow delete: if isContentManager();
+    }
+
+    // 4. Homepage & institutional site images: /site-assets/{fileName}
+    // Public homepage rendering uses tokenized download URLs returned by getDownloadURL()
+    match /site-assets/{fileName} {
+      allow read: if isSignedIn() || isContentManager();
+      allow create, update: if isContentManager() && isValidImage(10 * 1024 * 1024);
+      allow delete: if isContentManager();
+    }
+
+    // 5. Member-related attachments: /member-attachments/{uid}/{fileName}
+    match /member-attachments/{userId}/{fileName} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == userId ||
+        isContentManager()
+      );
+      allow create, update: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isValidAttachment();
+      allow delete: if isSignedIn() && (
+        request.auth.uid == userId ||
+        isContentManager()
+      );
+    }
+  }
+}
