@@ -13,7 +13,15 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, authPersistenceReady, BOOTSTRAPPED_ADMIN_EMAIL, db } from '../firebase';
-import type { MemberProfile, MemberStatus, StaffRole } from '../types/church';
+import type {
+  AdminPermissionMatrix,
+  MemberProfile,
+  MemberStatus,
+  PermissionAction,
+  PermissionModule,
+  StaffRole,
+} from '../types/church';
+import { checkModulePermission, resolveEffectivePermissions } from '../utils/permissions';
 
 interface AuthContextValue {
   user: User | null;
@@ -21,11 +29,15 @@ interface AuthContextValue {
   isAdmin: boolean;
   isRootAdmin: boolean;
   isSuperAdmin: boolean;
+  isFullAdmin: boolean;
   isGeneralAdmin: boolean;
   isContentManager: boolean;
   isFinancialAdmin: boolean;
   isAnyStaff: boolean;
+  isDeactivatedAdmin: boolean;
   adminRole: StaffRole | null;
+  adminPermissions: AdminPermissionMatrix | null;
+  hasModulePermission: (module: PermissionModule, action: PermissionAction) => boolean;
   checkingRole: boolean;
   claimsStatus: 'provisioned' | 'needs_iam' | null;
   memberProfile: MemberProfile | null;
@@ -50,6 +62,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 function isValidStaffRole(raw: unknown): raw is StaffRole {
   return (
     raw === 'super_admin' ||
+    raw === 'full_admin' ||
     raw === 'admin' ||
     raw === 'content_manager' ||
     raw === 'financial_admin' ||
@@ -63,7 +76,8 @@ function getHigherRole(a: StaffRole | null, b: StaffRole | null): StaffRole | nu
     content_manager: 2,
     financial_admin: 2,
     admin: 3,
-    super_admin: 4,
+    full_admin: 4,
+    super_admin: 5,
   };
   if (!a) return b;
   if (!b) return a;
@@ -75,6 +89,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [, setUserRevision] = useState(0);
   const [authReady, setAuthReady] = useState(false);
   const [adminRole, setAdminRole] = useState<StaffRole | null>(null);
+  const [adminPermissions, setAdminPermissions] = useState<AdminPermissionMatrix | null>(null);
+  const [isDeactivatedAdmin, setIsDeactivatedAdmin] = useState(false);
   const [isRootAdmin, setIsRootAdmin] = useState(false);
   const [checkingRole, setCheckingRole] = useState(false);
   const [claimsStatus, setClaimsStatus] = useState<'provisioned' | 'needs_iam' | null>(null);
@@ -153,9 +169,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, [user?.uid, user?.displayName, user?.email, user?.photoURL]);
 
+  // Real-time listener on /admins/{uid} for instant permission sync & account deactivation across devices
+  useEffect(() => {
+    if (!user?.uid) return;
+    const adminRef = doc(db, 'admins', user.uid);
+    const unsubscribe = onSnapshot(
+      adminRef,
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const emailLower = typeof data?.email === 'string' ? data.email.toLowerCase() : '';
+        const isProtectedRoot =
+          emailLower === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase() ||
+          user.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
+
+        if (!isProtectedRoot && data?.isActive === false) {
+          setIsDeactivatedAdmin(true);
+          setAdminRole(null);
+          setAdminPermissions(null);
+          setIsRootAdmin(false);
+          return;
+        }
+
+        setIsDeactivatedAdmin(false);
+        const rawRole = data?.role;
+        const nextRole: StaffRole | null = isProtectedRoot
+          ? 'super_admin'
+          : isValidStaffRole(rawRole)
+            ? rawRole
+            : null;
+        if (nextRole) {
+          setAdminRole((prev) => (isProtectedRoot ? 'super_admin' : nextRole || prev));
+          const customPerms =
+            data?.permissions && typeof data.permissions === 'object'
+              ? (data.permissions as AdminPermissionMatrix)
+              : null;
+          setAdminPermissions(resolveEffectivePermissions(nextRole, customPerms, isProtectedRoot));
+        }
+        if (isProtectedRoot && rawRole === 'super_admin') {
+          setIsRootAdmin(true);
+        }
+      },
+      () => {
+        // Non-fatal for regular members without an admin document
+      }
+    );
+    return () => unsubscribe();
+  }, [user?.uid, user?.email]);
+
   const checkAdminRole = useCallback(async (currentUser: User | null): Promise<StaffRole | null> => {
     if (!currentUser) {
       setAdminRole(null);
+      setAdminPermissions(null);
+      setIsDeactivatedAdmin(false);
       setIsRootAdmin(false);
       setClaimsStatus(null);
       setCheckingRole(false);
@@ -227,27 +293,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         // 3) Read Firestore staff role document (/admins/{uid}) — authoritative UID-bound record
+        let docDeactivated = false;
+        let docCustomPerms: AdminPermissionMatrix | null = null;
+        let docRole: StaffRole | null = null;
         try {
           const snap = await getDoc(doc(db, 'admins', currentUser.uid));
           if (snap.exists()) {
             const data = snap.data();
-            const raw = data?.role;
-            if (isValidStaffRole(raw)) {
-              resolvedRole = getHigherRole(resolvedRole, raw);
-            } else {
-              resolvedRole = getHigherRole(resolvedRole, 'editor');
-            }
-            if (
-              raw === 'super_admin' &&
+            const isProtectedRootDoc =
               typeof data?.email === 'string' &&
-              data.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
-            ) {
-              resolvedRoot = true;
+              data.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
+            if (!isProtectedRootDoc && data?.isActive === false) {
+              docDeactivated = true;
+            } else {
+              const raw = data?.role;
+              if (isValidStaffRole(raw)) {
+                docRole = raw;
+                resolvedRole = getHigherRole(resolvedRole, raw);
+              } else {
+                docRole = 'editor';
+                resolvedRole = getHigherRole(resolvedRole, 'editor');
+              }
+              if (data?.permissions && typeof data.permissions === 'object') {
+                docCustomPerms = data.permissions as AdminPermissionMatrix;
+              }
+              if (raw === 'super_admin' && isProtectedRootDoc) {
+                resolvedRoot = true;
+              }
             }
           }
         } catch {
           // Non-fatal if Firestore is unavailable or rules deny
         }
+
+        if (docDeactivated && !resolvedRoot) {
+          setIsDeactivatedAdmin(true);
+          setAdminRole(null);
+          setAdminPermissions(null);
+          setIsRootAdmin(false);
+          return null;
+        }
+        setIsDeactivatedAdmin(false);
 
         // 4) Last-resort fallback for verified primary Root Admin email when backend/Firestore are unreachable
         if (
@@ -259,11 +345,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           resolvedRoot = true;
         }
 
-        setAdminRole(resolvedRole);
+        const effectiveRole = resolvedRoot ? 'super_admin' : docRole || resolvedRole;
+        setAdminRole(effectiveRole);
         setIsRootAdmin(resolvedRoot);
-        return resolvedRole;
+        setAdminPermissions(
+          effectiveRole
+            ? resolveEffectivePermissions(effectiveRole, docCustomPerms, resolvedRoot)
+            : null
+        );
+        return effectiveRole;
       } catch {
         setAdminRole(null);
+        setAdminPermissions(null);
         setIsRootAdmin(false);
         return null;
       } finally {
@@ -402,6 +495,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     setAdminRole(null);
+    setAdminPermissions(null);
+    setIsDeactivatedAdmin(false);
     setIsRootAdmin(false);
     setClaimsStatus(null);
     setMemberProfile(null);
@@ -412,18 +507,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user?.providerData?.some((p) => p.providerId === 'password')
   );
 
-  const isSuperAdmin = adminRole === 'super_admin';
-  const isGeneralAdmin = adminRole === 'super_admin' || adminRole === 'admin';
+  const hasModulePermission = useCallback(
+    (module: PermissionModule, action: PermissionAction): boolean => {
+      if (isDeactivatedAdmin) return false;
+      return checkModulePermission(
+        adminRole,
+        adminPermissions,
+        module,
+        action,
+        isRootAdmin,
+        !isDeactivatedAdmin
+      );
+    },
+    [adminRole, adminPermissions, isRootAdmin, isDeactivatedAdmin]
+  );
+
+  const isSuperAdmin = !isDeactivatedAdmin && (isRootAdmin || adminRole === 'super_admin');
+  const isFullAdmin =
+    !isDeactivatedAdmin && (isSuperAdmin || adminRole === 'full_admin');
+  const isGeneralAdmin =
+    !isDeactivatedAdmin &&
+    (isSuperAdmin ||
+      isFullAdmin ||
+      adminRole === 'admin' ||
+      hasModulePermission('members', 'view'));
   const isContentManager =
-    adminRole === 'super_admin' ||
-    adminRole === 'admin' ||
-    adminRole === 'content_manager' ||
-    adminRole === 'editor';
+    !isDeactivatedAdmin &&
+    (isSuperAdmin ||
+      isFullAdmin ||
+      hasModulePermission('content', 'view') ||
+      hasModulePermission('prayers', 'view') ||
+      hasModulePermission('messages', 'view') ||
+      hasModulePermission('testimonials', 'view'));
   const isFinancialAdmin =
-    adminRole === 'super_admin' ||
-    adminRole === 'admin' ||
-    adminRole === 'financial_admin';
-  const isAnyStaff = Boolean(adminRole);
+    !isDeactivatedAdmin &&
+    (isSuperAdmin || isFullAdmin || hasModulePermission('finance', 'view'));
+  const isAnyStaff = Boolean(!isDeactivatedAdmin && adminRole);
 
   return (
     <AuthContext.Provider
@@ -433,11 +552,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAdmin: isContentManager,
         isRootAdmin,
         isSuperAdmin,
+        isFullAdmin,
         isGeneralAdmin,
         isContentManager,
         isFinancialAdmin,
         isAnyStaff,
+        isDeactivatedAdmin,
         adminRole,
+        adminPermissions,
+        hasModulePermission,
         checkingRole,
         claimsStatus,
         memberProfile,

@@ -73,6 +73,7 @@ export function HomePage() {
           <MediaWithFallback
             src={settings.heroImageUrl || GENERATED_IMAGES.hero}
             alt={t('brand.name')}
+            loading="eager"
             className="w-full h-full object-cover opacity-40"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-church-brown via-church-brown/80 to-church-brown/50" />

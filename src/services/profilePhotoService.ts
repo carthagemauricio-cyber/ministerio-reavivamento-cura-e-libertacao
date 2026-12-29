@@ -8,8 +8,19 @@ import {
   type UploadTask,
 } from 'firebase/storage';
 import { auth, db, FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET, storage } from '../firebase';
+import {
+  decodeImageFile,
+  DEFAULT_MAX_PROFILE_INPUT_BYTES,
+  getFileExtension,
+  IMAGE_EXTENSIONS,
+  IMAGE_MIME_TYPES,
+  sanitizeSvgFile,
+  sniffImageFormat,
+  SUPPORTED_IMAGE_FORMATS_LABEL,
+} from '../utils/imageProcessing';
 
-export const MAX_PROFILE_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB before processing
+export const MAX_PROFILE_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB final uploaded profile.jpg (matches storage.rules)
+export const MAX_PROFILE_INPUT_BYTES = DEFAULT_MAX_PROFILE_INPUT_BYTES; // 15 MB source photo before resizing
 export const ALLOWED_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const PROFILE_PHOTO_OUTPUT_SIZE = 640;
 export const PROFILE_PHOTO_JPEG_QUALITY = 0.88;
@@ -67,14 +78,14 @@ export function validateProfilePhotoFile(
   lang: 'pt' | 'en' = 'pt'
 ): string | null {
   const mime = (file.type || '').toLowerCase();
-  const ext = (file.name.split('.').pop() || '').toLowerCase();
-  const allowedByExt = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
-  const allowedByMime = (ALLOWED_PHOTO_MIME_TYPES as readonly string[]).includes(mime);
+  const ext = getFileExtension(file.name);
+  const allowedByExt = IMAGE_EXTENSIONS.has(ext);
+  const allowedByMime = (IMAGE_MIME_TYPES as readonly string[]).includes(mime) || mime.startsWith('image/');
 
   if (!allowedByMime && !allowedByExt) {
     return lang === 'en'
-      ? 'Unsupported image format. Please select a JPEG, PNG, or WebP image.'
-      : 'Formato de imagem não suportado. Escolha uma fotografia JPEG, PNG ou WebP.';
+      ? `Unsupported image format. Accepted: ${SUPPORTED_IMAGE_FORMATS_LABEL}.`
+      : `Formato de imagem não suportado. Formatos aceites: ${SUPPORTED_IMAGE_FORMATS_LABEL}.`;
   }
 
   if (file.size === 0) {
@@ -83,23 +94,42 @@ export function validateProfilePhotoFile(
       : 'O ficheiro seleccionado está vazio. Escolha outra imagem.';
   }
 
-  if (file.size > MAX_PROFILE_PHOTO_BYTES) {
+  if (file.size > MAX_PROFILE_INPUT_BYTES) {
+    const mb = Math.round(MAX_PROFILE_INPUT_BYTES / (1024 * 1024));
     return lang === 'en'
-      ? 'Image exceeds the 5 MB limit. Please choose a smaller photograph.'
-      : 'A imagem excede o limite de 5 MB. Escolha uma fotografia mais pequena.';
+      ? `Image exceeds the ${mb} MB limit. Please choose a smaller photograph.`
+      : `A imagem excede o limite de ${mb} MB. Escolha uma fotografia mais pequena.`;
   }
 
   return null;
 }
 
-function loadImageElement(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(createTaggedError('IMAGE_LOAD_FAILED', 'validation/image-load-failed', 'validation'));
-    img.src = src;
-  });
+export async function validateAndSanitizeProfilePhoto(
+  file: File,
+  lang: 'pt' | 'en' = 'pt'
+): Promise<{ file: File; format: string }> {
+  const quickErr = validateProfilePhotoFile(file, lang);
+  if (quickErr) {
+    throw createTaggedError(quickErr, 'validation/unsupported-format', 'validation');
+  }
+
+  const signature = await sniffImageFormat(file);
+  if (!signature) {
+    throw createTaggedError(
+      lang === 'en'
+        ? `Invalid or corrupted image file. Accepted: ${SUPPORTED_IMAGE_FORMATS_LABEL}.`
+        : `O ficheiro seleccionado não é uma imagem válida. Formatos aceites: ${SUPPORTED_IMAGE_FORMATS_LABEL}.`,
+      'validation/unsupported-format',
+      'validation'
+    );
+  }
+
+  if (signature.format === 'SVG') {
+    const sanitized = await sanitizeSvgFile(file, lang);
+    return { file: sanitized, format: 'SVG' };
+  }
+
+  return { file, format: signature.format };
 }
 
 /**
@@ -146,10 +176,15 @@ export async function cropAndCompressProfileImage(
   outputSize = PROFILE_PHOTO_OUTPUT_SIZE,
   quality = PROFILE_PHOTO_JPEG_QUALITY
 ): Promise<Blob> {
-  const objectUrl = URL.createObjectURL(file);
+  let decoded;
   try {
-    const img = await loadImageElement(objectUrl);
-    if (!img.naturalWidth || !img.naturalHeight) {
+    decoded = await decodeImageFile(file);
+  } catch {
+    throw createTaggedError('IMAGE_LOAD_FAILED', 'validation/image-load-failed', 'validation');
+  }
+
+  try {
+    if (!decoded.width || !decoded.height) {
       throw createTaggedError('IMAGE_LOAD_FAILED', 'validation/image-load-failed', 'validation');
     }
 
@@ -161,14 +196,14 @@ export async function cropAndCompressProfileImage(
       throw createTaggedError('CANVAS_UNAVAILABLE', 'validation/canvas-unavailable', 'validation');
     }
 
-    // Fill with crisp white backdrop in case a transparent PNG/WebP is uploaded
+    // Fill with crisp white backdrop in case a transparent PNG/WebP/SVG is uploaded
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, outputSize, outputSize);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    const rect = computeSquareCropRect(img.naturalWidth, img.naturalHeight, outputSize, crop);
-    ctx.drawImage(img, rect.sx, rect.sy, rect.sw, rect.sh, rect.dx, rect.dy, rect.dw, rect.dh);
+    const rect = computeSquareCropRect(decoded.width, decoded.height, outputSize, crop);
+    decoded.draw(ctx, rect.sx, rect.sy, rect.sw, rect.sh, rect.dx, rect.dy, rect.dw, rect.dh);
 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob((result) => resolve(result), 'image/jpeg', quality)
@@ -178,7 +213,7 @@ export async function cropAndCompressProfileImage(
     }
     return blob;
   } finally {
-    URL.revokeObjectURL(objectUrl);
+    decoded.cleanup();
   }
 }
 
@@ -298,9 +333,12 @@ export function mapStorageError(error: unknown, lang: 'pt' | 'en' = 'pt'): strin
     code === 'validation/unsupported-format' ||
     combined.includes('image_load_failed')
   ) {
+    if (error instanceof Error && error.message && error.message !== 'IMAGE_LOAD_FAILED' && error.message !== 'Unsupported MIME type') {
+      return error.message;
+    }
     return lang === 'en'
-      ? 'Unsupported or unreadable image file. Please select a valid JPEG, PNG, or WebP photograph.'
-      : 'Formato de imagem não suportado ou ficheiro corrompido. Escolha uma fotografia JPEG, PNG ou WebP válida.';
+      ? `Unsupported or unreadable image on this browser. Accepted: ${SUPPORTED_IMAGE_FORMATS_LABEL} (if HEIC/TIFF fails, export as JPG, PNG or WebP).`
+      : `Formato não suportado ou ilegível neste navegador. Formatos aceites: ${SUPPORTED_IMAGE_FORMATS_LABEL} (se HEIC/TIFF falhar, exporte como JPG, PNG ou WebP).`;
   }
 
   if (code === 'validation/canvas-unavailable' || code === 'validation/compression-failed') {

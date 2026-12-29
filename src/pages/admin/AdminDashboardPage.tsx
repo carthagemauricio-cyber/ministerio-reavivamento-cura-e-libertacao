@@ -7,6 +7,7 @@ import {
   Bell,
   BookOpen,
   Calendar,
+  Crown,
   Eye,
   EyeOff,
   FileText,
@@ -81,20 +82,23 @@ import { AdminAnnouncementsTab } from './AdminAnnouncementsTab';
 import { AdminFinanceTab } from './AdminFinanceTab';
 import { AdminActivityTab } from './AdminActivityTab';
 import { AdminReportsTab } from './AdminReportsTab';
+import { AdminOwnerControlTab } from './AdminOwnerControlTab';
 
-type TabScope = 'any' | 'content' | 'general' | 'finance';
+type TabScope = 'any' | 'content' | 'general' | 'finance' | 'owner' | 'members' | 'activity' | 'settings' | 'reports' | 'prayers' | 'messages' | 'testimonials';
 
 interface AdminTabDef {
   id: string;
   titleKey: string;
+  titlePt?: string;
+  titleEn?: string;
   icon: React.ComponentType<{ className?: string }>;
   scope: TabScope;
 }
 
 const ADMIN_TABS: AdminTabDef[] = [
   { id: 'overview', titleKey: 'admin.tab.overview', icon: LayoutDashboard, scope: 'any' },
-  { id: 'inbox', titleKey: 'admin.tab.inbox', icon: Inbox, scope: 'content' },
-  { id: 'members', titleKey: 'admin.tab.members', icon: UserCog, scope: 'general' },
+  { id: 'inbox', titleKey: 'admin.tab.inbox', icon: Inbox, scope: 'messages' },
+  { id: 'members', titleKey: 'admin.tab.members', icon: UserCog, scope: 'members' },
   { id: 'announcements', titleKey: 'admin.tab.announcements', icon: Megaphone, scope: 'content' },
   { id: 'general', titleKey: 'admin.tab.homepage', icon: Globe, scope: 'content' },
   { id: 'history', titleKey: 'admin.tab.history', icon: History, scope: 'content' },
@@ -103,12 +107,13 @@ const ADMIN_TABS: AdminTabDef[] = [
   { id: 'sermons', titleKey: 'admin.tab.sermons', icon: BookOpen, scope: 'content' },
   { id: 'library', titleKey: 'admin.tab.library', icon: FileText, scope: 'content' },
   { id: 'gallery', titleKey: 'admin.tab.gallery', icon: ImageIcon, scope: 'content' },
-  { id: 'testimonials', titleKey: 'admin.tab.testimonials', icon: MessageSquareHeart, scope: 'content' },
+  { id: 'testimonials', titleKey: 'admin.tab.testimonials', icon: MessageSquareHeart, scope: 'testimonials' },
   { id: 'finance', titleKey: 'admin.tab.finance', icon: Wallet, scope: 'finance' },
-  { id: 'reports', titleKey: 'admin.tab.reports', icon: BarChart3, scope: 'any' },
-  { id: 'contacts', titleKey: 'contact.title', icon: Mail, scope: 'content' },
-  { id: 'activity', titleKey: 'admin.tab.activity', icon: Activity, scope: 'general' },
-  { id: 'settings', titleKey: 'admin.tab.settings', icon: Settings, scope: 'general' },
+  { id: 'reports', titleKey: 'admin.tab.reports', icon: BarChart3, scope: 'reports' },
+  { id: 'contacts', titleKey: 'contact.title', icon: Mail, scope: 'messages' },
+  { id: 'activity', titleKey: 'admin.tab.activity', icon: Activity, scope: 'activity' },
+  { id: 'owner', titleKey: 'admin.tab.settings', titlePt: 'Centro do Proprietário', titleEn: 'Owner Control Center', icon: Crown, scope: 'owner' },
+  { id: 'settings', titleKey: 'admin.tab.settings', icon: Settings, scope: 'settings' },
 ];
 
 export function AdminDashboardPage() {
@@ -120,6 +125,8 @@ export function AdminDashboardPage() {
     isContentManager,
     isFinancialAdmin,
     isAnyStaff,
+    isDeactivatedAdmin,
+    hasModulePermission,
     adminRole,
     checkingRole,
     signInWithEmail,
@@ -176,12 +183,19 @@ export function AdminDashboardPage() {
   const visibleTabs = useMemo(() => {
     return ADMIN_TABS.filter((tab) => {
       if (tab.scope === 'any') return isAnyStaff;
-      if (tab.scope === 'content') return isContentManager;
+      if (tab.scope === 'owner') return isSuperAdmin;
+      if (tab.scope === 'finance') return isSuperAdmin || hasModulePermission('finance', 'view');
+      if (tab.scope === 'members') return isSuperAdmin || hasModulePermission('members', 'view');
+      if (tab.scope === 'activity') return isSuperAdmin || hasModulePermission('activity', 'view');
+      if (tab.scope === 'settings') return isSuperAdmin || hasModulePermission('settings', 'view');
+      if (tab.scope === 'reports') return isSuperAdmin || hasModulePermission('reports', 'view');
+      if (tab.scope === 'messages') return isSuperAdmin || hasModulePermission('messages', 'view') || hasModulePermission('prayers', 'view');
+      if (tab.scope === 'testimonials') return isSuperAdmin || hasModulePermission('testimonials', 'view');
+      if (tab.scope === 'content') return isSuperAdmin || hasModulePermission('content', 'view');
       if (tab.scope === 'general') return isGeneralAdmin;
-      if (tab.scope === 'finance') return isFinancialAdmin;
       return false;
     });
-  }, [isAnyStaff, isContentManager, isGeneralAdmin, isFinancialAdmin]);
+  }, [isAnyStaff, isSuperAdmin, isGeneralAdmin, hasModulePermission]);
 
   useEffect(() => {
     if (visibleTabs.length > 0 && !visibleTabs.some((tab) => tab.id === activeTab)) {
@@ -222,7 +236,14 @@ export function AdminDashboardPage() {
       console.warn(`Aviso de sincronização (${label}) no painel administrativo:`, err);
     };
 
-    if (isContentManager) {
+    const canContent = isSuperAdmin || hasModulePermission('content', 'view');
+    const canMessages = isSuperAdmin || hasModulePermission('messages', 'view') || hasModulePermission('prayers', 'view');
+    const canTestimonials = isSuperAdmin || hasModulePermission('testimonials', 'view');
+    const canMembers = isSuperAdmin || hasModulePermission('members', 'view');
+    const canActivity = isSuperAdmin || hasModulePermission('activity', 'view');
+    const canFinance = isSuperAdmin || hasModulePermission('finance', 'view');
+
+    if (canMessages) {
       unsubs.push(
         subscribeToConversationsForAdmin((rows) => {
           if (seenConversationIdsRef.current) {
@@ -258,30 +279,42 @@ export function AdminDashboardPage() {
           seenPrayerIdsRef.current = new Set(rows.map((r) => r.id));
           setPrayerRequests(rows);
         }, logErr('pedidos de oração')),
-        subscribeToContactMessages(setContactMessages, logErr('contactos')),
+        subscribeToContactMessages(setContactMessages, logErr('contactos'))
+      );
+    }
+
+    if (canContent) {
+      unsubs.push(
         subscribeToAdminAnnouncements(setAllAnnouncements, logErr('avisos')),
         subscribeToAdminLibraryDocuments(setAllLibraryDocs, logErr('biblioteca')),
-        subscribeToAdminGalleryItems(setAllGalleryItems, logErr('galeria')),
-        subscribeToAdminTestimonials(setAllTestimonials, logErr('testemunhos'))
+        subscribeToAdminGalleryItems(setAllGalleryItems, logErr('galeria'))
       );
     }
 
-    if (isGeneralAdmin) {
-      unsubs.push(
-        subscribeToAdminUsers(setAdminUsers, logErr('administradores')),
-        subscribeToAllMembers(setAllMembers, logErr('membros'), 300),
-        subscribeToActivityLogs(setRecentLogs, logErr('actividades'), 15)
-      );
+    if (canTestimonials) {
+      unsubs.push(subscribeToAdminTestimonials(setAllTestimonials, logErr('testemunhos')));
     }
 
-    if (isFinancialAdmin) {
+    if (isSuperAdmin || isGeneralAdmin) {
+      unsubs.push(subscribeToAdminUsers(setAdminUsers, logErr('administradores')));
+    }
+
+    if (canMembers || isSuperAdmin) {
+      unsubs.push(subscribeToAllMembers(setAllMembers, logErr('membros'), 300));
+    }
+
+    if (canActivity || isSuperAdmin) {
+      unsubs.push(subscribeToActivityLogs(setRecentLogs, logErr('actividades'), 15));
+    }
+
+    if (canFinance) {
       unsubs.push(subscribeToFinanceTransactions(setAllFinanceTxs, logErr('finanças'), 500));
     }
 
     return () => {
       unsubs.forEach((unsub) => unsub());
     };
-  }, [authReady, isAnyStaff, isContentManager, isGeneralAdmin, isFinancialAdmin, adminSyncKey, lang, showToast]);
+  }, [authReady, isAnyStaff, isSuperAdmin, isGeneralAdmin, hasModulePermission, adminSyncKey, lang, showToast]);
 
   const loadAdminOnlyData = useCallback(async () => {
     setAdminSyncKey((k) => k + 1);
@@ -559,16 +592,28 @@ export function AdminDashboardPage() {
         <div className="max-w-lg w-full bg-white border border-church-beige rounded-xl p-8 text-center space-y-5">
           <Lock className="w-10 h-10 text-church-gold mx-auto" />
           <h1 className="font-serif text-2xl font-semibold text-church-brown">
-            {lang === 'en'
-              ? 'Unauthorized Administrator Access'
-              : 'Acesso Administrativo Não Autorizado'}
+            {isDeactivatedAdmin
+              ? lang === 'en'
+                ? 'Administrative Account Deactivated'
+                : 'Conta Administrativa Desactivada'
+              : lang === 'en'
+                ? 'Unauthorized Administrator Access'
+                : 'Acesso Administrativo Não Autorizado'}
           </h1>
           <p className="text-sm text-church-muted leading-relaxed">
-            {lang === 'en' ? 'The account' : 'A conta'}{' '}
-            <strong className="text-church-brown">{user.email}</strong>{' '}
-            {lang === 'en'
-              ? 'does not have staff permissions for this ministry.'
-              : 'não possui permissões administrativas neste ministério.'}
+            {isDeactivatedAdmin
+              ? lang === 'en'
+                ? `Your administrative access for ${user.email} has been deactivated by the Super Administrator.`
+                : `O acesso administrativo da conta ${user.email} foi desactivado pelo Super Administrador.`
+              : (
+                <>
+                  {lang === 'en' ? 'The account' : 'A conta'}{' '}
+                  <strong className="text-church-brown">{user.email}</strong>{' '}
+                  {lang === 'en'
+                    ? 'does not have staff permissions for this ministry.'
+                    : 'não possui permissões administrativas neste ministério.'}
+                </>
+              )}
           </p>
           <div className="bg-church-cream border border-church-beige rounded-lg p-3 text-xs text-church-muted">
             <p className="mb-1 font-semibold text-church-brown">UID:</p>
@@ -694,7 +739,13 @@ export function AdminDashboardPage() {
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#9A6F18]' : 'text-[#7D7465]'}`} />
-                  <span className="truncate">{t(tab.titleKey)}</span>
+                  <span className="truncate">
+                    {tab.titlePt && tab.titleEn
+                      ? lang === 'en'
+                        ? tab.titleEn
+                        : tab.titlePt
+                      : t(tab.titleKey)}
+                  </span>
                 </span>
                 {tab.id === 'inbox' && unreadInboxCount > 0 && (
                   <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#9A6F18] text-white tabular-nums">
@@ -745,7 +796,11 @@ export function AdminDashboardPage() {
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-church-brown truncate">
               {(() => {
                 const current = ADMIN_TABS.find((tab) => tab.id === activeTab);
-                return current ? t(current.titleKey) : '';
+                if (!current) return '';
+                if (current.titlePt && current.titleEn) {
+                  return lang === 'en' ? current.titleEn : current.titlePt;
+                }
+                return t(current.titleKey);
               })()}
             </h1>
           </div>
@@ -980,7 +1035,27 @@ export function AdminDashboardPage() {
           </div>
         )}
 
-        {activeTab === 'inbox' && isContentManager && (
+        {isDeactivatedAdmin && (
+          <div className="bg-white border border-rose-200 rounded-2xl p-8 text-center space-y-3 mb-4">
+            <Lock className="w-8 h-8 text-[#BE123C] mx-auto" />
+            <h2 className="font-serif text-xl font-semibold text-[#1F1B16]">
+              {lang === 'en' ? 'Administrative Account Deactivated' : 'Conta Administrativa Desactivada'}
+            </h2>
+            <p className="text-xs text-[#5E5649]">
+              {lang === 'en'
+                ? 'Your administrative access has been deactivated by the Super Administrator.'
+                : 'O seu acesso administrativo foi desactivado pelo Super Administrador.'}
+            </p>
+            <button
+              type="button"
+              onClick={logout}
+              className="px-4 py-2 rounded-lg bg-[#1F1B16] text-white text-xs font-semibold"
+            >
+              {t('nav.logout')}
+            </button>
+          </div>
+        )}
+        {activeTab === 'inbox' && (isSuperAdmin || hasModulePermission('messages', 'view') || hasModulePermission('prayers', 'view')) && (
           <AdminInboxTab
             threads={conversations}
             notifications={notifications}
@@ -988,31 +1063,31 @@ export function AdminDashboardPage() {
             onRefresh={handleRefreshAll}
           />
         )}
-        {activeTab === 'members' && isGeneralAdmin && <AdminMembersTab />}
-        {activeTab === 'announcements' && isContentManager && <AdminAnnouncementsTab />}
-        {activeTab === 'general' && isContentManager && (
+        {activeTab === 'members' && (isSuperAdmin || hasModulePermission('members', 'view')) && <AdminMembersTab />}
+        {activeTab === 'announcements' && (isSuperAdmin || hasModulePermission('content', 'view')) && <AdminAnnouncementsTab />}
+        {activeTab === 'general' && (isSuperAdmin || hasModulePermission('content', 'view')) && (
           <AdminGeneralSettingsTab settings={settings} onRefresh={handleRefreshAll} />
         )}
-        {activeTab === 'history' && isContentManager && (
+        {activeTab === 'history' && (isSuperAdmin || hasModulePermission('content', 'view')) && (
           <AdminHistoryTab
             settings={settings}
             milestones={historyMilestones}
             onRefresh={handleRefreshAll}
           />
         )}
-        {activeTab === 'ministries' && isContentManager && (
+        {activeTab === 'ministries' && (isSuperAdmin || hasModulePermission('content', 'view')) && (
           <AdminMinistriesTab ministries={ministries} onRefresh={handleRefreshAll} />
         )}
-        {activeTab === 'events' && isContentManager && (
+        {activeTab === 'events' && (isSuperAdmin || hasModulePermission('content', 'view')) && (
           <AdminEventsTab events={events} onRefresh={handleRefreshAll} />
         )}
-        {activeTab === 'sermons' && isContentManager && (
+        {activeTab === 'sermons' && (isSuperAdmin || hasModulePermission('content', 'view')) && (
           <AdminSermonsTab sermons={sermons} onRefresh={handleRefreshAll} />
         )}
-        {activeTab === 'library' && isContentManager && (
+        {activeTab === 'library' && (isSuperAdmin || hasModulePermission('content', 'view')) && (
           <AdminLibraryTab docs={allLibraryDocs} onRefresh={handleRefreshAll} />
         )}
-        {activeTab === 'gallery' && isContentManager && (
+        {activeTab === 'gallery' && (isSuperAdmin || hasModulePermission('content', 'view')) && (
           <AdminGalleryTab
             items={allGalleryItems}
             onRefresh={handleRefreshAll}
@@ -1020,14 +1095,14 @@ export function AdminDashboardPage() {
             onConsumedAutoOpen={() => setAutoOpenGalleryUpload(false)}
           />
         )}
-        {activeTab === 'testimonials' && isContentManager && (
+        {activeTab === 'testimonials' && (isSuperAdmin || hasModulePermission('testimonials', 'view')) && (
           <AdminTestimonialsTab
             testimonials={allTestimonials.length > 0 ? allTestimonials : testimonials}
             onRefresh={handleRefreshAll}
           />
         )}
-        {activeTab === 'finance' && isFinancialAdmin && <AdminFinanceTab />}
-        {activeTab === 'reports' && (
+        {activeTab === 'finance' && (isSuperAdmin || hasModulePermission('finance', 'view')) && <AdminFinanceTab />}
+        {activeTab === 'reports' && (isSuperAdmin || hasModulePermission('reports', 'view')) && (
           <AdminReportsTab
             members={allMembers}
             announcements={allAnnouncements}
@@ -1044,15 +1119,18 @@ export function AdminDashboardPage() {
             isFinancialAdmin={isFinancialAdmin}
           />
         )}
-        {activeTab === 'contacts' && isContentManager && (
+        {activeTab === 'contacts' && (isSuperAdmin || hasModulePermission('messages', 'view')) && (
           <AdminContactsTab
             settings={settings}
             messages={contactMessages}
             onRefresh={handleRefreshAll}
           />
         )}
-        {activeTab === 'activity' && isGeneralAdmin && <AdminActivityTab />}
-        {activeTab === 'settings' && isGeneralAdmin && (
+        {activeTab === 'activity' && (isSuperAdmin || hasModulePermission('activity', 'view')) && <AdminActivityTab />}
+        {activeTab === 'owner' && isSuperAdmin && (
+          <AdminOwnerControlTab admins={adminUsers} members={allMembers} />
+        )}
+        {activeTab === 'settings' && (isSuperAdmin || hasModulePermission('settings', 'view')) && (
           <AdminSettingsTab
             admins={adminUsers}
             isSuperAdmin={isSuperAdmin}

@@ -3,6 +3,7 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Maximize2,
   Play,
   Search,
@@ -14,6 +15,7 @@ import { ProtectedImage, ProtectedVideo } from '../components/ProtectedMedia';
 import { Tx, useLanguage } from '../context/LanguageContext';
 import { useSiteData } from '../context/SiteDataContext';
 import { GALLERY_CATEGORIES } from '../data/defaults';
+import { sanitizeExternalUrl } from '../services/firestoreService';
 import type { GalleryItem } from '../types/church';
 
 const PAGE_SIZE = 9;
@@ -357,14 +359,29 @@ export function GalleryPage() {
                   <Tx text={lightboxItem.title} />
                 </h3>
               </div>
-              <button
-                type="button"
-                onClick={() => setLightboxIndex(null)}
-                aria-label={copy.closeLightbox}
-                className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {lightboxItem.mediaType === 'image' && sanitizeExternalUrl(lightboxItem.mediaUrl) && (
+                  <a
+                    href={sanitizeExternalUrl(lightboxItem.mediaUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">
+                      {lang === 'en' ? 'View original' : 'Ver original'}
+                    </span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(null)}
+                  aria-label={copy.closeLightbox}
+                  className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             <div className="relative flex-1 min-h-0 flex items-center justify-center bg-black/50 rounded-xl overflow-hidden">

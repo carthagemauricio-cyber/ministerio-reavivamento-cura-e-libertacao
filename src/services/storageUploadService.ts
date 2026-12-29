@@ -6,8 +6,18 @@ import {
   type UploadTask,
 } from 'firebase/storage';
 import { auth, FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET, storage } from '../firebase';
+import {
+  isImageExtension,
+  prepareImageForUpload,
+  SUPPORTED_IMAGE_FORMATS_LABEL,
+} from '../utils/imageProcessing';
 
-export type StorageFolder = 'gallery' | 'library' | 'site-assets' | 'member-attachments';
+export type StorageFolder =
+  | 'gallery'
+  | 'library'
+  | 'site-assets'
+  | 'member-attachments'
+  | 'finance-docs';
 
 export const STORAGE_EXT_MIME_MAP: Record<string, { type: string; mime: string }> = {
   pdf: { type: 'PDF', mime: 'application/pdf' },
@@ -26,6 +36,8 @@ export const STORAGE_EXT_MIME_MAP: Record<string, { type: string; mime: string }
     type: 'XLSX',
     mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   },
+  csv: { type: 'CSV', mime: 'text/csv' },
+  txt: { type: 'TXT', mime: 'text/plain' },
   mp3: { type: 'MP3', mime: 'audio/mpeg' },
   mp4: { type: 'MP4', mime: 'video/mp4' },
   webm: { type: 'WEBM', mime: 'video/webm' },
@@ -33,6 +45,15 @@ export const STORAGE_EXT_MIME_MAP: Record<string, { type: string; mime: string }
   jpeg: { type: 'JPEG', mime: 'image/jpeg' },
   png: { type: 'PNG', mime: 'image/png' },
   webp: { type: 'WEBP', mime: 'image/webp' },
+  gif: { type: 'GIF', mime: 'image/gif' },
+  svg: { type: 'SVG', mime: 'image/svg+xml' },
+  bmp: { type: 'BMP', mime: 'image/bmp' },
+  ico: { type: 'ICO', mime: 'image/x-icon' },
+  avif: { type: 'AVIF', mime: 'image/avif' },
+  heic: { type: 'HEIC', mime: 'image/heic' },
+  heif: { type: 'HEIF', mime: 'image/heif' },
+  tiff: { type: 'TIFF', mime: 'image/tiff' },
+  tif: { type: 'TIF', mime: 'image/tiff' },
 };
 
 export interface FirebaseUploadResult<T extends string = string> {
@@ -42,6 +63,7 @@ export interface FirebaseUploadResult<T extends string = string> {
   mimeType: string;
   fileSize: number;
   fileUrl: string;
+  thumbnailUrl?: string;
   storagePath: string;
   visibility: 'public' | 'members' | 'private';
 }
@@ -160,23 +182,40 @@ export async function uploadToFirebaseStorage<T extends string = string>(params:
   }
 
   const rawExt = (params.file.name.split('.').pop() || '').toLowerCase();
-  const spec = STORAGE_EXT_MIME_MAP[rawExt];
-  if (!spec) {
+  const initialSpec = STORAGE_EXT_MIME_MAP[rawExt];
+  if (!initialSpec && !params.file.type.startsWith('image/')) {
     throw new Error(
-      'Formato de ficheiro não suportado. Formatos aceites: JPG, JPEG, PNG, WEBP, MP4, WEBM, PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, MP3.'
+      `Formato de ficheiro não suportado. Imagens: ${SUPPORTED_IMAGE_FORMATS_LABEL}. Outros: MP4, WEBM, PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, MP3.`
     );
   }
 
-  const safeExt = rawExt === 'jpeg' ? 'jpg' : rawExt;
+  let uploadFile: File = params.file;
+  let contentType = initialSpec?.mime || params.file.type || 'application/octet-stream';
+  let resolvedExt = rawExt === 'jpeg' ? 'jpg' : rawExt;
+  let resolvedType = initialSpec?.type || '';
+  let thumbnailBlob: Blob | undefined;
+
+  if (isImageExtension(rawExt) || params.file.type.startsWith('image/')) {
+    const prepared = await prepareImageForUpload(params.file, {
+      maxBytes,
+      generateThumbnail: params.folder === 'gallery',
+    });
+    uploadFile = prepared.file;
+    contentType = prepared.mimeType;
+    resolvedType = prepared.format;
+    const processedExt = (prepared.file.name.split('.').pop() || '').toLowerCase();
+    resolvedExt = processedExt === 'jpeg' ? 'jpg' : processedExt || 'jpg';
+    thumbnailBlob = prepared.thumbnailBlob;
+  }
+
   const safeId = params.fileId.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 120);
   const storagePath =
     params.folder === 'member-attachments'
-      ? `${params.folder}/${user.uid}/${safeId}.${safeExt}`
-      : `${params.folder}/${safeId}.${safeExt}`;
+      ? `${params.folder}/${user.uid}/${safeId}.${resolvedExt}`
+      : `${params.folder}/${safeId}.${resolvedExt}`;
 
   const storageRef = ref(storage, storagePath);
-  const contentType = spec.mime;
-  const task = uploadBytesResumable(storageRef, params.file, {
+  const task = uploadBytesResumable(storageRef, uploadFile, {
     contentType,
     cacheControl: params.visibility === 'public' ? 'public, max-age=3600' : 'private, max-age=300',
     customMetadata: {
@@ -194,7 +233,7 @@ export async function uploadToFirebaseStorage<T extends string = string>(params:
       'state_changed',
       (snapshot) => {
         if (snapshot.totalBytes > 0 && params.onProgress) {
-          const pct = Math.min(98, Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 98));
+          const pct = Math.min(95, Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 95));
           params.onProgress(pct);
         }
       },
@@ -208,7 +247,6 @@ export async function uploadToFirebaseStorage<T extends string = string>(params:
         try {
           const url = await getDownloadURL(task.snapshot.ref);
           settled = true;
-          params.onProgress?.(100);
           resolve(url);
         } catch (err) {
           settled = true;
@@ -218,13 +256,38 @@ export async function uploadToFirebaseStorage<T extends string = string>(params:
     );
   });
 
+  let thumbnailUrl: string | undefined;
+  if (thumbnailBlob && params.folder === 'gallery') {
+    try {
+      const thumbExt = thumbnailBlob.type === 'image/webp' ? 'webp' : 'jpg';
+      const thumbRef = ref(storage, `gallery/thumb_${safeId}.${thumbExt}`);
+      const thumbTask = uploadBytesResumable(thumbRef, thumbnailBlob, {
+        contentType: thumbnailBlob.type || 'image/jpeg',
+        cacheControl: params.visibility === 'public' ? 'public, max-age=86400' : 'private, max-age=300',
+        customMetadata: {
+          ownerUid: user.uid,
+          visibility: params.visibility || 'public',
+          isThumbnail: 'true',
+          updatedAt: String(Date.now()),
+        },
+      });
+      await thumbTask;
+      thumbnailUrl = await getDownloadURL(thumbRef);
+    } catch {
+      // Best-effort thumbnail upload; main image URL remains valid
+    }
+  }
+
+  params.onProgress?.(100);
+
   return {
     fileId: safeId,
-    fileName: params.file.name.slice(0, 200),
-    fileType: spec.type as T,
+    fileName: uploadFile.name.slice(0, 200),
+    fileType: (resolvedType || initialSpec?.type || 'JPG') as T,
     mimeType: contentType,
-    fileSize: params.file.size,
+    fileSize: uploadFile.size,
     fileUrl: downloadURL,
+    thumbnailUrl,
     storagePath,
     visibility: params.visibility || 'public',
   };

@@ -21,16 +21,23 @@ import {
   uploadToFirebaseStorage,
   type StorageFolder,
 } from './storageUploadService';
+import {
+  isImageFileCandidate,
+  prepareImageForUpload,
+} from '../utils/imageProcessing';
 import type {
   ActivityLog,
+  AdminPermissionMatrix,
   AdminUserRecord,
   Announcement,
   ChurchEvent,
   ContactMessage,
   ConversationReply,
   ConversationThread,
+  FinanceCategoryRecord,
   FinanceSummary,
   FinanceTransaction,
+  FinanceVisibilitySettings,
   GalleryAlbum,
   GalleryItem,
   HistoryMilestone,
@@ -40,6 +47,7 @@ import type {
   MemberStatus,
   MessageStatus,
   Ministry,
+  PermissionGroup,
   PortalNotification,
   PrayerRequest,
   Sermon,
@@ -47,6 +55,7 @@ import type {
   Testimonial,
 } from '../types/church';
 import { VALIDATION_LIMITS } from '../types/church';
+import { DEFAULT_FINANCE_VISIBILITY } from '../utils/permissions';
 
 export enum OperationType {
   CREATE = 'create',
@@ -506,6 +515,7 @@ export interface UploadedFileResponse<T extends string = LibraryDocument['fileTy
   mimeType: string;
   fileSize: number;
   fileUrl: string;
+  thumbnailUrl?: string;
   visibility: 'public' | 'members' | 'private';
 }
 
@@ -548,27 +558,48 @@ export async function uploadFileWithProgress<T extends string = string>(
       mimeType: uploaded.mimeType,
       fileSize: uploaded.fileSize,
       fileUrl: uploaded.fileUrl,
+      thumbnailUrl: uploaded.thumbnailUrl,
       visibility: uploaded.visibility,
     };
+  }
+
+  // Validate, sanitize SVGs, preserve GIFs, convert HEIC/TIFF/BMP & optimize oversized images before backend upload
+  let preparedFile = file;
+  let thumbnailBlob: Blob | undefined;
+  if (isImageFileCandidate(file)) {
+    const prepared = await prepareImageForUpload(file, {
+      maxBytes: maxSizeBytes,
+      generateThumbnail: folder === 'gallery',
+    });
+    preparedFile = prepared.file;
+    thumbnailBlob = prepared.thumbnailBlob;
   }
 
   const token = await user.getIdToken();
   const formData = new FormData();
   formData.append('visibility', visibility);
-  formData.append('file', file);
+  formData.append('file', preparedFile);
 
-  try {
-    return await new Promise<UploadedFileResponse<T>>((resolve, reject) => {
+  const uploadViaXhr = async (targetFile: File, trackProgress: boolean): Promise<UploadedFileResponse<T>> => {
+    const fd = targetFile === preparedFile ? formData : (() => {
+      const next = new FormData();
+      next.append('visibility', visibility);
+      next.append('file', targetFile);
+      return next;
+    })();
+    return new Promise<UploadedFileResponse<T>>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/files');
       xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable && onProgress) {
-          const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
-          onProgress(percent);
-        }
-      };
+      if (trackProgress) {
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && onProgress) {
+            const percent = Math.min(96, Math.round((event.loaded / event.total) * 96));
+            onProgress(percent);
+          }
+        };
+      }
 
       xhr.onload = () => {
         let payload: ({ error?: string } & Partial<UploadedFileResponse<T>>) | null = null;
@@ -578,7 +609,6 @@ export async function uploadFileWithProgress<T extends string = string>(
           payload = null;
         }
         if (xhr.status >= 200 && xhr.status < 300 && payload?.fileId) {
-          if (onProgress) onProgress(100);
           resolve(payload as UploadedFileResponse<T>);
         } else if (xhr.status === 404) {
           reject(Object.assign(new Error('API_FILES_UNAVAILABLE'), { fallbackToStorage: true }));
@@ -591,12 +621,31 @@ export async function uploadFileWithProgress<T extends string = string>(
         reject(new Error('Erro de ligação ao carregar o ficheiro. Verifique a sua internet e tente novamente.'));
       };
 
-      xhr.send(formData);
+      xhr.send(fd);
     });
+  };
+
+  try {
+    const mainResult = await uploadViaXhr(preparedFile, true);
+    let thumbnailUrl: string | undefined;
+    if (thumbnailBlob && folder === 'gallery') {
+      try {
+        const thumbExt = thumbnailBlob.type === 'image/webp' ? 'webp' : 'jpg';
+        const thumbFile = new File([thumbnailBlob], `thumb_${mainResult.fileId}.${thumbExt}`, {
+          type: thumbnailBlob.type || 'image/jpeg',
+        });
+        const thumbRes = await uploadViaXhr(thumbFile, false);
+        thumbnailUrl = `${thumbRes.fileUrl}?mode=preview`;
+      } catch {
+        // Best-effort thumbnail upload
+      }
+    }
+    if (onProgress) onProgress(100);
+    return { ...mainResult, thumbnailUrl };
   } catch (err) {
     if (typeof err === 'object' && err !== null && 'fallbackToStorage' in err) {
       const uploaded = await uploadToFirebaseStorage<T>({
-        file,
+        file: preparedFile,
         folder,
         fileId: generateSafeId(folder === 'library' ? 'doc' : 'media'),
         visibility,
@@ -610,6 +659,7 @@ export async function uploadFileWithProgress<T extends string = string>(
         mimeType: uploaded.mimeType,
         fileSize: uploaded.fileSize,
         fileUrl: uploaded.fileUrl,
+        thumbnailUrl: uploaded.thumbnailUrl,
         visibility: uploaded.visibility,
       };
     }
@@ -1524,7 +1574,7 @@ export async function listAdminUsers(): Promise<AdminUserRecord[]> {
 
 const ROOT_ADMIN_EMAIL = 'carthagemauricio@gmail.com';
 
-export async function addAdminUser(record: Omit<AdminUserRecord, 'createdAt' | 'addedBy'>): Promise<void> {
+export async function addAdminUser(record: Omit<AdminUserRecord, 'createdAt' | 'addedBy' | 'updatedAt'>): Promise<void> {
   const uid = sanitizeText(record.uid, 128);
   if (!VALIDATION_LIMITS.ID_PATTERN.test(uid)) {
     throw new Error('UID de utilizador inválido.');
@@ -1539,14 +1589,23 @@ export async function addAdminUser(record: Omit<AdminUserRecord, 'createdAt' | '
     if (existing.exists() && String(existing.data()?.email || '').toLowerCase() === ROOT_ADMIN_EMAIL) {
       throw new Error('O registo do administrador principal (Root Admin) está protegido contra substituição.');
     }
-    await setDoc(doc(db, 'admins', uid), {
+    const payload: Record<string, unknown> = {
       uid,
       email: cleanEmail,
       name: sanitizeText(record.name, 120),
       role: record.role,
+      isActive: record.isActive !== false,
       addedBy: auth.currentUser?.uid || 'super_admin',
       createdAt: serverTimestamp(),
-    });
+      updatedAt: serverTimestamp(),
+    };
+    if (record.permissions) {
+      payload.permissions = record.permissions;
+    }
+    if (record.permissionGroupId) {
+      payload.permissionGroupId = sanitizeText(record.permissionGroupId, 128);
+    }
+    await setDoc(doc(db, 'admins', uid), payload);
   } catch (error) {
     if (error instanceof Error && error.message.includes('administrador principal')) {
       throw error;
@@ -1572,7 +1631,59 @@ export async function updateAdminUserRole(
     if (String(snap.data()?.email || '').toLowerCase() === ROOT_ADMIN_EMAIL) {
       throw new Error('O papel do administrador principal (Root Admin) não pode ser alterado.');
     }
-    await updateDoc(doc(db, 'admins', cleanUid), { role });
+    await updateDoc(doc(db, 'admins', cleanUid), { role, updatedAt: serverTimestamp() });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.message.includes('administrador principal') ||
+        error.message.includes('não encontrado'))
+    ) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateAdminUserAccess(
+  uid: string,
+  updates: {
+    name?: string;
+    role?: AdminUserRecord['role'];
+    isActive?: boolean;
+    permissions?: AdminPermissionMatrix;
+    permissionGroupId?: string;
+  }
+): Promise<void> {
+  const cleanUid = sanitizeText(uid, 128);
+  if (!VALIDATION_LIMITS.ID_PATTERN.test(cleanUid)) {
+    throw new Error('UID de utilizador inválido.');
+  }
+  const path = `admins/${cleanUid}`;
+  try {
+    const snap = await getDoc(doc(db, 'admins', cleanUid));
+    if (!snap.exists()) {
+      throw new Error('Administrador não encontrado.');
+    }
+    if (String(snap.data()?.email || '').toLowerCase() === ROOT_ADMIN_EMAIL) {
+      throw new Error('A conta do administrador principal (Root Admin) está protegida contra modificação.');
+    }
+    const payload: Record<string, unknown> = { updatedAt: serverTimestamp() };
+    if (typeof updates.name === 'string' && updates.name.trim()) {
+      payload.name = sanitizeText(updates.name, 120);
+    }
+    if (updates.role) {
+      payload.role = updates.role;
+    }
+    if (typeof updates.isActive === 'boolean') {
+      payload.isActive = updates.isActive;
+    }
+    if (updates.permissions) {
+      payload.permissions = updates.permissions;
+    }
+    if (typeof updates.permissionGroupId === 'string') {
+      payload.permissionGroupId = sanitizeText(updates.permissionGroupId, 128);
+    }
+    await updateDoc(doc(db, 'admins', cleanUid), payload);
   } catch (error) {
     if (
       error instanceof Error &&
@@ -1629,6 +1740,69 @@ export async function syncBackendAdminAllowlist(emails: string[]): Promise<void>
   });
 }
 
+// ---------- PERMISSION GROUPS (SUPER ADMIN ONLY) ----------
+export function subscribeToPermissionGroups(
+  onNext: (rows: PermissionGroup[]) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const q = query(collection(db, 'permission_groups'), limit(50));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<PermissionGroup, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => a.name.localeCompare(b.name));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export async function savePermissionGroup(
+  group: Omit<PermissionGroup, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>,
+  existingId?: string
+): Promise<string> {
+  const id = existingId && VALIDATION_LIMITS.ID_PATTERN.test(existingId) ? existingId : generateSafeId('grp');
+  const path = `permission_groups/${id}`;
+  const payload = {
+    name: sanitizeText(group.name, 100),
+    description: sanitizeText(group.description || '', 300),
+    baseRole: group.baseRole === 'super_admin' ? 'full_admin' : group.baseRole,
+    permissions: group.permissions,
+    createdBy: sanitizeText(auth.currentUser?.email || 'super_admin', 160),
+    updatedAt: serverTimestamp(),
+  };
+  try {
+    if (existingId) {
+      await updateDoc(doc(db, 'permission_groups', id), payload);
+    } else {
+      await setDoc(doc(db, 'permission_groups', id), {
+        ...payload,
+        createdAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
+  }
+}
+
+export async function deletePermissionGroup(id: string): Promise<void> {
+  const path = `permission_groups/${id}`;
+  try {
+    await deleteDoc(doc(db, 'permission_groups', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 // ---------- ACTIVITY LOGS ----------
 export async function logActivity(input: {
   action: string;
@@ -1636,21 +1810,34 @@ export async function logActivity(input: {
   targetId?: string;
   summary: string;
   actorRole?: string;
+  actorName?: string;
+  module?: string;
+  previousValue?: string;
+  newValue?: string;
 }): Promise<void> {
   const user = auth.currentUser;
   if (!user) return;
   try {
     const id = generateSafeId('log');
-    await setDoc(doc(db, 'activity_logs', id), {
+    const payload: Record<string, unknown> = {
       actorUid: user.uid,
       actorEmail: sanitizeText(user.email || 'staff', 160),
+      actorName: sanitizeText(input.actorName || user.displayName || user.email || 'staff', 140),
       actorRole: sanitizeText(input.actorRole || 'admin', 40),
       action: sanitizeText(input.action, 80),
+      module: sanitizeText(input.module || input.targetType, 60),
       targetType: sanitizeText(input.targetType, 80),
       targetId: sanitizeText(input.targetId || '', 128),
       summary: sanitizeText(input.summary, 500),
       createdAt: serverTimestamp(),
-    });
+    };
+    if (input.previousValue) {
+      payload.previousValue = sanitizeText(input.previousValue, 2000);
+    }
+    if (input.newValue) {
+      payload.newValue = sanitizeText(input.newValue, 2000);
+    }
+    await setDoc(doc(db, 'activity_logs', id), payload);
   } catch {
     // Audit logging must never crash the primary user action
   }
@@ -1985,19 +2172,50 @@ export async function saveFinanceTransaction(
   const cleanDate = sanitizeText(item.date, 30) || new Date().toISOString().slice(0, 10);
   const monthMatch = cleanDate.match(/^(\d{4}-\d{2})/);
   const monthKey = monthMatch ? monthMatch[1] : new Date().toISOString().slice(0, 7);
+  const cleanAmount = Math.max(0.01, Number(item.amount) || 0);
+  const cleanDescription = sanitizeText(item.description, VALIDATION_LIMITS.FINANCE.description);
+  const cleanCurrency = item.currency === 'USD' ? 'USD' : 'MZN';
+  const cleanCategory = sanitizeText(item.category || (item.type === 'income' ? 'oferta' : 'despesa_operacional'), 80);
+  const dedupKey = sanitizeText(
+    item.dedupKey ||
+      `${item.type}|${cleanDate}|${cleanCurrency}|${cleanAmount.toFixed(2)}|${cleanDescription.toLowerCase().trim()}`,
+    260
+  );
 
-  const payload = {
+  const payload: Record<string, unknown> = {
     type: item.type,
-    category: item.category,
-    amount: Math.max(0.01, Number(item.amount) || 0),
-    currency: item.currency === 'USD' ? 'USD' : 'MZN',
+    category: cleanCategory,
+    amount: cleanAmount,
+    currency: cleanCurrency,
     date: cleanDate,
-    description: sanitizeText(item.description, VALIDATION_LIMITS.FINANCE.description),
+    description: cleanDescription,
     reference: sanitizeText(item.reference, VALIDATION_LIMITS.FINANCE.reference),
     monthKey,
     recordedBy: sanitizeText(auth.currentUser?.email || 'financial_admin', 160),
+    recordedByUid: sanitizeText(auth.currentUser?.uid || '', 128),
+    recordedByName: sanitizeText(
+      auth.currentUser?.displayName || auth.currentUser?.email || 'financial_admin',
+      140
+    ),
+    dedupKey,
     updatedAt: serverTimestamp(),
   };
+
+  if (item.paymentMethod) {
+    payload.paymentMethod = item.paymentMethod;
+  }
+  if (item.attachmentUrl) {
+    payload.attachmentUrl = sanitizeText(item.attachmentUrl, 1000);
+  }
+  if (item.attachmentName) {
+    payload.attachmentName = sanitizeText(item.attachmentName, 260);
+  }
+  if (item.attachmentMime) {
+    payload.attachmentMime = sanitizeText(item.attachmentMime, 160);
+  }
+  if (item.attachmentPath) {
+    payload.attachmentPath = sanitizeText(item.attachmentPath, 400);
+  }
 
   try {
     if (existingId) {
@@ -2011,6 +2229,164 @@ export async function saveFinanceTransaction(
     return id;
   } catch (error) {
     handleFirestoreError(error, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
+  }
+}
+
+// ---------- CUSTOM FINANCE CATEGORIES ----------
+export function subscribeToFinanceCategories(
+  onNext: (rows: FinanceCategoryRecord[]) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const q = query(collection(db, 'finance_categories'), limit(100));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          ...(data as Omit<FinanceCategoryRecord, 'id' | 'createdAt' | 'updatedAt'>),
+          id: d.id,
+          createdAt: formatTimestamp(data.createdAt),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      rows.sort((a, b) => a.name.localeCompare(b.name));
+      onNext(rows);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export async function saveFinanceCategory(
+  cat: Omit<FinanceCategoryRecord, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>,
+  existingId?: string
+): Promise<string> {
+  const id = existingId && VALIDATION_LIMITS.ID_PATTERN.test(existingId) ? existingId : generateSafeId('cat');
+  const path = `finance_categories/${id}`;
+  const payload = {
+    name: sanitizeText(cat.name, 80),
+    type: cat.type === 'expense' ? 'expense' : 'income',
+    color: sanitizeText(cat.color || (cat.type === 'expense' ? '#BE123C' : '#047857'), 32),
+    isBuiltIn: Boolean(cat.isBuiltIn),
+    createdBy: sanitizeText(auth.currentUser?.email || 'financial_admin', 160),
+    updatedAt: serverTimestamp(),
+  };
+  try {
+    if (existingId) {
+      await updateDoc(doc(db, 'finance_categories', id), payload);
+    } else {
+      await setDoc(doc(db, 'finance_categories', id), {
+        ...payload,
+        createdAt: serverTimestamp(),
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
+  }
+}
+
+export async function deleteFinanceCategory(id: string): Promise<void> {
+  const path = `finance_categories/${id}`;
+  try {
+    await deleteDoc(doc(db, 'finance_categories', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+// ---------- MEMBER FINANCE VISIBILITY CONTROL (SUPER ADMIN ONLY WRITE) ----------
+export function subscribeToFinanceVisibilityDoc(
+  docId: string,
+  onNext: (settings: Partial<FinanceVisibilitySettings> | null) => void,
+  onError?: (error: Error) => void
+): () => void {
+  return onSnapshot(
+    doc(db, 'finance_visibility', docId),
+    (snap) => {
+      if (!snap.exists()) {
+        onNext(null);
+        return;
+      }
+      const data = snap.data();
+      onNext({
+        ...(data as Omit<FinanceVisibilitySettings, 'updatedAt'>),
+        updatedAt: formatTimestamp(data.updatedAt),
+      });
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export function subscribeToAllFinanceVisibilityOverrides(
+  onNext: (map: Record<string, Partial<FinanceVisibilitySettings>>) => void,
+  onError?: (error: Error) => void
+): () => void {
+  const q = query(collection(db, 'finance_visibility'), limit(300));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const result: Record<string, Partial<FinanceVisibilitySettings>> = {};
+      snap.docs.forEach((d) => {
+        const data = d.data();
+        result[d.id] = {
+          ...(data as Omit<FinanceVisibilitySettings, 'updatedAt'>),
+          updatedAt: formatTimestamp(data.updatedAt),
+        };
+      });
+      onNext(result);
+    },
+    (error) => onError?.(error)
+  );
+}
+
+export async function saveFinanceVisibility(
+  docId: string,
+  settings: Partial<FinanceVisibilitySettings>
+): Promise<void> {
+  const cleanId = docId === 'default' ? 'default' : sanitizeText(docId, 128);
+  if (!VALIDATION_LIMITS.ID_PATTERN.test(cleanId)) {
+    throw new Error('Identificador de visibilidade inválido.');
+  }
+  const path = `finance_visibility/${cleanId}`;
+  const allowedKeys: Array<Exclude<keyof FinanceVisibilitySettings, 'updatedBy' | 'updatedAt'>> = [
+    'viewTotalBalance',
+    'viewTotalIncome',
+    'viewTotalExpenses',
+    'viewMonthlyReports',
+    'viewAnnualReports',
+    'viewCharts',
+    'viewExpenseCategories',
+    'viewIncomeCategories',
+    'viewTransactions',
+    'viewSummaries',
+    'viewDocuments',
+  ];
+  const payload: Record<string, unknown> = {
+    updatedBy: sanitizeText(auth.currentUser?.email || 'super_admin', 160),
+    updatedAt: serverTimestamp(),
+  };
+  for (const key of allowedKeys) {
+    if (typeof settings[key] === 'boolean') {
+      payload[key] = settings[key];
+    } else if (cleanId === 'default') {
+      payload[key] = DEFAULT_FINANCE_VISIBILITY[key];
+    }
+  }
+  try {
+    await setDoc(doc(db, 'finance_visibility', cleanId), payload, { merge: cleanId !== 'default' });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteFinanceVisibilityOverride(memberUid: string): Promise<void> {
+  if (memberUid === 'default') return;
+  const path = `finance_visibility/${memberUid}`;
+  try {
+    await deleteDoc(doc(db, 'finance_visibility', memberUid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 

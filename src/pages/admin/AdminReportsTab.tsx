@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
-import { BarChart3, Download, FileSpreadsheet, Users, Wallet } from 'lucide-react';
+import { BarChart3, Download, FileSpreadsheet, FileText, Users, Wallet } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useToast } from '../../components/Toast';
+import { exportFinanceExcel, exportFinancePdf } from '../../utils/financeExport';
 import type {
   Announcement,
   ChurchEvent,
@@ -332,14 +333,50 @@ export function AdminReportsTab({
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              onClick={handleExportFinance}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#E8E1D2] hover:border-[#1F1B16] text-[#1F1B16] text-xs font-semibold rounded-lg min-h-[38px]"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#9A6F18]" />
-              {t('admin.reports.exportFinance')}
-            </button>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  exportFinancePdf({
+                    txs: financeTxs.filter((tx) => tx.currency === 'MZN'),
+                    currency: 'MZN',
+                    kind: 'summary',
+                    periodLabel: lang === 'en' ? 'All Records' : 'Todos os Registos',
+                    lang,
+                  });
+                  showToast(lang === 'en' ? 'PDF exported.' : 'Relatório PDF exportado.');
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#1F1B16] hover:bg-[#352E25] text-white text-xs font-semibold rounded-lg min-h-[38px]"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  exportFinanceExcel({
+                    txs: financeTxs.filter((tx) => tx.currency === 'MZN'),
+                    currency: 'MZN',
+                    kind: 'summary',
+                    periodLabel: lang === 'en' ? 'All Records' : 'Todos os Registos',
+                    lang,
+                  });
+                  showToast(lang === 'en' ? 'Excel exported.' : 'Relatório Excel (.xlsx) exportado.');
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#047857] hover:bg-[#065F46] text-white text-xs font-semibold rounded-lg min-h-[38px]"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                Excel
+              </button>
+              <button
+                type="button"
+                onClick={handleExportFinance}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#E8E1D2] hover:border-[#1F1B16] text-[#1F1B16] text-xs font-semibold rounded-lg min-h-[38px]"
+              >
+                <Download className="w-3.5 h-3.5 text-[#9A6F18]" />
+                CSV
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -33,12 +33,21 @@ import type {
   GalleryStatus,
 } from '../../types/church';
 import { VALIDATION_LIMITS } from '../../types/church';
+import {
+  formatBytesCompact,
+  GALLERY_MEDIA_ACCEPT_ATTR,
+  getFileExtension,
+  IMAGE_EXTENSIONS,
+  inspectImageDimensions,
+  sanitizeSvgFile,
+  sniffImageFormat,
+  SUPPORTED_IMAGE_FORMATS_LABEL,
+} from '../../utils/imageProcessing';
 
-const ACCEPTED_MEDIA_ATTR =
-  '.jpg,.jpeg,.png,.webp,.mp4,.webm,image/jpeg,image/png,image/webp,video/mp4,video/webm';
+const ACCEPTED_MEDIA_ATTR = GALLERY_MEDIA_ACCEPT_ATTR;
 
-const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'mp4', 'webm']);
 const VIDEO_EXTENSIONS = new Set(['mp4', 'webm']);
+const ALLOWED_EXTENSIONS = new Set([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS]);
 
 interface StagedMediaFile {
   localId: string;
@@ -46,6 +55,7 @@ interface StagedMediaFile {
   previewUrl: string;
   mediaType: 'image' | 'video';
   fileFormat: GalleryFileFormat;
+  dimensions?: { width: number; height: number } | null;
   title: string;
   description: string;
   category: GalleryCategory;
@@ -56,8 +66,7 @@ interface StagedMediaFile {
 }
 
 function getFileExt(fileName: string): string {
-  const parts = fileName.split('.');
-  return parts.length > 1 ? parts.pop()!.toLowerCase() : '';
+  return getFileExtension(fileName);
 }
 
 function formatToGalleryFormat(ext: string): GalleryFileFormat {
@@ -68,6 +77,24 @@ function formatToGalleryFormat(ext: string): GalleryFileFormat {
       return 'PNG';
     case 'webp':
       return 'WEBP';
+    case 'gif':
+      return 'GIF';
+    case 'svg':
+      return 'SVG';
+    case 'bmp':
+      return 'BMP';
+    case 'ico':
+      return 'ICO';
+    case 'avif':
+      return 'AVIF';
+    case 'heic':
+      return 'HEIC';
+    case 'heif':
+      return 'HEIF';
+    case 'tiff':
+      return 'TIFF';
+    case 'tif':
+      return 'TIF';
     case 'mp4':
       return 'MP4';
     case 'webm':
@@ -173,7 +200,7 @@ export function AdminGalleryTab({
           addBtn: '+ UPLOAD PHOTOS AND VIDEOS',
           heading: 'Photo and Video Gallery Management',
           subheading:
-            'Upload authentic church photos (JPG, JPEG, PNG, WEBP) and videos (MP4, WEBM), manage drafts, and edit published media.',
+            `Upload authentic church photos (${SUPPORTED_IMAGE_FORMATS_LABEL}) and videos (MP4, WEBM), manage drafts, and edit published media.`,
           totalCount: (n: number) => `${n} items`,
           publishedCount: (n: number) => `${n} published`,
           draftCount: (n: number) => `${n} drafts`,
@@ -196,7 +223,7 @@ export function AdminGalleryTab({
           cancelBtn: 'Cancel',
           modalUploadTitle: 'Upload Photos and Videos',
           modalUploadSubtitle:
-            'Select multiple photos and videos from your computer or Android phone gallery. Accepted formats: JPG, JPEG, PNG, WEBP, MP4, WEBM (max 100 MB each).',
+            `Select multiple photos and videos from your computer or Android phone gallery. Images: ${SUPPORTED_IMAGE_FORMATS_LABEL} (animated GIFs preserved, SVGs sanitized, oversized photos auto-optimized). Videos: MP4, WEBM.`,
           selectFilesBtn: 'Select Photos and Videos',
           selectHint: 'You can select multiple photos and videos at once.',
           batchCategoryLabel: 'Default category for new files',
@@ -212,7 +239,7 @@ export function AdminGalleryTab({
           uploadingLabel: 'Uploading...',
           uploadedDone: 'Uploaded',
           unsupportedFile: (name: string) =>
-            `Unsupported format for "${name}". Use JPG, JPEG, PNG, WEBP, MP4 or WEBM.`,
+            `Unsupported or invalid format for "${name}". Use ${SUPPORTED_IMAGE_FORMATS_LABEL}, MP4 or WEBM.`,
           fileTooLarge: (name: string) =>
             `File "${name}" exceeds the 100 MB maximum limit.`,
           missingTitleError: 'Every photo or video must have a title before saving.',
@@ -237,7 +264,7 @@ export function AdminGalleryTab({
           addBtn: '+ ADICIONAR FOTOGRAFIAS E VÍDEOS',
           heading: 'Gestão da Galeria de Fotografias e Vídeos',
           subheading:
-            'Carregue fotografias autênticas da igreja (JPG, JPEG, PNG, WEBP) e vídeos (MP4, WEBM), gira rascunhos e edite publicações.',
+            `Carregue fotografias autênticas da igreja (${SUPPORTED_IMAGE_FORMATS_LABEL}) e vídeos (MP4, WEBM), gira rascunhos e edite publicações.`,
           totalCount: (n: number) => `${n} registos`,
           publishedCount: (n: number) => `${n} publicados`,
           draftCount: (n: number) => `${n} rascunhos`,
@@ -261,7 +288,7 @@ export function AdminGalleryTab({
           cancelBtn: 'Cancelar',
           modalUploadTitle: 'Adicionar Fotografias e Vídeos',
           modalUploadSubtitle:
-            'Seleccione várias fotografias e vídeos a partir do computador ou da galeria do telemóvel Android. Formatos aceites: JPG, JPEG, PNG, WEBP, MP4 e WEBM (máx. 100 MB por ficheiro).',
+            `Seleccione várias fotografias e vídeos a partir do computador ou da galeria do telemóvel Android. Imagens: ${SUPPORTED_IMAGE_FORMATS_LABEL} (GIFs animados preservados, SVGs sanitizados, fotos muito grandes optimizadas). Vídeos: MP4 e WEBM.`,
           selectFilesBtn: 'Seleccionar Fotografias e Vídeos',
           selectHint: 'Pode seleccionar várias fotografias e vídeos em simultâneo.',
           batchCategoryLabel: 'Categoria padrão',
@@ -277,7 +304,7 @@ export function AdminGalleryTab({
           uploadingLabel: 'A carregar...',
           uploadedDone: 'Carregado',
           unsupportedFile: (name: string) =>
-            `Formato não suportado para "${name}". Utilize JPG, JPEG, PNG, WEBP, MP4 ou WEBM.`,
+            `Formato não suportado ou inválido para "${name}". Utilize ${SUPPORTED_IMAGE_FORMATS_LABEL}, MP4 ou WEBM.`,
           fileTooLarge: (name: string) =>
             `O ficheiro "${name}" excede o limite máximo permitido de 100 MB.`,
           missingTitleError: 'Todos os ficheiros devem ter um título antes de guardar.',
@@ -325,14 +352,22 @@ export function AdminGalleryTab({
     });
   }, [items, statusFilter, categoryFilter, searchQuery]);
 
-  const handleFilesSelected = (fileList: FileList | null) => {
+  const handleFilesSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
 
+    const files = Array.from(fileList);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+
     const nextItems: StagedMediaFile[] = [];
-    for (let i = 0; i < fileList.length; i += 1) {
-      const file = fileList[i];
+    for (let i = 0; i < files.length; i += 1) {
+      const file = files[i];
       const ext = getFileExt(file.name);
-      if (!ALLOWED_EXTENSIONS.has(ext)) {
+      const isVideo = VIDEO_EXTENSIONS.has(ext);
+      const looksLikeImage = IMAGE_EXTENSIONS.has(ext) || file.type.startsWith('image/');
+
+      if (!ALLOWED_EXTENSIONS.has(ext) && !looksLikeImage) {
         showToast(copy.unsupportedFile(file.name), 'error');
         continue;
       }
@@ -340,14 +375,38 @@ export function AdminGalleryTab({
         showToast(copy.fileTooLarge(file.name), 'error');
         continue;
       }
-      const mediaType: 'image' | 'video' = VIDEO_EXTENSIONS.has(ext) ? 'video' : 'image';
-      const previewUrl = URL.createObjectURL(file);
+
+      let stagedFile = file;
+      let detectedFormat: GalleryFileFormat = formatToGalleryFormat(ext);
+      let dimensions: { width: number; height: number } | null = null;
+
+      if (!isVideo) {
+        const sig = await sniffImageFormat(file);
+        if (!sig) {
+          showToast(copy.unsupportedFile(file.name), 'error');
+          continue;
+        }
+        detectedFormat = sig.format;
+        if (sig.format === 'SVG') {
+          try {
+            stagedFile = await sanitizeSvgFile(file, lang);
+          } catch (err) {
+            showToast(err instanceof Error ? err.message : copy.unsupportedFile(file.name), 'error');
+            continue;
+          }
+        } else {
+          dimensions = await inspectImageDimensions(stagedFile);
+        }
+      }
+
+      const previewUrl = URL.createObjectURL(stagedFile);
       nextItems.push({
         localId: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 7)}`,
-        file,
+        file: stagedFile,
         previewUrl,
-        mediaType,
-        fileFormat: formatToGalleryFormat(ext),
+        mediaType: isVideo ? 'video' : 'image',
+        fileFormat: detectedFormat,
+        dimensions,
         title: defaultTitleFromFilename(file.name),
         description: '',
         category: batchCategory,
@@ -359,9 +418,6 @@ export function AdminGalleryTab({
 
     if (nextItems.length > 0) {
       setStagedFiles((prev) => [...prev, ...nextItems]);
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
     }
   };
 
@@ -429,14 +485,18 @@ export function AdminGalleryTab({
           VALIDATION_LIMITS.GALLERY.maxFileSizeBytes
         );
 
+        const mediaUrl = uploaded.fileUrl.includes('firebasestorage')
+          ? uploaded.fileUrl
+          : `${uploaded.fileUrl}?mode=preview`;
         await saveGalleryItem({
           title: staged.title.trim(),
           description: staged.description.trim(),
           category: staged.category,
           mediaType: staged.mediaType,
-          fileFormat: staged.fileFormat,
+          fileFormat: (uploaded.fileType || staged.fileFormat) as GalleryFileFormat,
           fileId: uploaded.fileId,
-          mediaUrl: `${uploaded.fileUrl}?mode=preview`,
+          mediaUrl,
+          thumbnailUrl: uploaded.thumbnailUrl,
           date: staged.date.trim(),
           visibility: 'public',
           status: targetStatus,
@@ -517,6 +577,7 @@ export function AdminGalleryTab({
     setSavingEdit(true);
     try {
       let mediaUrl = editingItem.mediaUrl;
+      let thumbnailUrl = editingItem.thumbnailUrl;
       let mediaType = editingItem.mediaType;
       let fileId = editingItem.fileId;
       let fileFormat = editingItem.fileFormat;
@@ -532,10 +593,13 @@ export function AdminGalleryTab({
         if (editingItem.fileId) {
           await deleteBackendFile(editingItem.fileId);
         }
-        mediaUrl = `${uploaded.fileUrl}?mode=preview`;
+        mediaUrl = uploaded.fileUrl.includes('firebasestorage')
+          ? uploaded.fileUrl
+          : `${uploaded.fileUrl}?mode=preview`;
+        thumbnailUrl = uploaded.thumbnailUrl;
         mediaType = VIDEO_EXTENSIONS.has(ext) ? 'video' : 'image';
         fileId = uploaded.fileId;
-        fileFormat = formatToGalleryFormat(ext);
+        fileFormat = (uploaded.fileType || formatToGalleryFormat(ext)) as GalleryFileFormat;
       } else if (
         editingItem.fileId &&
         (editingItem.visibility || 'public') !== editVisibility
@@ -552,7 +616,7 @@ export function AdminGalleryTab({
           fileFormat,
           fileId,
           mediaUrl,
-          thumbnailUrl: editingItem.thumbnailUrl,
+          thumbnailUrl,
           date: editDate.trim(),
           adminId: editingItem.adminId,
           visibility: editVisibility,
@@ -715,6 +779,7 @@ export function AdminGalleryTab({
                       src={item.thumbnailUrl || item.mediaUrl}
                       alt={item.title}
                       visibility={item.visibility}
+                      loading="lazy"
                       className="w-full h-full object-contain"
                     />
                   )}
@@ -869,7 +934,7 @@ export function AdminGalleryTab({
                       accept={ACCEPTED_MEDIA_ATTR}
                       disabled={isUploadingBatch}
                       className="hidden"
-                      onChange={(e) => handleFilesSelected(e.target.files)}
+                      onChange={(e) => void handleFilesSelected(e.target.files)}
                     />
                     <p className="text-xs text-[#5E5649] mt-2">{copy.selectHint}</p>
                   </div>
@@ -950,6 +1015,11 @@ export function AdminGalleryTab({
                         )}
                         <span className="absolute top-2 left-2 px-2 py-0.5 bg-black/70 text-[10px] font-mono text-white rounded">
                           {staged.fileFormat}
+                        </span>
+                        <span className="absolute bottom-2 left-2 right-2 px-2 py-0.5 bg-black/65 text-[10px] font-mono text-white/95 rounded truncate">
+                          {staged.dimensions
+                            ? `${staged.dimensions.width}×${staged.dimensions.height} · ${formatBytesCompact(staged.file.size)}`
+                            : formatBytesCompact(staged.file.size)}
                         </span>
                       </div>
 
@@ -1055,9 +1125,17 @@ export function AdminGalleryTab({
                                   </>
                                 )}
                                 {staged.uploadState === 'error' && (
-                                  <span className="text-red-700 flex items-center gap-1">
-                                    <FileWarning className="w-3.5 h-3.5" />
-                                    {staged.errorMessage}
+                                  <span className="text-red-700 flex items-center gap-1.5 flex-wrap">
+                                    <FileWarning className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{staged.errorMessage}</span>
+                                    <button
+                                      type="button"
+                                      disabled={isUploadingBatch}
+                                      onClick={() => void handleBatchSubmit('published')}
+                                      className="underline font-semibold text-red-900 hover:opacity-80"
+                                    >
+                                      {lang === 'en' ? 'Retry' : 'Tentar novamente'}
+                                    </button>
                                   </span>
                                 )}
                               </span>
@@ -1248,11 +1326,14 @@ export function AdminGalleryTab({
                 <input
                   type="file"
                   accept={ACCEPTED_MEDIA_ATTR}
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const f = e.target.files?.[0] || null;
+                    e.target.value = '';
                     if (!f) return;
                     const ext = getFileExt(f.name);
-                    if (!ALLOWED_EXTENSIONS.has(ext)) {
+                    const isVideo = VIDEO_EXTENSIONS.has(ext);
+                    const looksLikeImage = IMAGE_EXTENSIONS.has(ext) || f.type.startsWith('image/');
+                    if (!ALLOWED_EXTENSIONS.has(ext) && !looksLikeImage) {
                       showToast(copy.unsupportedFile(f.name), 'error');
                       return;
                     }
@@ -1260,9 +1341,25 @@ export function AdminGalleryTab({
                       showToast(copy.fileTooLarge(f.name), 'error');
                       return;
                     }
+                    let nextFile = f;
+                    if (!isVideo) {
+                      const sig = await sniffImageFormat(f);
+                      if (!sig) {
+                        showToast(copy.unsupportedFile(f.name), 'error');
+                        return;
+                      }
+                      if (sig.format === 'SVG') {
+                        try {
+                          nextFile = await sanitizeSvgFile(f, lang);
+                        } catch (err) {
+                          showToast(err instanceof Error ? err.message : copy.unsupportedFile(f.name), 'error');
+                          return;
+                        }
+                      }
+                    }
                     if (editReplacementPreview) URL.revokeObjectURL(editReplacementPreview);
-                    setEditReplacementFile(f);
-                    setEditReplacementPreview(URL.createObjectURL(f));
+                    setEditReplacementFile(nextFile);
+                    setEditReplacementPreview(URL.createObjectURL(nextFile));
                   }}
                   className="w-full text-xs text-[#2B465F]"
                 />

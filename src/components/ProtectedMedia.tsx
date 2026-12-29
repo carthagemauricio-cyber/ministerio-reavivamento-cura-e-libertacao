@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ImageOff } from 'lucide-react';
 import { fetchProtectedFileBlobUrl, sanitizeExternalUrl } from '../services/firestoreService';
 
 function resolvePublicPreviewUrl(url: string): string {
@@ -51,7 +52,7 @@ export function ProtectedImage({
   alt,
   visibility,
   className,
-  loading,
+  loading = 'lazy',
 }: {
   src: string;
   alt: string;
@@ -60,15 +61,31 @@ export function ProtectedImage({
   loading?: 'lazy' | 'eager';
 }) {
   const resolved = useResolvedMediaSrc(src, visibility === 'members' || visibility === 'private');
-  if (!resolved) {
-    return <div className={className} aria-label={alt} />;
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [resolved]);
+
+  if (!resolved || failed) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center bg-[#FAF8F4] text-[#9A6F18]/75 p-4 text-center ${className || ''}`}
+        role="img"
+        aria-label={alt}
+      >
+        <ImageOff className="w-6 h-6 opacity-70" />
+      </div>
+    );
   }
   return (
     <img
       src={resolved}
       alt={alt}
       loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
       className={className}
     />
   );

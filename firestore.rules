@@ -63,35 +63,126 @@ service cloud.firestore {
     }
 
     function hasAdminDoc() {
-      return isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        (!('isActive' in get(/databases/$(database)/documents/admins/$(request.auth.uid)).data) ||
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.isActive != false);
+    }
+
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
     }
 
     function adminRole() {
-      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role;
+      return adminDoc().role;
     }
 
     function isSuperAdmin() {
       return isRootAdmin() || hasClaimSuperAdmin() || (hasAdminDoc() && adminRole() == 'super_admin');
     }
 
+    function isFullAdmin() {
+      return isSuperAdmin() || hasClaimRole(['full_admin']) || (hasAdminDoc() && adminRole() in ['super_admin', 'full_admin']);
+    }
+
+    function hasCustomModulePerm(moduleKey, actionKey) {
+      return hasAdminDoc() &&
+        moduleKey != 'admins' &&
+        ('permissions' in adminDoc()) &&
+        (adminDoc().permissions is map) &&
+        (moduleKey in adminDoc().permissions) &&
+        (adminDoc().permissions[moduleKey] is map) &&
+        (actionKey in adminDoc().permissions[moduleKey]) &&
+        adminDoc().permissions[moduleKey][actionKey] == true;
+    }
+
+    function isModuleDenied(moduleKey, actionKey) {
+      return hasAdminDoc() &&
+        ('permissions' in adminDoc()) &&
+        (adminDoc().permissions is map) &&
+        (moduleKey in adminDoc().permissions) &&
+        (adminDoc().permissions[moduleKey] is map) &&
+        (actionKey in adminDoc().permissions[moduleKey]) &&
+        adminDoc().permissions[moduleKey][actionKey] == false;
+    }
+
+    function hasModulePerm(moduleKey, actionKey) {
+      return isSuperAdmin() || (
+        moduleKey != 'admins' &&
+        !isModuleDenied(moduleKey, actionKey) &&
+        (
+          hasCustomModulePerm(moduleKey, actionKey) ||
+          (isFullAdmin() && moduleKey != 'admins') ||
+          (moduleKey == 'finance' && (
+            hasClaimRole(['financial_admin']) ||
+            (hasAdminDoc() && adminRole() in ['super_admin', 'full_admin', 'financial_admin'])
+          )) ||
+          (moduleKey in ['members', 'activity', 'settings'] && (
+            hasClaimRole(['admin']) ||
+            (hasAdminDoc() && adminRole() in ['super_admin', 'full_admin', 'admin'])
+          )) ||
+          (moduleKey in ['content', 'prayers', 'testimonials', 'messages'] && (
+            hasClaimRole(['admin', 'content_manager', 'editor']) ||
+            (hasAdminDoc() && adminRole() in ['super_admin', 'full_admin', 'admin', 'content_manager', 'editor'])
+          )) ||
+          (moduleKey == 'reports' && (
+            hasClaimRole(['admin', 'content_manager', 'financial_admin']) ||
+            (hasAdminDoc() && adminRole() in ['super_admin', 'full_admin', 'admin', 'content_manager', 'financial_admin'])
+          ))
+        )
+      );
+    }
+
     function isGeneralAdmin() {
-      return isSuperAdmin() || hasClaimRole(['admin']) || (hasAdminDoc() && adminRole() in ['super_admin', 'admin']);
+      return isSuperAdmin() || isFullAdmin() || hasClaimRole(['admin']) || (hasAdminDoc() && adminRole() in ['super_admin', 'full_admin', 'admin']);
     }
 
     function isContentManager() {
-      return isGeneralAdmin() || hasClaimRole(['content_manager', 'editor']) || (hasAdminDoc() && adminRole() in ['super_admin', 'admin', 'content_manager', 'editor']);
+      return hasModulePerm('content', 'view') || isGeneralAdmin() || hasClaimRole(['content_manager', 'editor']) || (hasAdminDoc() && adminRole() in ['super_admin', 'full_admin', 'admin', 'content_manager', 'editor']);
     }
 
     function isFinancialAdmin() {
-      return isGeneralAdmin() || hasClaimRole(['financial_admin']) || (hasAdminDoc() && adminRole() in ['super_admin', 'admin', 'financial_admin']);
+      return hasModulePerm('finance', 'view');
+    }
+
+    function canCreateFinance() {
+      return hasModulePerm('finance', 'create') || isSuperAdmin();
+    }
+
+    function canEditFinance() {
+      return hasModulePerm('finance', 'edit') || isSuperAdmin();
+    }
+
+    function canDeleteFinance() {
+      return hasModulePerm('finance', 'delete') || isSuperAdmin();
     }
 
     function isAnyStaff() {
-      return isContentManager() || isFinancialAdmin();
+      return isSuperAdmin() || isFullAdmin() || isContentManager() || isFinancialAdmin() || hasAdminDoc();
     }
 
     function isAdmin() {
       return isContentManager();
+    }
+
+    function memberCanViewFinance(flagKey) {
+      return isSignedIn() && (
+        (exists(/databases/$(database)/documents/finance_visibility/$(request.auth.uid)) &&
+          flagKey in get(/databases/$(database)/documents/finance_visibility/$(request.auth.uid)).data &&
+          get(/databases/$(database)/documents/finance_visibility/$(request.auth.uid)).data[flagKey] == true) ||
+        (!(exists(/databases/$(database)/documents/finance_visibility/$(request.auth.uid)) &&
+            flagKey in get(/databases/$(database)/documents/finance_visibility/$(request.auth.uid)).data) &&
+          exists(/databases/$(database)/documents/finance_visibility/default) &&
+          flagKey in get(/databases/$(database)/documents/finance_visibility/default).data &&
+          get(/databases/$(database)/documents/finance_visibility/default).data[flagKey] == true)
+      );
+    }
+
+    function memberCanViewSummaries() {
+      return isSignedIn() && (
+        !exists(/databases/$(database)/documents/finance_visibility/default) &&
+        !exists(/databases/$(database)/documents/finance_visibility/$(request.auth.uid))
+      ) || memberCanViewFinance('viewSummaries');
     }
 
     function isOptionalString(data, key, maxLen) {
@@ -150,14 +241,64 @@ service cloud.firestore {
 
     function isValidAdminUser(data, adminId) {
       return data.keys().hasAll(['uid', 'email', 'name', 'role', 'addedBy', 'createdAt']) &&
-        data.keys().hasOnly(['uid', 'email', 'name', 'role', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'role', 'isActive', 'permissions', 'permissionGroupId', 'addedBy', 'createdAt', 'updatedAt']) &&
         data.uid == adminId &&
         isValidId(data.uid) &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
-        data.role in ['super_admin', 'admin', 'content_manager', 'financial_admin', 'editor'] &&
+        data.role in ['super_admin', 'full_admin', 'admin', 'content_manager', 'financial_admin', 'editor'] &&
+        (!('isActive' in data) || data.isActive is bool) &&
+        (!('permissions' in data) || data.permissions is map) &&
+        isOptionalString(data, 'permissionGroupId', 128) &&
         data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 &&
-        data.createdAt is timestamp;
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidPermissionGroup(data) {
+      return data.keys().hasAll(['name', 'baseRole', 'permissions', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'description', 'baseRole', 'permissions', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        isOptionalString(data, 'description', 300) &&
+        data.baseRole in ['full_admin', 'admin', 'content_manager', 'financial_admin', 'editor'] &&
+        data.permissions is map &&
+        isOptionalString(data, 'createdBy', 160) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFinanceVisibility(data) {
+      return data.keys().hasOnly([
+        'viewTotalBalance', 'viewTotalIncome', 'viewTotalExpenses',
+        'viewMonthlyReports', 'viewAnnualReports', 'viewCharts',
+        'viewExpenseCategories', 'viewIncomeCategories', 'viewTransactions',
+        'viewSummaries', 'viewDocuments', 'updatedBy', 'updatedAt'
+      ]) &&
+        (!('viewTotalBalance' in data) || data.viewTotalBalance is bool) &&
+        (!('viewTotalIncome' in data) || data.viewTotalIncome is bool) &&
+        (!('viewTotalExpenses' in data) || data.viewTotalExpenses is bool) &&
+        (!('viewMonthlyReports' in data) || data.viewMonthlyReports is bool) &&
+        (!('viewAnnualReports' in data) || data.viewAnnualReports is bool) &&
+        (!('viewCharts' in data) || data.viewCharts is bool) &&
+        (!('viewExpenseCategories' in data) || data.viewExpenseCategories is bool) &&
+        (!('viewIncomeCategories' in data) || data.viewIncomeCategories is bool) &&
+        (!('viewTransactions' in data) || data.viewTransactions is bool) &&
+        (!('viewSummaries' in data) || data.viewSummaries is bool) &&
+        (!('viewDocuments' in data) || data.viewDocuments is bool) &&
+        isOptionalString(data, 'updatedBy', 160) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidFinanceCategory(data) {
+      return data.keys().hasAll(['name', 'type', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'type', 'color', 'isBuiltIn', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.type in ['income', 'expense'] &&
+        isOptionalString(data, 'color', 32) &&
+        (!('isBuiltIn' in data) || data.isBuiltIn is bool) &&
+        isOptionalString(data, 'createdBy', 160) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
     }
 
     function isValidHistoryMilestone(data) {
@@ -231,7 +372,7 @@ service cloud.firestore {
         data.category in ['Estudos Bíblicos', 'Livros Cristãos', 'Materiais de Ensino', 'Pregações', 'Documentos da Igreja', 'Devocionais', 'Outros Recursos'] &&
         isValidId(data.fileId) &&
         data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 260 &&
-        data.fileType in ['PDF', 'DOC', 'DOCX', 'PPT', 'PPTX', 'XLS', 'XLSX', 'MP3', 'MP4', 'JPG', 'PNG'] &&
+        data.fileType in ['PDF', 'DOC', 'DOCX', 'PPT', 'PPTX', 'XLS', 'XLSX', 'MP3', 'MP4', 'WEBM', 'JPG', 'JPEG', 'PNG', 'WEBP', 'GIF', 'SVG', 'BMP', 'ICO', 'AVIF', 'HEIC', 'HEIF', 'TIFF', 'TIF'] &&
         data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 160 &&
         data.fileSize is number && data.fileSize >= 1 && data.fileSize <= 104857600 &&
         data.fileUrl is string && data.fileUrl.size() >= 1 && data.fileUrl.size() <= 600 &&
@@ -270,7 +411,7 @@ service cloud.firestore {
           'Outros Momentos'
         ] &&
         data.mediaType in ['image', 'video'] &&
-        (!('fileFormat' in data) || data.fileFormat in ['JPG', 'JPEG', 'PNG', 'WEBP', 'MP4', 'WEBM']) &&
+        (!('fileFormat' in data) || data.fileFormat in ['JPG', 'JPEG', 'PNG', 'WEBP', 'GIF', 'SVG', 'BMP', 'ICO', 'AVIF', 'HEIC', 'HEIF', 'TIFF', 'TIF', 'MP4', 'WEBM']) &&
         (!('fileId' in data) || data.fileId == '' || isValidId(data.fileId)) &&
         (!('albumId' in data) || data.albumId == '' || isValidId(data.albumId)) &&
         (!('visibility' in data) || data.visibility in ['public', 'members']) &&
@@ -301,16 +442,29 @@ service cloud.firestore {
 
     function isValidFinanceTransaction(data) {
       return data.keys().hasAll(['type', 'category', 'amount', 'currency', 'date', 'description', 'monthKey', 'recordedBy', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['type', 'category', 'amount', 'currency', 'date', 'description', 'reference', 'monthKey', 'recordedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'type', 'category', 'amount', 'currency', 'date', 'description', 'reference',
+          'paymentMethod', 'attachmentUrl', 'attachmentName', 'attachmentMime', 'attachmentPath',
+          'monthKey', 'recordedBy', 'recordedByUid', 'recordedByName', 'dedupKey',
+          'createdAt', 'updatedAt'
+        ]) &&
         data.type in ['income', 'expense'] &&
-        data.category in ['dizimo', 'oferta', 'doacao', 'outra_receita', 'despesa_operacional', 'accao_social', 'construcao', 'outra_despesa'] &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
         data.amount is number && data.amount > 0 && data.amount <= 1000000000 &&
         data.currency in ['MZN', 'USD'] &&
         data.date is string && data.date.size() >= 8 && data.date.size() <= 30 &&
         data.description is string && data.description.size() >= 1 && data.description.size() <= 600 &&
         isOptionalString(data, 'reference', 120) &&
+        (!('paymentMethod' in data) || data.paymentMethod in ['dinheiro', 'transferencia', 'mpesa', 'emola', 'mkesh', 'deposito', 'cheque', 'cartao', 'outro']) &&
+        isOptionalString(data, 'attachmentUrl', 1000) &&
+        isOptionalString(data, 'attachmentName', 260) &&
+        isOptionalString(data, 'attachmentMime', 160) &&
+        isOptionalString(data, 'attachmentPath', 400) &&
         data.monthKey is string && data.monthKey.matches('^\\d{4}-\\d{2}$') &&
         data.recordedBy is string && data.recordedBy.size() >= 1 && data.recordedBy.size() <= 160 &&
+        isOptionalString(data, 'recordedByUid', 128) &&
+        isOptionalString(data, 'recordedByName', 140) &&
+        isOptionalString(data, 'dedupKey', 260) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -337,14 +491,18 @@ service cloud.firestore {
 
     function isValidActivityLog(data) {
       return data.keys().hasAll(['actorUid', 'actorEmail', 'actorRole', 'action', 'targetType', 'targetId', 'summary', 'createdAt']) &&
-        data.keys().hasOnly(['actorUid', 'actorEmail', 'actorRole', 'action', 'targetType', 'targetId', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['actorUid', 'actorEmail', 'actorName', 'actorRole', 'action', 'module', 'targetType', 'targetId', 'summary', 'previousValue', 'newValue', 'createdAt']) &&
         isValidId(data.actorUid) &&
         data.actorEmail is string && data.actorEmail.size() >= 1 && data.actorEmail.size() <= 160 &&
+        isOptionalString(data, 'actorName', 140) &&
         data.actorRole is string && data.actorRole.size() >= 1 && data.actorRole.size() <= 40 &&
         data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
+        isOptionalString(data, 'module', 60) &&
         data.targetType is string && data.targetType.size() >= 1 && data.targetType.size() <= 80 &&
         data.targetId is string && data.targetId.size() <= 128 &&
         data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+        isOptionalString(data, 'previousValue', 2000) &&
+        isOptionalString(data, 'newValue', 2000) &&
         data.createdAt is timestamp;
     }
 
@@ -467,8 +625,8 @@ service cloud.firestore {
     }
 
     match /admins/{adminId} {
-      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isGeneralAdmin());
-      allow list: if isGeneralAdmin();
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isSuperAdmin() || isGeneralAdmin());
+      allow list: if isSuperAdmin() || isGeneralAdmin();
       allow create: if isSuperAdmin() &&
         isValidId(adminId) &&
         isValidAdminUser(incoming(), adminId) &&
@@ -481,11 +639,21 @@ service cloud.firestore {
         (
           (isProtectedRootAdminDoc(existing()) && isRootAdmin() &&
             incoming().role == 'super_admin' &&
+            (!('isActive' in incoming()) || incoming().isActive == true) &&
             incoming().email.lower() == existing().email.lower()) ||
           (!isProtectedRootAdminDoc(existing()) && !isProtectedRootAdminDoc(incoming()) && isSuperAdmin()) ||
           (isAnyStaff() && request.auth.uid == adminId && incoming().diff(existing()).affectedKeys().hasOnly(['name']))
         );
       allow delete: if isSuperAdmin() && isValidId(adminId) && !isProtectedRootAdminDoc(existing());
+    }
+
+    match /permission_groups/{groupId} {
+      allow get, list: if isSuperAdmin();
+      allow create: if isSuperAdmin() && isValidId(groupId) && isValidPermissionGroup(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isSuperAdmin() && isValidId(groupId) && isValidPermissionGroup(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isSuperAdmin() && isValidId(groupId);
     }
 
     match /members/{memberId} {
@@ -595,30 +763,73 @@ service cloud.firestore {
       allow delete: if isContentManager() && isValidId(itemId);
     }
 
-    match /finance_transactions/{txId} {
-      allow get: if isFinancialAdmin() && isValidId(txId);
-      allow list: if isFinancialAdmin();
-      allow create: if isFinancialAdmin() && isValidId(txId) && isValidFinanceTransaction(incoming()) &&
+    match /finance_categories/{catId} {
+      allow get, list: if isFinancialAdmin() ||
+        memberCanViewFinance('viewIncomeCategories') ||
+        memberCanViewFinance('viewExpenseCategories') ||
+        memberCanViewFinance('viewTransactions') ||
+        memberCanViewFinance('viewCharts');
+      allow create: if canCreateFinance() && isValidId(catId) && isValidFinanceCategory(incoming()) &&
         incoming().createdAt == request.time && incoming().updatedAt == request.time;
-      allow update: if isFinancialAdmin() && isValidId(txId) && isValidFinanceTransaction(incoming()) &&
+      allow update: if canEditFinance() && isValidId(catId) && isValidFinanceCategory(incoming()) &&
         incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
-      allow delete: if isFinancialAdmin() && isValidId(txId);
+      allow delete: if canDeleteFinance() && isValidId(catId);
+    }
+
+    match /finance_visibility/{docId} {
+      allow get: if isSuperAdmin() || (
+        isSignedIn() && (docId == 'default' || docId == request.auth.uid)
+      );
+      allow list: if isSuperAdmin();
+      allow create, update: if isSuperAdmin() && isValidId(docId) && isValidFinanceVisibility(incoming()) &&
+        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow delete: if isSuperAdmin() && isValidId(docId) && docId != 'default';
+    }
+
+    match /finance_transactions/{txId} {
+      allow get: if isValidId(txId) && (
+        isFinancialAdmin() ||
+        memberCanViewFinance('viewTransactions') ||
+        memberCanViewFinance('viewTotalBalance') ||
+        memberCanViewFinance('viewTotalIncome') ||
+        memberCanViewFinance('viewTotalExpenses') ||
+        memberCanViewFinance('viewMonthlyReports') ||
+        memberCanViewFinance('viewAnnualReports') ||
+        memberCanViewFinance('viewCharts') ||
+        memberCanViewFinance('viewIncomeCategories') ||
+        memberCanViewFinance('viewExpenseCategories')
+      );
+      allow list: if isFinancialAdmin() ||
+        memberCanViewFinance('viewTransactions') ||
+        memberCanViewFinance('viewTotalBalance') ||
+        memberCanViewFinance('viewTotalIncome') ||
+        memberCanViewFinance('viewTotalExpenses') ||
+        memberCanViewFinance('viewMonthlyReports') ||
+        memberCanViewFinance('viewAnnualReports') ||
+        memberCanViewFinance('viewCharts') ||
+        memberCanViewFinance('viewIncomeCategories') ||
+        memberCanViewFinance('viewExpenseCategories');
+      allow create: if canCreateFinance() && isValidId(txId) && isValidFinanceTransaction(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if canEditFinance() && isValidId(txId) && isValidFinanceTransaction(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if canDeleteFinance() && isValidId(txId);
     }
 
     match /finance_summaries/{summaryId} {
       allow get: if isValidId(summaryId) && (
         isFinancialAdmin() ||
-        (isSignedIn() && existing().isPublished == true)
+        (existing().isPublished == true && memberCanViewSummaries())
       );
-      allow list: if isFinancialAdmin() || (isSignedIn() && resource.data.isPublished == true);
-      allow create, update: if isFinancialAdmin() && isValidId(summaryId) && isValidFinanceSummary(incoming()) &&
+      allow list: if isFinancialAdmin() || (resource.data.isPublished == true && memberCanViewSummaries());
+      allow create, update: if (canCreateFinance() || canEditFinance()) && isValidId(summaryId) && isValidFinanceSummary(incoming()) &&
         incoming().updatedAt == request.time;
-      allow delete: if isFinancialAdmin() && isValidId(summaryId);
+      allow delete: if canDeleteFinance() && isValidId(summaryId);
     }
 
     match /activity_logs/{logId} {
-      allow get: if isGeneralAdmin() && isValidId(logId);
-      allow list: if isGeneralAdmin();
+      allow get: if (isSuperAdmin() || hasModulePerm('activity', 'view')) && isValidId(logId);
+      allow list: if isSuperAdmin() || hasModulePerm('activity', 'view');
       allow create: if isAnyStaff() && isValidId(logId) && isValidActivityLog(incoming()) &&
         incoming().actorUid == request.auth.uid && incoming().createdAt == request.time;
       allow update: if false;

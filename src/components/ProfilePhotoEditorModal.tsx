@@ -19,11 +19,16 @@ import {
   mapStorageError,
   removeMemberProfilePhoto,
   uploadMemberProfilePhoto,
+  validateAndSanitizeProfilePhoto,
   validateProfilePhotoFile,
   type PhotoCropState,
   type ProfilePhotoMetadata,
   type UploadStage,
 } from '../services/profilePhotoService';
+import {
+  formatBytesCompact,
+  IMAGE_ACCEPT_ATTR,
+} from '../utils/imageProcessing';
 import { MemberAvatar } from './MemberAvatar';
 
 interface ProfilePhotoEditorModalProps {
@@ -104,7 +109,7 @@ export function ProfilePhotoEditorModal({
 
   if (!open) return null;
 
-  const handleFilePicked = (file: File | null | undefined) => {
+  const handleFilePicked = async (file: File | null | undefined) => {
     if (!file || uploadInFlightRef.current || removeInFlightRef.current) return;
     setError(null);
     setConfirmRemove(false);
@@ -115,12 +120,17 @@ export function ProfilePhotoEditorModal({
       return;
     }
 
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    const url = URL.createObjectURL(file);
-    setSelectedFile(file);
-    setPreviewUrl(url);
-    setNaturalSize(null);
-    setCrop({ zoom: 1, offsetX: 0, offsetY: 0 });
+    try {
+      const checked = await validateAndSanitizeProfilePhoto(file, lang);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      const url = URL.createObjectURL(checked.file);
+      setSelectedFile(checked.file);
+      setPreviewUrl(url);
+      setNaturalSize(null);
+      setCrop({ zoom: 1, offsetX: 0, offsetY: 0 });
+    } catch (err) {
+      setError(mapStorageError(err, lang));
+    }
   };
 
   const handleResetCrop = () => {
@@ -275,8 +285,8 @@ export function ProfilePhotoEditorModal({
             </h3>
             <p className="text-[11px] text-[#5E5649] mt-0.5">
               {lang === 'en'
-                ? 'JPG, PNG or WebP · Max 5 MB · Automatically resized'
-                : 'JPG, PNG ou WebP · Máx. 5 MB · Redimensionada automaticamente'}
+                ? 'JPG, PNG, WebP, GIF, SVG, BMP, AVIF, HEIC, TIFF · Max 15 MB · Auto-resized'
+                : 'JPG, PNG, WebP, GIF, SVG, BMP, AVIF, HEIC, TIFF · Máx. 15 MB · Redimensionada'}
             </p>
           </div>
           <button
@@ -295,10 +305,10 @@ export function ProfilePhotoEditorModal({
           <input
             ref={galleryInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={IMAGE_ACCEPT_ATTR}
             className="hidden"
             onChange={(e) => {
-              handleFilePicked(e.target.files?.[0]);
+              void handleFilePicked(e.target.files?.[0]);
               e.target.value = '';
             }}
           />
@@ -309,7 +319,7 @@ export function ProfilePhotoEditorModal({
             capture="user"
             className="hidden"
             onChange={(e) => {
-              handleFilePicked(e.target.files?.[0]);
+              void handleFilePicked(e.target.files?.[0]);
               e.target.value = '';
             }}
           />
@@ -353,6 +363,11 @@ export function ProfilePhotoEditorModal({
                   {lang === 'en'
                     ? 'Drag to reposition inside the circle.'
                     : 'Arraste para posicionar dentro do círculo.'}
+                  {naturalSize && selectedFile && (
+                    <span className="block font-mono text-[10px] text-[#9A6F18] mt-0.5">
+                      {naturalSize.w}×{naturalSize.h}px · {formatBytesCompact(selectedFile.size)}
+                    </span>
+                  )}
                 </p>
 
                 {/* Zoom control */}
@@ -457,9 +472,18 @@ export function ProfilePhotoEditorModal({
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 leading-relaxed"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 leading-relaxed flex flex-col gap-2"
             >
-              {error}
+              <span>{error}</span>
+              {selectedFile && !uploading && (
+                <button
+                  type="button"
+                  onClick={() => void handleUpload()}
+                  className="self-start text-[11px] font-semibold text-red-900 underline hover:opacity-80"
+                >
+                  {lang === 'en' ? 'Retry upload' : 'Tentar novamente'}
+                </button>
+              )}
             </div>
           )}
 

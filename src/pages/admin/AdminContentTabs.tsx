@@ -11,6 +11,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { IMAGE_ACCEPT_ATTR } from '../../utils/imageProcessing';
 import {
   EVENT_STATUS_LABELS,
   EVENT_TYPE_LABELS,
@@ -250,11 +251,12 @@ export function AdminGeneralSettingsTab({
                 Carregar
                 <input
                   type="file"
-                  accept=".png,.jpg,.jpeg"
+                  accept={IMAGE_ACCEPT_ATTR}
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     if (f) void handleImageUpload('logoUrl', f);
+                    e.target.value = '';
                   }}
                 />
               </label>
@@ -277,11 +279,12 @@ export function AdminGeneralSettingsTab({
                 Carregar
                 <input
                   type="file"
-                  accept=".png,.jpg,.jpeg"
+                  accept={IMAGE_ACCEPT_ATTR}
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     if (f) void handleImageUpload('heroImageUrl', f);
+                    e.target.value = '';
                   }}
                 />
               </label>
@@ -583,10 +586,11 @@ export function AdminHistoryTab({
             Foto
             <input
               type="file"
-              accept=".png,.jpg,.jpeg"
+              accept={IMAGE_ACCEPT_ATTR}
               className="hidden"
               onChange={async (e) => {
                 const f = e.target.files?.[0];
+                e.target.value = '';
                 if (!f) return;
                 try {
                   const res = await uploadFileToBackend(f, 'public');
@@ -783,10 +787,11 @@ export function AdminMinistriesTab({
               Foto
               <input
                 type="file"
-                accept=".png,.jpg,.jpeg"
+                accept={IMAGE_ACCEPT_ATTR}
                 className="hidden"
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
+                  e.target.value = '';
                   if (!f) return;
                   try {
                     const res = await uploadFileToBackend(f, 'public');
@@ -1021,10 +1026,11 @@ export function AdminEventsTab({
               Banner
               <input
                 type="file"
-                accept=".png,.jpg,.jpeg"
+                accept={IMAGE_ACCEPT_ATTR}
                 className="hidden"
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
+                  e.target.value = '';
                   if (!f) return;
                   try {
                     const res = await uploadFileToBackend(f, 'public');
@@ -1260,10 +1266,11 @@ export function AdminSermonsTab({
               Capa
               <input
                 type="file"
-                accept=".png,.jpg,.jpeg"
+                accept={IMAGE_ACCEPT_ATTR}
                 className="hidden"
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
+                  e.target.value = '';
                   if (!f) return;
                   try {
                     const res = await uploadFileToBackend(f, 'public');

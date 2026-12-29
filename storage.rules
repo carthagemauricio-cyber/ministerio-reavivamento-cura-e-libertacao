@@ -38,39 +38,84 @@ service firebase.storage {
         (isVerifiedUser() && request.auth.token.role in ['content_manager', 'editor']) ||
         (isVerifiedUser() &&
           firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
-          firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'admin', 'content_manager', 'editor']);
+          firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'full_admin', 'admin', 'content_manager', 'editor'] &&
+          (!('isActive' in firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data) ||
+            firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.isActive != false));
+    }
+
+    function isFinancialAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerifiedUser() && (
+          request.auth.token.rootAdmin == true ||
+          request.auth.token.superAdmin == true ||
+          request.auth.token.role in ['super_admin', 'superadmin', 'full_admin', 'financial_admin']
+        )) ||
+        (isVerifiedUser() &&
+          firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
+          (!('isActive' in firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data) ||
+            firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.isActive != false) &&
+          (
+            firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.role in ['super_admin', 'full_admin', 'financial_admin'] ||
+            (('permissions' in firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data) &&
+              firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.permissions.finance.view == true)
+          ));
+    }
+
+    function memberCanViewFinanceDocs() {
+      return isSignedIn() && (
+        (firestore.exists(/databases/(default)/documents/finance_visibility/$(request.auth.uid)) &&
+          'viewDocuments' in firestore.get(/databases/(default)/documents/finance_visibility/$(request.auth.uid)).data &&
+          firestore.get(/databases/(default)/documents/finance_visibility/$(request.auth.uid)).data.viewDocuments == true) ||
+        (!(firestore.exists(/databases/(default)/documents/finance_visibility/$(request.auth.uid)) &&
+            'viewDocuments' in firestore.get(/databases/(default)/documents/finance_visibility/$(request.auth.uid)).data) &&
+          firestore.exists(/databases/(default)/documents/finance_visibility/default) &&
+          firestore.get(/databases/(default)/documents/finance_visibility/default).data.viewDocuments == true)
+      );
+    }
+
+    function isValidFinanceDoc() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 20 * 1024 * 1024 &&
+        (isAllowedImageMime() || request.resource.contentType.matches(
+          '(application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|application/vnd\\.ms-excel|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet|text/csv|text/plain)'
+        ));
+    }
+
+    function isAllowedImageMime() {
+      return request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif|svg\\+xml|bmp|x-ms-bmp|x-icon|vnd\\.microsoft\\.icon|avif|heic|heif|tiff)');
     }
 
     function isValidImage(maxBytes) {
       return request.resource != null &&
         request.resource.size > 0 &&
         request.resource.size <= maxBytes &&
-        request.resource.contentType.matches('image/(jpeg|png|webp)');
+        isAllowedImageMime();
     }
 
     function isValidGalleryMedia() {
       return request.resource != null &&
         request.resource.size > 0 &&
         request.resource.size <= 50 * 1024 * 1024 &&
-        request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm))');
+        (isAllowedImageMime() || request.resource.contentType.matches('video/(mp4|webm)'));
     }
 
     function isValidLibraryFile() {
       return request.resource != null &&
         request.resource.size > 0 &&
         request.resource.size <= 100 * 1024 * 1024 &&
-        request.resource.contentType.matches(
-          '(application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|application/vnd\\.ms-powerpoint|application/vnd\\.openxmlformats-officedocument\\.presentationml\\.presentation|application/vnd\\.ms-excel|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet|audio/(mpeg|mp3)|video/(mp4|webm)|image/(jpeg|png|webp))'
-        );
+        (isAllowedImageMime() || request.resource.contentType.matches(
+          '(application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document|application/vnd\\.ms-powerpoint|application/vnd\\.openxmlformats-officedocument\\.presentationml\\.presentation|application/vnd\\.ms-excel|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet|audio/(mpeg|mp3)|video/(mp4|webm))'
+        ));
     }
 
     function isValidAttachment() {
       return request.resource != null &&
         request.resource.size > 0 &&
         request.resource.size <= 15 * 1024 * 1024 &&
-        request.resource.contentType.matches(
-          '(image/(jpeg|png|webp)|application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)'
-        );
+        (isAllowedImageMime() || request.resource.contentType.matches(
+          '(application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)'
+        ));
     }
 
     // 1. Member profile photographs: /profile-photos/{uid}/profile.jpg
@@ -111,7 +156,7 @@ service firebase.storage {
     // Public homepage rendering uses tokenized download URLs returned by getDownloadURL()
     match /site-assets/{fileName} {
       allow read: if isSignedIn() || isContentManager();
-      allow create, update: if isContentManager() && isValidImage(10 * 1024 * 1024);
+      allow create, update: if isContentManager() && isValidImage(15 * 1024 * 1024);
       allow delete: if isContentManager();
     }
 
@@ -128,6 +173,13 @@ service firebase.storage {
         request.auth.uid == userId ||
         isContentManager()
       );
+    }
+
+    // 6. Financial supporting documents & receipts: /finance-docs/{fileName}
+    match /finance-docs/{fileName} {
+      allow read: if isFinancialAdmin() || memberCanViewFinanceDocs();
+      allow create, update: if isFinancialAdmin() && isValidFinanceDoc();
+      allow delete: if isFinancialAdmin();
     }
   }
 }

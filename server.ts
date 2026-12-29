@@ -275,11 +275,144 @@ const ALLOWED_EXTENSION_MAP: Record<string, { type: string; mimes: string[] }> =
   '.mp3': { type: 'MP3', mimes: ['audio/mpeg', 'audio/mp3'] },
   '.mp4': { type: 'MP4', mimes: ['video/mp4'] },
   '.webm': { type: 'WEBM', mimes: ['video/webm'] },
-  '.jpg': { type: 'JPG', mimes: ['image/jpeg', 'image/jpg'] },
-  '.jpeg': { type: 'JPEG', mimes: ['image/jpeg', 'image/jpg'] },
-  '.png': { type: 'PNG', mimes: ['image/png'] },
+  '.jpg': { type: 'JPG', mimes: ['image/jpeg', 'image/jpg', 'image/pjpeg'] },
+  '.jpeg': { type: 'JPEG', mimes: ['image/jpeg', 'image/jpg', 'image/pjpeg'] },
+  '.png': { type: 'PNG', mimes: ['image/png', 'image/x-png'] },
   '.webp': { type: 'WEBP', mimes: ['image/webp'] },
+  '.gif': { type: 'GIF', mimes: ['image/gif'] },
+  '.svg': { type: 'SVG', mimes: ['image/svg+xml'] },
+  '.bmp': { type: 'BMP', mimes: ['image/bmp', 'image/x-ms-bmp', 'image/x-bmp'] },
+  '.ico': { type: 'ICO', mimes: ['image/x-icon', 'image/vnd.microsoft.icon'] },
+  '.avif': { type: 'AVIF', mimes: ['image/avif'] },
+  '.heic': { type: 'HEIC', mimes: ['image/heic', 'image/heic-sequence'] },
+  '.heif': { type: 'HEIF', mimes: ['image/heif', 'image/heif-sequence'] },
+  '.tiff': { type: 'TIFF', mimes: ['image/tiff', 'image/x-tiff'] },
+  '.tif': { type: 'TIF', mimes: ['image/tiff', 'image/x-tiff'] },
 };
+
+const IMAGE_EXT_SET = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.webp',
+  '.gif',
+  '.svg',
+  '.bmp',
+  '.ico',
+  '.avif',
+  '.heic',
+  '.heif',
+  '.tiff',
+  '.tif',
+]);
+
+function detectImageTypeFromBuffer(buf: Buffer, ext: string): string | null {
+  if (buf.length < 4) return null;
+  // JPEG
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  // PNG
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return 'image/png';
+  }
+  // GIF
+  if (buf.length >= 6) {
+    const gifSig = buf.subarray(0, 6).toString('ascii');
+    if (gifSig === 'GIF87a' || gifSig === 'GIF89a') return 'image/gif';
+  }
+  // WEBP
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  // BMP
+  if (buf[0] === 0x42 && buf[1] === 0x4d && buf.length >= 14) return 'image/bmp';
+  // ICO
+  if (buf[0] === 0x00 && buf[1] === 0x00 && buf[2] === 0x01 && buf[3] === 0x00 && buf.length >= 6) {
+    return 'image/x-icon';
+  }
+  // TIFF
+  if (
+    (buf[0] === 0x49 && buf[1] === 0x49 && buf[2] === 0x2a && buf[3] === 0x00) ||
+    (buf[0] === 0x4d && buf[1] === 0x4d && buf[2] === 0x00 && buf[3] === 0x2a)
+  ) {
+    return 'image/tiff';
+  }
+  // ISO BMFF (AVIF / HEIC / HEIF)
+  if (buf.length >= 12 && buf.subarray(4, 8).toString('ascii') === 'ftyp') {
+    const brands = buf.subarray(8, Math.min(48, buf.length)).toString('ascii').toLowerCase();
+    if (brands.includes('avif') || brands.includes('avis')) return 'image/avif';
+    if (brands.includes('heic') || brands.includes('heix') || brands.includes('hevc') || brands.includes('hevx')) {
+      return 'image/heic';
+    }
+    if (
+      brands.includes('heif') ||
+      brands.includes('heim') ||
+      brands.includes('heis') ||
+      brands.includes('mif1') ||
+      brands.includes('msf1')
+    ) {
+      return ext === '.heic' ? 'image/heic' : 'image/heif';
+    }
+  }
+  // SVG XML
+  const head = buf.subarray(0, Math.min(4096, buf.length)).toString('utf-8').replace(/^\uFEFF/, '').trimStart();
+  if (/^<svg[\s>]/i.test(head) || (/^<\?xml[\s\S]*?\?>/i.test(head) && /<svg[\s>]/i.test(head))) {
+    return 'image/svg+xml';
+  }
+  return null;
+}
+
+function sanitizeServerSvg(buf: Buffer): Buffer | null {
+  let xml = buf.toString('utf-8');
+  if (/<!\s*(doctype|entity)/i.test(xml)) {
+    return null;
+  }
+  // Remove high-risk executable / embedded elements
+  const forbiddenTags = [
+    'script',
+    'foreignobject',
+    'iframe',
+    'object',
+    'embed',
+    'applet',
+    'link',
+    'meta',
+    'base',
+    'animate',
+    'set',
+    'animatetransform',
+    'animatemotion',
+  ];
+  for (const tag of forbiddenTags) {
+    xml = xml.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, 'gi'), '');
+    xml = xml.replace(new RegExp(`<${tag}\\b[^>]*\\/?>`, 'gi'), '');
+  }
+  // Strip inline event handlers (on*=...)
+  xml = xml.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  // Strip javascript:/vbscript:/data: URIs and non-local hrefs
+  xml = xml.replace(/\s+(?:xlink:)?href\s*=\s*(?:"(?!#)[^"]*"|'(?!#)[^']*'|[^\s>]+)/gi, '');
+  xml = xml.replace(/(?:javascript|vbscript|data)\s*:/gi, '');
+  // Strip dangerous CSS imports / external URLs
+  xml = xml.replace(/@import[^;]*;?/gi, '');
+  xml = xml.replace(/expression\s*\([^)]*\)/gi, '');
+  xml = xml.replace(/url\s*\(\s*['"]?(?!#)[^)]*\)/gi, 'none');
+
+  if (!/<svg[\s>]/i.test(xml)) return null;
+  return Buffer.from(xml, 'utf-8');
+}
 
 const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 
@@ -295,7 +428,7 @@ const upload = multer({
     if (!spec) {
       cb(
         new Error(
-          'Formato de ficheiro não suportado. Formatos aceites: JPG, JPEG, PNG, WEBP, MP4, WEBM, PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, MP3.'
+          'Formato de ficheiro não suportado. Imagens: JPG, JPEG, PNG, WEBP, GIF, SVG, BMP, ICO, AVIF, HEIC/HEIF, TIFF. Outros: MP4, WEBM, PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, MP3.'
         )
       );
       return;
@@ -304,7 +437,8 @@ const upload = multer({
     if (
       normalizedMime &&
       !spec.mimes.includes(normalizedMime) &&
-      normalizedMime !== 'application/octet-stream'
+      normalizedMime !== 'application/octet-stream' &&
+      !(IMAGE_EXT_SET.has(ext) && normalizedMime.startsWith('image/'))
     ) {
       cb(new Error('Tipo MIME inválido para a extensão do ficheiro.'));
       return;
@@ -426,6 +560,30 @@ async function startServer(): Promise<void> {
         return;
       }
 
+      let payloadBuffer = file.buffer;
+      let resolvedMime = spec.mimes[0];
+
+      if (IMAGE_EXT_SET.has(ext)) {
+        const detectedMime = detectImageTypeFromBuffer(file.buffer, ext);
+        if (!detectedMime) {
+          res.status(400).json({
+            error: 'O conteúdo do ficheiro não corresponde a uma imagem válida suportada.',
+          });
+          return;
+        }
+        resolvedMime = detectedMime;
+        if (detectedMime === 'image/svg+xml') {
+          const sanitizedSvg = sanitizeServerSvg(file.buffer);
+          if (!sanitizedSvg) {
+            res.status(400).json({
+              error: 'O ficheiro SVG contém conteúdo não seguro ou inválido e foi rejeitado.',
+            });
+            return;
+          }
+          payloadBuffer = sanitizedSvg;
+        }
+      }
+
       const rawVisibility = typeof req.body?.visibility === 'string' ? req.body.visibility : 'public';
       const visibility: 'public' | 'members' | 'private' =
         rawVisibility === 'private' ? 'private' : rawVisibility === 'members' ? 'members' : 'public';
@@ -443,7 +601,6 @@ async function startServer(): Promise<void> {
 
       const adminUser = (req as Request & { adminUser?: VerifiedAdmin }).adminUser;
       const safeOriginalName = path.basename(file.originalname).replace(/[^\w.\-\s()]/g, '_').slice(0, 200) || storedName;
-      const resolvedMime = spec.mimes[0];
 
       const meta: StoredFileMeta = {
         fileId,
@@ -451,14 +608,14 @@ async function startServer(): Promise<void> {
         originalName: safeOriginalName,
         fileType: spec.type,
         mimeType: resolvedMime,
-        fileSize: file.size,
+        fileSize: payloadBuffer.length,
         visibility,
         uploadedBy: adminUser?.email || 'admin',
         createdAt: new Date().toISOString(),
       };
 
       try {
-        fs.writeFileSync(filePath, file.buffer);
+        fs.writeFileSync(filePath, payloadBuffer);
         fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2), 'utf-8');
         res.status(201).json({
           fileId: meta.fileId,
@@ -522,6 +679,9 @@ async function startServer(): Promise<void> {
     const encodedFilename = encodeURIComponent(meta.originalName);
 
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (meta.mimeType === 'image/svg+xml') {
+      res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
+    }
     res.setHeader('Content-Type', meta.mimeType);
     res.setHeader('Content-Disposition', `${mode}; filename="${meta.originalName}"; filename*=UTF-8''${encodedFilename}`);
     res.setHeader('Cache-Control', meta.visibility === 'public' ? 'public, max-age=3600' : 'private, no-store');

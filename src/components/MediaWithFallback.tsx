@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Flame } from 'lucide-react';
 
 interface MediaWithFallbackProps {
@@ -6,6 +6,7 @@ interface MediaWithFallbackProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  loading?: 'lazy' | 'eager';
 }
 
 export function MediaWithFallback({
@@ -13,8 +14,13 @@ export function MediaWithFallback({
   alt,
   className = 'w-full h-full object-cover',
   fallbackTitle,
+  loading = 'lazy',
 }: MediaWithFallbackProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (!src || failed) {
     return (
@@ -35,6 +41,8 @@ export function MediaWithFallback({
     <img
       src={src}
       alt={alt}
+      loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

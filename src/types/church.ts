@@ -48,8 +48,20 @@ export type LibraryFileType =
   | 'XLSX'
   | 'MP3'
   | 'MP4'
+  | 'WEBM'
   | 'JPG'
-  | 'PNG';
+  | 'JPEG'
+  | 'PNG'
+  | 'WEBP'
+  | 'GIF'
+  | 'SVG'
+  | 'BMP'
+  | 'ICO'
+  | 'AVIF'
+  | 'HEIC'
+  | 'HEIF'
+  | 'TIFF'
+  | 'TIF';
 
 export type GalleryCategory =
   | 'Cultos e Adoração'
@@ -62,7 +74,22 @@ export type GalleryCategory =
   | 'Eventos Especiais'
   | 'Outros Momentos';
 
-export type GalleryFileFormat = 'JPG' | 'JPEG' | 'PNG' | 'WEBP' | 'MP4' | 'WEBM';
+export type GalleryFileFormat =
+  | 'JPG'
+  | 'JPEG'
+  | 'PNG'
+  | 'WEBP'
+  | 'GIF'
+  | 'SVG'
+  | 'BMP'
+  | 'ICO'
+  | 'AVIF'
+  | 'HEIC'
+  | 'HEIF'
+  | 'TIFF'
+  | 'TIF'
+  | 'MP4'
+  | 'WEBM';
 
 export type GalleryStatus = 'published' | 'draft';
 
@@ -236,7 +263,7 @@ export interface Announcement {
 }
 
 export type FinanceType = 'income' | 'expense';
-export type FinanceCategory =
+export type BuiltInFinanceCategory =
   | 'dizimo'
   | 'oferta'
   | 'doacao'
@@ -245,7 +272,45 @@ export type FinanceCategory =
   | 'accao_social'
   | 'construcao'
   | 'outra_despesa';
+export type FinanceCategory = BuiltInFinanceCategory | (string & {});
 export type FinanceCurrency = 'MZN' | 'USD';
+export type FinancePaymentMethod =
+  | 'dinheiro'
+  | 'transferencia'
+  | 'mpesa'
+  | 'emola'
+  | 'mkesh'
+  | 'deposito'
+  | 'cheque'
+  | 'cartao'
+  | 'outro';
+
+export interface FinanceCategoryRecord {
+  id: string;
+  name: string;
+  type: FinanceType;
+  color?: string;
+  isBuiltIn?: boolean;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface FinanceVisibilitySettings {
+  viewTotalBalance: boolean;
+  viewTotalIncome: boolean;
+  viewTotalExpenses: boolean;
+  viewMonthlyReports: boolean;
+  viewAnnualReports: boolean;
+  viewCharts: boolean;
+  viewExpenseCategories: boolean;
+  viewIncomeCategories: boolean;
+  viewTransactions: boolean;
+  viewSummaries: boolean;
+  viewDocuments: boolean;
+  updatedBy?: string;
+  updatedAt?: string;
+}
 
 export interface FinanceTransaction {
   id: string;
@@ -256,8 +321,16 @@ export interface FinanceTransaction {
   date: string;
   description: string;
   reference?: string;
+  paymentMethod?: FinancePaymentMethod;
+  attachmentUrl?: string;
+  attachmentName?: string;
+  attachmentMime?: string;
+  attachmentPath?: string;
   monthKey: string;
   recordedBy: string;
+  recordedByUid?: string;
+  recordedByName?: string;
+  dedupKey?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -285,11 +358,15 @@ export interface ActivityLog {
   id: string;
   actorUid: string;
   actorEmail: string;
+  actorName?: string;
   actorRole: string;
   action: string;
+  module?: string;
   targetType: string;
   targetId: string;
   summary: string;
+  previousValue?: string;
+  newValue?: string;
   createdAt?: string;
 }
 
@@ -330,16 +407,54 @@ export interface ContactMessage {
   updatedAt?: string;
 }
 
-export type StaffRole = 'super_admin' | 'admin' | 'content_manager' | 'financial_admin' | 'editor';
+export type StaffRole =
+  | 'super_admin'
+  | 'full_admin'
+  | 'admin'
+  | 'content_manager'
+  | 'financial_admin'
+  | 'editor';
 export type MemberStatus = 'active' | 'inactive' | 'pending' | 'suspended';
+
+export type PermissionAction = 'view' | 'create' | 'edit' | 'delete' | 'manage';
+export type PermissionModule =
+  | 'dashboard'
+  | 'finance'
+  | 'members'
+  | 'admins'
+  | 'prayers'
+  | 'testimonials'
+  | 'messages'
+  | 'content'
+  | 'reports'
+  | 'activity'
+  | 'settings';
+
+export type ModulePermissions = Partial<Record<PermissionAction, boolean>>;
+export type AdminPermissionMatrix = Partial<Record<PermissionModule, ModulePermissions>>;
+
+export interface PermissionGroup {
+  id: string;
+  name: string;
+  description?: string;
+  baseRole: StaffRole;
+  permissions: AdminPermissionMatrix;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 export interface AdminUserRecord {
   uid: string;
   email: string;
   name: string;
   role: StaffRole;
+  isActive?: boolean;
+  permissions?: AdminPermissionMatrix;
+  permissionGroupId?: string;
   addedBy: string;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface MemberProfile {

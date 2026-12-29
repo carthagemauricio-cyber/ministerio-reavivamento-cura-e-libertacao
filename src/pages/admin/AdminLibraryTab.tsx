@@ -31,7 +31,8 @@ interface AdminLibraryTabProps {
   onRefresh: () => Promise<void>;
 }
 
-const ACCEPTED_EXTENSIONS = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.mp3,.mp4,.jpg,.jpeg,.png';
+const ACCEPTED_EXTENSIONS =
+  '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.mp3,.mp4,.webm,.jpg,.jpeg,.png,.webp,.gif,.svg,.bmp,.ico,.avif,.heic,.heif,.tiff,.tif';
 
 export function AdminLibraryTab({ docs, onRefresh }: AdminLibraryTabProps) {
   const { showToast } = useToast();
