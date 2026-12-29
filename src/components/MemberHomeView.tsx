@@ -21,6 +21,7 @@ import {
   Video,
 } from 'lucide-react';
 import { MemberAvatar } from './MemberAvatar';
+import { SaasButton, SaasCard } from './ui/SaasPrimitives';
 import { useLanguage, Tx } from '../context/LanguageContext';
 import { useSiteData } from '../context/SiteDataContext';
 import type { MemberPortalTab } from '../context/RouterContext';
@@ -39,12 +40,13 @@ interface MemberHomeViewProps {
   onLogout: () => void;
 }
 
-interface NavCardItem {
+interface QuickItem {
   tab: MemberPortalTab;
   title: string;
   subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
-  badge?: number;
+  count?: number;
+  highlight?: boolean;
 }
 
 export function MemberHomeView({
@@ -80,27 +82,67 @@ export function MemberHomeView({
     return raw.split(/\s+/)[0];
   }, [memberName, memberEmail]);
 
-  const navCards: NavCardItem[] = [
+  const greetingText = useMemo(() => {
+    const h = new Date().getHours();
+    if (lang === 'en') {
+      return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    }
+    return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  }, [lang]);
+
+  // 4 Priority Quick Actions — simple, clear, immediate value
+  const priorityItems: QuickItem[] = [
     {
-      tab: 'sobre',
-      title: t('portal.tab.church'),
-      subtitle: lang === 'en' ? 'About, history & team' : 'Sobre, história e liderança',
-      icon: Info,
+      tab: 'oracao',
+      title: lang === 'en' ? 'Prayer Request' : 'Pedido de Oração',
+      subtitle:
+        lang === 'en'
+          ? 'Share a confidential prayer need'
+          : 'Envie um pedido confidencial à equipa',
+      icon: HeartHandshake,
     },
     {
       tab: 'avisos',
-      title: t('portal.tab.announcements'),
+      title: lang === 'en' ? 'Church Notices' : 'Avisos da Igreja',
       subtitle:
         publishedNoticesCount > 0
           ? lang === 'en'
-            ? `${publishedNoticesCount} published`
-            : `${publishedNoticesCount} publicado(s)`
+            ? `${publishedNoticesCount} active notice(s)`
+            : `${publishedNoticesCount} aviso(s) publicado(s)`
           : lang === 'en'
-          ? 'Church notices'
-          : 'Comunicados',
+          ? 'Latest announcements'
+          : 'Últimos comunicados',
       icon: Megaphone,
-      badge: publishedNoticesCount > 0 ? publishedNoticesCount : undefined,
+      count: publishedNoticesCount,
     },
+    {
+      tab: 'testemunho',
+      title: lang === 'en' ? 'Testimonies' : 'Testemunhos',
+      subtitle:
+        lang === 'en'
+          ? 'Read stories or share yours'
+          : 'Leia ou partilhe o seu testemunho',
+      icon: MessageCircleHeart,
+    },
+    {
+      tab: 'conversas',
+      title: lang === 'en' ? 'Messages & Alerts' : 'Mensagens e Alertas',
+      subtitle:
+        unreadCount > 0
+          ? lang === 'en'
+            ? `${unreadCount} unread reply(ies)`
+            : `${unreadCount} notificação(ões) por ler`
+          : lang === 'en'
+          ? 'Pastoral replies & updates'
+          : 'Respostas pastorais e notificações',
+      icon: MessageSquare,
+      count: unreadCount,
+      highlight: unreadCount > 0,
+    },
+  ];
+
+  // Organized Secondary Community & Resources Links
+  const exploreItems: QuickItem[] = [
     {
       tab: 'eventos',
       title: t('portal.tab.events'),
@@ -113,7 +155,7 @@ export function MemberHomeView({
           ? 'Services & agenda'
           : 'Cultos e agenda',
       icon: Calendar,
-      badge: upcomingEventsCount > 0 ? upcomingEventsCount : undefined,
+      count: upcomingEventsCount,
     },
     {
       tab: 'pregacoes',
@@ -124,7 +166,7 @@ export function MemberHomeView({
     {
       tab: 'biblioteca',
       title: t('portal.tab.library'),
-      subtitle: lang === 'en' ? 'Study documents' : 'Documentos e livros',
+      subtitle: lang === 'en' ? 'Documents & books' : 'Documentos e livros',
       icon: BookOpen,
     },
     {
@@ -136,56 +178,35 @@ export function MemberHomeView({
     {
       tab: 'transparencia',
       title: t('portal.tab.finance'),
-      subtitle: lang === 'en' ? 'Financial summaries' : 'Resumos financeiros',
+      subtitle: lang === 'en' ? 'Authorized summaries' : 'Informação autorizada',
       icon: Landmark,
-    },
-    {
-      tab: 'oracao',
-      title: t('portal.tab.prayer'),
-      subtitle: lang === 'en' ? 'Submit request' : 'Enviar pedido',
-      icon: HeartHandshake,
     },
     {
       tab: 'assistencia',
       title: t('portal.tab.assistance'),
-      subtitle: lang === 'en' ? 'Pastoral care' : 'Apoio pastoral',
+      subtitle: lang === 'en' ? 'Pastoral counseling' : 'Aconselhamento pastoral',
       icon: Sparkles,
+    },
+    {
+      tab: 'sobre',
+      title: t('portal.tab.church'),
+      subtitle: lang === 'en' ? 'History & leadership' : 'História e liderança',
+      icon: Info,
     },
     {
       tab: 'contacto',
       title: t('portal.tab.contact'),
-      subtitle: lang === 'en' ? 'Reach the ministry' : 'Falar com a igreja',
+      subtitle: lang === 'en' ? 'Talk with our team' : 'Falar com a equipa',
       icon: Mail,
-    },
-    {
-      tab: 'testemunho',
-      title: t('portal.tab.testimonial'),
-      subtitle: lang === 'en' ? 'Share & read' : 'Partilhar e ler',
-      icon: MessageCircleHeart,
-    },
-    {
-      tab: 'conversas',
-      title: t('portal.tab.conversations'),
-      subtitle:
-        unreadCount > 0
-          ? lang === 'en'
-            ? `${unreadCount} unread`
-            : `${unreadCount} por ler`
-          : lang === 'en'
-          ? 'Replies & alerts'
-          : 'Respostas e alertas',
-      icon: MessageSquare,
-      badge: unreadCount > 0 ? unreadCount : undefined,
     },
   ];
 
   return (
-    <div className="space-y-3">
-      {/* Compact Member Profile & Photo Header Card */}
-      <section className="bg-white/94 backdrop-blur-[1px] border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 shadow-[0_2px_10px_rgba(31,27,22,0.04)] space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3.5">
+      {/* Welcoming Member Hero / Profile Strip */}
+      <SaasCard className="p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
           <div className="flex items-center gap-3.5 min-w-0">
-            {/* Circular Profile Photo with quick Camera upload button */}
             <div className="relative shrink-0">
               <MemberAvatar
                 src={photoURL}
@@ -200,20 +221,11 @@ export function MemberHomeView({
                 aria-label={
                   photoURL
                     ? lang === 'en'
-                      ? 'Change profile photograph'
+                      ? 'Change profile photo'
                       : 'Alterar fotografia de perfil'
                     : lang === 'en'
-                    ? 'Upload profile photograph'
-                    : 'Carregar fotografia de perfil'
-                }
-                title={
-                  photoURL
-                    ? lang === 'en'
-                      ? 'Change photo'
-                      : 'Alterar foto'
-                    : lang === 'en'
-                    ? 'Add photo'
-                    : 'Adicionar foto'
+                    ? 'Add profile photo'
+                    : 'Adicionar fotografia de perfil'
                 }
                 className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-[#9A6F18] hover:bg-[#7F5A10] text-white border-2 border-white flex items-center justify-center shadow-sm transition-colors"
               >
@@ -222,11 +234,13 @@ export function MemberHomeView({
             </div>
 
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9A6F18] truncate">
+              <p className="text-[11px] font-medium text-[#9A6F18] truncate">
+                {greetingText}
+                <span aria-hidden="true"> · </span>
                 <Tx text={settings.churchName} />
               </p>
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1F1B16] leading-tight truncate">
-                {memberName || firstName || (lang === 'en' ? 'Member' : 'Membro')}
+              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16] leading-tight truncate">
+                {firstName || (lang === 'en' ? 'Member' : 'Membro')}
               </h2>
               {memberEmail && (
                 <p className="text-xs text-[#5E5649] truncate">{memberEmail}</p>
@@ -240,154 +254,160 @@ export function MemberHomeView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <SaasButton
+              variant="primary"
+              size="sm"
+              icon={Camera}
               onClick={onOpenPhotoModal}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors shadow-xs"
             >
-              <Camera className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {photoURL
-                  ? lang === 'en'
-                    ? 'Change Photo'
-                    : 'Alterar Foto'
-                  : lang === 'en'
-                  ? 'Add Photo'
-                  : 'Adicionar Foto'}
-              </span>
-            </button>
+              {photoURL
+                ? lang === 'en'
+                  ? 'Change photo'
+                  : 'Alterar foto'
+                : lang === 'en'
+                ? 'Add photo'
+                : 'Adicionar foto'}
+            </SaasButton>
             {photoURL && onRemovePhoto && (
-              <button
-                type="button"
+              <SaasButton
+                variant="secondary"
+                size="sm"
+                icon={Trash2}
                 disabled={removingPhoto}
                 onClick={onRemovePhoto}
-                title={lang === 'en' ? 'Remove Photo' : 'Remover Foto'}
-                className="inline-flex items-center justify-center gap-1 px-2.5 py-2 bg-white border border-[#E8E1D2] hover:border-[#B91C1C] hover:text-[#B91C1C] text-[#5E5649] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors disabled:opacity-50"
+                title={lang === 'en' ? 'Remove photo' : 'Remover foto'}
               >
-                <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden xl:inline">
-                  {lang === 'en' ? 'Remove' : 'Remover'}
-                </span>
-              </button>
+                <span className="hidden xl:inline">{lang === 'en' ? 'Remove' : 'Remover'}</span>
+              </SaasButton>
             )}
-            <button
-              type="button"
+            <SaasButton
+              variant="secondary"
+              size="sm"
+              icon={User}
               onClick={() => onSelectTab('perfil')}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#FBF7EE] hover:bg-[#F3E9D2] border border-[#E5D4AC] text-[#1F1B16] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
             >
-              <User className="w-3.5 h-3.5 text-[#9A6F18] shrink-0" />
-              <span>{lang === 'en' ? 'Edit Profile' : 'Editar Perfil'}</span>
-            </button>
-            <button
-              type="button"
+              {lang === 'en' ? 'My profile' : 'Meu perfil'}
+            </SaasButton>
+            <SaasButton
+              variant="ghost"
+              size="sm"
+              icon={LogOut}
               onClick={onLogout}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 bg-white border border-[#E8E1D2] hover:border-[#B91C1C] hover:bg-red-50 hover:text-[#B91C1C] text-[#5E5649] text-xs font-semibold rounded-lg min-h-[38px] whitespace-nowrap transition-colors"
+              className="hover:!text-[#B91C1C]"
             >
-              <LogOut className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">{lang === 'en' ? 'Sign Out' : 'Sair'}</span>
-            </button>
+              <span className="hidden sm:inline">{lang === 'en' ? 'Sign out' : 'Sair'}</span>
+            </SaasButton>
           </div>
         </div>
-      </section>
+      </SaasCard>
 
-      {/* Compact Notification Indicators */}
-      <section className="grid grid-cols-3 gap-2">
+      {/* Unread Alert Callout (only shown when truly actionable) */}
+      {unreadCount > 0 && (
         <button
           type="button"
           onClick={() => onSelectTab('conversas')}
-          className={`rounded-xl border px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center shadow-[0_1px_4px_rgba(31,27,22,0.04)] ${
-            unreadCount > 0
-              ? 'bg-[#FBF7EE]/95 border-[#C69736] hover:border-[#9A6F18]'
-              : 'bg-white/93 border-[#E8E1D2] hover:border-[#C69736]'
-          }`}
+          className="w-full bg-[#FBF7EE] border border-[#E5D4AC] hover:border-[#9A6F18] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left transition-colors"
         >
-          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#5E5649] truncate">
-            <Bell className={`w-3 h-3 shrink-0 ${unreadCount > 0 ? 'text-[#9A6F18]' : 'text-[#7D7465]'}`} />
-            <span className="truncate">{lang === 'en' ? 'Alerts' : 'Alertas'}</span>
-          </span>
-          <span className={`font-mono text-base sm:text-lg font-bold tabular-nums leading-tight mt-0.5 ${unreadCount > 0 ? 'text-[#9A6F18]' : 'text-[#1F1B16]'}`}>
-            {unreadCount}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Bell className="w-4 h-4 text-[#9A6F18] shrink-0" />
+            <p className="text-xs font-medium text-[#1F1B16] truncate">
+              {lang === 'en'
+                ? `You have ${unreadCount} unread notification(s) or pastoral reply(ies).`
+                : `Tem ${unreadCount} notificação(ões) ou resposta(s) pastoral(is) por ler.`}
+            </p>
+          </div>
+          <span className="text-[11.5px] font-semibold text-[#9A6F18] whitespace-nowrap shrink-0 flex items-center gap-0.5">
+            {lang === 'en' ? 'Open' : 'Abrir'}
+            <ChevronRight className="w-3.5 h-3.5" />
           </span>
         </button>
+      )}
 
-        <button
-          type="button"
-          onClick={() => onSelectTab('avisos')}
-          className="bg-white/93 border border-[#E8E1D2] hover:border-[#C69736] rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center shadow-[0_1px_4px_rgba(31,27,22,0.04)]"
-        >
-          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#5E5649] truncate">
-            <Megaphone className="w-3 h-3 shrink-0 text-[#9A6F18]" />
-            <span className="truncate">{t('portal.tab.announcements')}</span>
-          </span>
-          <span className="font-mono text-base sm:text-lg font-bold text-[#1F1B16] tabular-nums leading-tight mt-0.5">
-            {publishedNoticesCount}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectTab('eventos')}
-          className="bg-white/93 border border-[#E8E1D2] hover:border-[#C69736] rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left transition-colors min-h-[54px] flex flex-col justify-center shadow-[0_1px_4px_rgba(31,27,22,0.04)]"
-        >
-          <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#5E5649] truncate">
-            <Calendar className="w-3 h-3 shrink-0 text-[#9A6F18]" />
-            <span className="truncate">{t('portal.tab.events')}</span>
-          </span>
-          <span className="font-mono text-base sm:text-lg font-bold text-[#1F1B16] tabular-nums leading-tight mt-0.5">
-            {upcomingEventsCount}
-          </span>
-        </button>
-      </section>
-
-      {/* Compact Navigation Cards Grid */}
-      <section aria-label={t('portal.title')}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
-          {navCards.map((card) => {
-            const Icon = card.icon;
-            const highlight = card.tab === 'conversas' && unreadCount > 0;
+      {/* Priority Quick Actions (4 clear cards) */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D7465] px-0.5">
+          {lang === 'en' ? 'Quick access' : 'Acesso rápido'}
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {priorityItems.map((item) => {
+            const Icon = item.icon;
             return (
               <button
-                key={card.tab}
+                key={item.tab}
                 type="button"
-                onClick={() => onSelectTab(card.tab)}
-                className={`group rounded-xl border p-2.5 sm:p-3 text-left transition-all flex flex-col justify-between gap-1.5 min-h-[76px] sm:min-h-[82px] shadow-[0_1px_4px_rgba(31,27,22,0.04)] hover:shadow-[0_4px_12px_rgba(154,111,24,0.10)] focus:outline-none focus:ring-2 focus:ring-[#C69736]/40 ${
-                  highlight
-                    ? 'bg-[#FBF7EE]/95 border-[#C69736] hover:border-[#9A6F18]'
-                    : 'bg-white/93 border-[#E8E1D2] hover:border-[#C69736]'
+                onClick={() => onSelectTab(item.tab)}
+                className={`group rounded-xl border p-3.5 text-left transition-all flex items-start justify-between gap-2.5 shadow-[0_1px_3px_rgba(31,27,22,0.03)] hover:shadow-[0_4px_12px_rgba(154,111,24,0.08)] ${
+                  item.highlight
+                    ? 'bg-[#FBF7EE] border-[#C69736]'
+                    : 'bg-white border-[#E8E1D2] hover:border-[#C69736]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#FAF8F4] border border-[#E8E1D2] group-hover:bg-[#FBF7EE] group-hover:border-[#E5D4AC] flex items-center justify-center text-[#9A6F18] shrink-0 transition-colors">
-                    <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#FAF8F4] border border-[#E8E1D2] group-hover:bg-[#FBF7EE] flex items-center justify-center text-[#9A6F18] shrink-0 transition-colors">
+                    <Icon className="w-4 h-4" />
                   </div>
-                  {card.badge !== undefined ? (
-                    <span
-                      className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded tabular-nums shrink-0 ${
-                        highlight
-                          ? 'bg-[#9A6F18] text-white'
-                          : 'bg-[#FAF8F4] text-[#1F1B16] border border-[#E8E1D2]'
-                      }`}
-                    >
-                      {card.badge}
-                    </span>
-                  ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-[#7D7465]/60 group-hover:text-[#9A6F18] shrink-0" />
-                  )}
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[#1F1B16] leading-snug truncate">
+                      {item.title}
+                    </p>
+                    <p className="text-[11px] text-[#5E5649] leading-snug mt-0.5 line-clamp-2">
+                      {item.subtitle}
+                    </p>
+                  </div>
                 </div>
-
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-[13px] font-semibold text-[#1F1B16] leading-tight truncate">
-                    {card.title}
-                  </p>
-                  <p className="text-[10px] sm:text-[11px] text-[#5E5649] leading-tight truncate mt-0.5">
-                    {card.subtitle}
-                  </p>
-                </div>
+                {typeof item.count === 'number' && item.count > 0 ? (
+                  <span className="font-mono text-[11px] font-bold text-[#9A6F18] tabular-nums shrink-0">
+                    {item.count}
+                  </span>
+                ) : (
+                  <ChevronRight className="w-4 h-4 text-[#7D7465]/60 group-hover:text-[#9A6F18] shrink-0 mt-0.5" />
+                )}
               </button>
             );
           })}
         </div>
+      </section>
+
+      {/* Organized Community & Resources List */}
+      <section className="space-y-2">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7D7465] px-0.5">
+          {lang === 'en' ? 'Community & resources' : 'Comunidade e recursos'}
+        </h3>
+        <SaasCard className="divide-y divide-[#E8E1D2]/70 overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:gap-px bg-[#E8E1D2]/60">
+            {exploreItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.tab}
+                  type="button"
+                  onClick={() => onSelectTab(item.tab)}
+                  className="group bg-white hover:bg-[#FAF8F4] px-3.5 py-3 text-left transition-colors flex items-center justify-between gap-2.5"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon className="w-4 h-4 text-[#9A6F18] shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#1F1B16] truncate">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-[#5E5649] truncate">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  {typeof item.count === 'number' && item.count > 0 ? (
+                    <span className="font-mono text-[10.5px] font-semibold text-[#7D7465] tabular-nums shrink-0">
+                      {item.count}
+                    </span>
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5 text-[#7D7465]/50 group-hover:text-[#9A6F18] shrink-0" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </SaasCard>
       </section>
     </div>
   );

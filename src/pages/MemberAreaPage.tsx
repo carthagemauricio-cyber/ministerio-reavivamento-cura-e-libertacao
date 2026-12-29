@@ -46,6 +46,7 @@ import { MemberFinanceDashboard } from '../components/finance/MemberFinanceDashb
 import { MemberHomeView } from '../components/MemberHomeView';
 import { MemberSermonsView } from '../components/MemberSermonsView';
 import { MediaWithFallback } from '../components/MediaWithFallback';
+import { NotificationCenter } from '../components/NotificationCenter';
 import { ProfilePhotoEditorModal } from '../components/ProfilePhotoEditorModal';
 import { ProtectedImage, ProtectedVideo } from '../components/ProtectedMedia';
 import { useToast } from '../components/Toast';
@@ -462,6 +463,30 @@ export function MemberAreaPage() {
   const unreadNotifsCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
     [notifications]
+  );
+
+  const handleMarkNotificationRead = useCallback(async (id: string) => {
+    await markNotificationRead(id);
+    setNotifications((prev) => prev.map((x) => (x.id === id ? { ...x, isRead: true } : x)));
+  }, []);
+
+  const handleMarkAllNotificationsRead = useCallback(async (ids: string[]) => {
+    await Promise.all(ids.slice(0, 25).map((id) => markNotificationRead(id)));
+    const idSet = new Set(ids.slice(0, 25));
+    setNotifications((prev) => prev.map((x) => (idSet.has(x.id) ? { ...x, isRead: true } : x)));
+  }, []);
+
+  const handleSelectMemberNotification = useCallback(
+    (n: PortalNotification) => {
+      if (n.threadId) {
+        setSelectedThreadId(n.threadId);
+        setActiveTab('conversas');
+      } else {
+        setActiveTab('avisos');
+      }
+      setSidebarOpen(false);
+    },
+    []
   );
 
   const visibleAnnouncements = useMemo(
@@ -1123,17 +1148,14 @@ export function MemberAreaPage() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleSelectTab('conversas')}
-            aria-label={t('portal.tab.conversations')}
-            className="relative w-10 h-10 rounded-lg border border-[#E8E1D2] flex items-center justify-center text-[#1F1B16]"
-          >
-            <Bell className="w-4 h-4" />
-            {unreadNotifsCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#9A6F18]" />
-            )}
-          </button>
+          <NotificationCenter
+            notifications={notifications}
+            onMarkRead={handleMarkNotificationRead}
+            onMarkAllRead={handleMarkAllNotificationsRead}
+            onSelectNotification={handleSelectMemberNotification}
+            buttonLabel={t('portal.tab.conversations')}
+            compactMobile
+          />
           <div className="inline-flex items-center border border-[#E8E1D2] rounded-lg bg-[#FAF8F4] p-0.5">
             <button
               type="button"
@@ -1272,14 +1294,13 @@ export function MemberAreaPage() {
               </h1>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleSelectTab('conversas')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-lg text-xs font-semibold text-[#1F1B16] min-h-[36px]"
-              >
-                <Bell className="w-3.5 h-3.5 text-[#9A6F18]" />
-                <span className="font-mono tabular-nums">{unreadNotifsCount}</span>
-              </button>
+              <NotificationCenter
+                notifications={notifications}
+                onMarkRead={handleMarkNotificationRead}
+                onMarkAllRead={handleMarkAllNotificationsRead}
+                onSelectNotification={handleSelectMemberNotification}
+                buttonLabel={t('portal.tab.conversations')}
+              />
               <div className="inline-flex items-center gap-0.5 border border-[#E8E1D2] rounded-lg bg-white p-0.5">
                 <Globe className="w-3.5 h-3.5 text-[#5E5649] ml-1.5 mr-0.5" aria-hidden="true" />
                 <button
