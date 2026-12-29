@@ -708,25 +708,25 @@ export function AdminFinanceTab() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Header Toolbar */}
-      <div className="bg-[#1F1B16] text-white rounded-2xl p-4 sm:p-5 border border-[#9A6F18]/40 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[#E5C675] text-[11px] font-bold uppercase tracking-[0.18em]">
+      <div className="bg-[#1F1B16] text-white rounded-xl p-3.5 sm:p-4 border border-[#9A6F18]/40 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5 text-[#E5C675] text-[10.5px] font-bold uppercase tracking-[0.16em]">
               <Wallet className="w-3.5 h-3.5" />
               {lang === 'en' ? 'Real-Time Financial Control' : 'Gestão Financeira em Tempo Real'}
             </div>
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold">
+            <h2 className="font-serif text-lg sm:text-xl font-semibold leading-tight">
               {lang === 'en' ? 'Ministry Treasury & Analytics' : 'Tesouraria e Análise Financeira'}
             </h2>
-            <p className="text-xs text-[#E8E1D2]/80">
+            <p className="text-[11.5px] text-[#E8E1D2]/80">
               {periodLabel} · {kpis.transactionCount}{' '}
               {lang === 'en' ? 'records' : 'lançamentos'} · {currency}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {/* Currency toggle */}
             <div className="inline-flex bg-white/10 rounded-lg p-0.5 border border-white/15">
               {(['MZN', 'USD'] as FinanceCurrency[]).map((cur) => (
@@ -734,7 +734,7 @@ export function AdminFinanceTab() {
                   key={cur}
                   type="button"
                   onClick={() => setCurrency(cur)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
+                  className={`px-2.5 py-1 rounded-md text-[11.5px] font-bold transition-colors ${
                     currency === cur ? 'bg-[#9A6F18] text-white' : 'text-[#E8E1D2] hover:text-white'
                   }`}
                 >
@@ -748,7 +748,7 @@ export function AdminFinanceTab() {
                 <button
                   type="button"
                   onClick={() => openNewTx('income')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[38px]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-[11.5px] font-semibold min-h-[34px]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {lang === 'en' ? 'Income' : 'Nova Receita'}
@@ -756,7 +756,7 @@ export function AdminFinanceTab() {
                 <button
                   type="button"
                   onClick={() => openNewTx('expense')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#BE123C] hover:bg-[#9F1239] text-white text-xs font-semibold min-h-[38px]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#BE123C] hover:bg-[#9F1239] text-white text-[11.5px] font-semibold min-h-[34px]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {lang === 'en' ? 'Expense' : 'Nova Despesa'}
@@ -767,7 +767,7 @@ export function AdminFinanceTab() {
             <button
               type="button"
               onClick={() => handleExport('pdf', 'summary')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-semibold min-h-[38px]"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-[11.5px] font-semibold min-h-[34px]"
             >
               <Download className="w-3.5 h-3.5" />
               PDF
@@ -776,7 +776,7 @@ export function AdminFinanceTab() {
         </div>
 
         {/* Sub-navigation */}
-        <div className="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-white/10">
+        <div className="flex flex-wrap gap-1 mt-3 pt-2.5 border-t border-white/10">
           {(
             [
               { id: 'overview', labelPt: 'Visão Geral e Gráficos', labelEn: 'Overview & Charts', icon: BarChart3 },
@@ -792,7 +792,7 @@ export function AdminFinanceTab() {
                 key={tab.id}
                 type="button"
                 onClick={() => setSubTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-semibold transition-colors ${
                   subTab === tab.id
                     ? 'bg-white text-[#1F1B16]'
                     : 'text-[#E8E1D2] hover:bg-white/10'
@@ -807,13 +807,13 @@ export function AdminFinanceTab() {
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Filter className="w-4 h-4 text-[#9A6F18] shrink-0" />
+          <Filter className="w-3.5 h-3.5 text-[#9A6F18] shrink-0" />
           <select
             value={preset}
             onChange={(e) => setPreset(e.target.value as FinancePeriodPreset)}
-            className="text-xs font-semibold bg-[#FAF8F4] border border-[#E8E1D2] rounded-lg px-3 py-2 text-[#1F1B16]"
+            className="text-xs font-semibold bg-[#FAF8F4] border border-[#E8E1D2] rounded-lg px-2.5 py-1.5 text-[#1F1B16]"
           >
             <option value="today">{lang === 'en' ? 'Today' : 'Hoje'}</option>
             <option value="this_week">{lang === 'en' ? 'This week' : 'Esta semana'}</option>
@@ -873,78 +873,78 @@ export function AdminFinanceTab() {
 
       {/* OVERVIEW & CHARTS */}
       {subTab === 'overview' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* 8 KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-white border border-[#E5D4AC] rounded-xl p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5E5649]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            <div className="bg-white border border-[#E5D4AC] rounded-xl p-3 shadow-xs">
+              <div className="flex items-center justify-between gap-1">
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                   {lang === 'en' ? 'Total Balance' : 'Saldo Total'}
                 </p>
-                <Wallet className="w-4 h-4 text-[#9A6F18]" />
+                <Wallet className="w-3.5 h-3.5 text-[#9A6F18] shrink-0" />
               </div>
               <p
-                className={`text-xl font-bold font-mono tabular-nums mt-1.5 ${
+                className={`text-[15px] sm:text-lg font-bold font-mono tabular-nums mt-1 leading-tight truncate ${
                   kpis.totalBalance >= 0 ? 'text-[#1F1B16]' : 'text-[#BE123C]'
                 }`}
               >
                 {formatMoneyMz(kpis.totalBalance, currency)}
               </p>
-              <div className="mt-1 flex items-center justify-between">
-                <span className="text-[10px] text-[#5E5649]">
+              <div className="mt-0.5 flex items-center justify-between">
+                <span className="text-[10px] text-[#5E5649] truncate">
                   {lang === 'en' ? 'Available balance' : 'Disponível'}: {formatMoneyMz(kpis.availableBalance, currency)}
                 </span>
               </div>
             </div>
 
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5E5649]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+              <div className="flex items-center justify-between gap-1">
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                   {lang === 'en' ? 'Total Income' : 'Total de Receitas'}
                 </p>
-                <TrendingUp className="w-4 h-4 text-[#047857]" />
+                <TrendingUp className="w-3.5 h-3.5 text-[#047857] shrink-0" />
               </div>
-              <p className="text-xl font-bold font-mono tabular-nums text-[#047857] mt-1.5">
+              <p className="text-[15px] sm:text-lg font-bold font-mono tabular-nums text-[#047857] mt-1 leading-tight truncate">
                 {formatMoneyMz(kpis.filteredIncome, currency)}
               </p>
-              <div className="mt-1 flex items-center justify-between">
-                <span className="text-[10px] text-[#5E5649]">{periodLabel}</span>
+              <div className="mt-0.5 flex items-center justify-between gap-1">
+                <span className="text-[10px] text-[#5E5649] truncate">{periodLabel}</span>
                 {renderGrowthBadge(kpis.incomeGrowthPct)}
               </div>
             </div>
 
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5E5649]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+              <div className="flex items-center justify-between gap-1">
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                   {lang === 'en' ? 'Total Expenses' : 'Total de Despesas'}
                 </p>
-                <TrendingDown className="w-4 h-4 text-[#BE123C]" />
+                <TrendingDown className="w-3.5 h-3.5 text-[#BE123C] shrink-0" />
               </div>
-              <p className="text-xl font-bold font-mono tabular-nums text-[#BE123C] mt-1.5">
+              <p className="text-[15px] sm:text-lg font-bold font-mono tabular-nums text-[#BE123C] mt-1 leading-tight truncate">
                 {formatMoneyMz(kpis.filteredExpense, currency)}
               </p>
-              <div className="mt-1 flex items-center justify-between">
-                <span className="text-[10px] text-[#5E5649]">{periodLabel}</span>
+              <div className="mt-0.5 flex items-center justify-between gap-1">
+                <span className="text-[10px] text-[#5E5649] truncate">{periodLabel}</span>
                 {renderGrowthBadge(kpis.expenseGrowthPct, true)}
               </div>
             </div>
 
-            <div className="bg-[#FAF8F4] border border-[#E8E1D2] rounded-xl p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5E5649]">
+            <div className="bg-[#FAF8F4] border border-[#E8E1D2] rounded-xl p-3 shadow-xs">
+              <div className="flex items-center justify-between gap-1">
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                   {lang === 'en' ? 'Period Net Result' : 'Resultado do Período'}
                 </p>
-                <BarChart3 className="w-4 h-4 text-[#9A6F18]" />
+                <BarChart3 className="w-3.5 h-3.5 text-[#9A6F18] shrink-0" />
               </div>
               <p
-                className={`text-xl font-bold font-mono tabular-nums mt-1.5 ${
+                className={`text-[15px] sm:text-lg font-bold font-mono tabular-nums mt-1 leading-tight truncate ${
                   kpis.filteredNet >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'
                 }`}
               >
                 {formatMoneyMz(kpis.filteredNet, currency)}
               </p>
-              <div className="mt-1 flex items-center justify-between">
-                <span className="text-[10px] text-[#5E5649]">
+              <div className="mt-0.5 flex items-center justify-between gap-1">
+                <span className="text-[10px] text-[#5E5649] truncate">
                   {lang === 'en' ? 'Growth vs prior' : 'Evolução'}
                 </span>
                 {renderGrowthBadge(kpis.balanceGrowthPct)}
@@ -952,39 +952,39 @@ export function AdminFinanceTab() {
             </div>
 
             {/* Secondary Row: Monthly & Annual */}
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 sm:p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                 {lang === 'en' ? 'Monthly Income' : 'Receitas do Mês'}
               </p>
-              <p className="text-base font-bold font-mono tabular-nums text-[#047857] mt-1">
+              <p className="text-sm sm:text-[15px] font-bold font-mono tabular-nums text-[#047857] mt-0.5 truncate">
                 {formatMoneyMz(kpis.monthlyIncome, currency)}
               </p>
             </div>
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 sm:p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                 {lang === 'en' ? 'Monthly Expenses' : 'Despesas do Mês'}
               </p>
-              <p className="text-base font-bold font-mono tabular-nums text-[#BE123C] mt-1">
+              <p className="text-sm sm:text-[15px] font-bold font-mono tabular-nums text-[#BE123C] mt-0.5 truncate">
                 {formatMoneyMz(kpis.monthlyExpense, currency)}
               </p>
             </div>
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 sm:p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                 {lang === 'en' ? 'Annual Performance' : 'Desempenho Anual'} ({new Date().getFullYear()})
               </p>
               <p
-                className={`text-base font-bold font-mono tabular-nums mt-1 ${
+                className={`text-sm sm:text-[15px] font-bold font-mono tabular-nums mt-0.5 truncate ${
                   kpis.annualNet >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'
                 }`}
               >
                 {formatMoneyMz(kpis.annualNet, currency)}
               </p>
             </div>
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 sm:p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#5E5649] truncate">
                 {lang === 'en' ? 'Annual Inflow / Outflow' : 'Entradas / Saídas Anuais'}
               </p>
-              <p className="text-xs font-mono tabular-nums text-[#1F1B16] mt-1">
+              <p className="text-[11px] font-mono tabular-nums text-[#1F1B16] mt-0.5 truncate">
                 <span className="text-[#047857] font-semibold">+{formatMoneyMz(kpis.annualIncome, currency)}</span>
                 <span className="mx-1 text-[#5E5649]">·</span>
                 <span className="text-[#BE123C] font-semibold">-{formatMoneyMz(kpis.annualExpense, currency)}</span>
@@ -1009,9 +1009,9 @@ export function AdminFinanceTab() {
           />
 
           {/* Recent Financial Activity */}
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
                 {lang === 'en' ? 'Recent Financial Activity' : 'Transacções Recentes'}
               </h3>
               <button
@@ -1024,7 +1024,7 @@ export function AdminFinanceTab() {
             </div>
 
             {rangeTransactions.length === 0 ? (
-              <p className="text-xs text-[#5E5649] py-6 text-center">
+              <p className="text-xs text-[#5E5649] py-4 text-center">
                 {lang === 'en' ? 'No transactions registered yet.' : 'Nenhuma transacção registada neste período.'}
               </p>
             ) : (
@@ -1032,16 +1032,16 @@ export function AdminFinanceTab() {
                 {rangeTransactions.slice(0, 6).map((tx) => {
                   const meta = resolveCategoryMeta(tx.category, customCategories);
                   return (
-                    <div key={tx.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div key={tx.id} className="py-2 flex items-center justify-between gap-2.5">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#1F1B16] truncate">{tx.description}</p>
+                        <p className="text-[12.5px] font-medium text-[#1F1B16] truncate">{tx.description}</p>
                         <p className="text-[11px] text-[#5E5649] truncate">
                           {tx.date} · {meta.name} · {getPaymentMethodLabel(tx.paymentMethod, lang)} ·{' '}
                           {tx.recordedByName || tx.recordedBy}
                         </p>
                       </div>
                       <span
-                        className={`text-sm font-bold font-mono tabular-nums shrink-0 ${
+                        className={`text-xs font-bold font-mono tabular-nums shrink-0 ${
                           tx.type === 'income' ? 'text-[#047857]' : 'text-[#BE123C]'
                         }`}
                       >
@@ -1059,8 +1059,8 @@ export function AdminFinanceTab() {
 
       {/* TRANSACTIONS TAB */}
       {subTab === 'transactions' && (
-        <div className="space-y-3">
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 flex flex-col md:flex-row md:items-center gap-2.5">
+        <div className="space-y-2.5">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 flex flex-col md:flex-row md:items-center gap-2">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-[#5E5649] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -1126,13 +1126,13 @@ export function AdminFinanceTab() {
                   <table className="w-full text-left text-xs">
                     <thead className="bg-[#FAF8F4] border-b border-[#E8E1D2] text-[#5E5649] uppercase tracking-wider text-[10px]">
                       <tr>
-                        <th className="py-3 px-4">{lang === 'en' ? 'Date' : 'Data'}</th>
-                        <th className="py-3 px-4">{lang === 'en' ? 'Category' : 'Categoria'}</th>
-                        <th className="py-3 px-4">{lang === 'en' ? 'Description' : 'Descrição'}</th>
-                        <th className="py-3 px-4">{lang === 'en' ? 'Method' : 'Método'}</th>
-                        <th className="py-3 px-4">{lang === 'en' ? 'Admin' : 'Responsável'}</th>
-                        <th className="py-3 px-4 text-right">{lang === 'en' ? 'Amount' : 'Valor'}</th>
-                        <th className="py-3 px-4 text-right">{lang === 'en' ? 'Actions' : 'Acções'}</th>
+                        <th className="py-2 px-3">{lang === 'en' ? 'Date' : 'Data'}</th>
+                        <th className="py-2 px-3">{lang === 'en' ? 'Category' : 'Categoria'}</th>
+                        <th className="py-2 px-3">{lang === 'en' ? 'Description' : 'Descrição'}</th>
+                        <th className="py-2 px-3">{lang === 'en' ? 'Method' : 'Método'}</th>
+                        <th className="py-2 px-3">{lang === 'en' ? 'Admin' : 'Responsável'}</th>
+                        <th className="py-2 px-3 text-right">{lang === 'en' ? 'Amount' : 'Valor'}</th>
+                        <th className="py-2 px-3 text-right">{lang === 'en' ? 'Actions' : 'Acções'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E8E1D2]/70">
@@ -1140,10 +1140,10 @@ export function AdminFinanceTab() {
                         const meta = resolveCategoryMeta(tx.category, customCategories);
                         return (
                           <tr key={tx.id} className="hover:bg-[#FAF8F4]/70">
-                            <td className="py-3 px-4 font-mono tabular-nums text-[#5E5649] whitespace-nowrap">
+                            <td className="py-2 px-3 font-mono tabular-nums text-[#5E5649] whitespace-nowrap">
                               {tx.date}
                             </td>
-                            <td className="py-3 px-4 whitespace-nowrap">
+                            <td className="py-2 px-3 whitespace-nowrap">
                               <span
                                 className="inline-flex items-center gap-1.5 font-medium text-[#1F1B16]"
                               >
@@ -1154,7 +1154,7 @@ export function AdminFinanceTab() {
                                 {meta.name}
                               </span>
                             </td>
-                            <td className="py-3 px-4 max-w-[260px]">
+                            <td className="py-2 px-3 max-w-[260px]">
                               <p className="font-medium text-[#1F1B16] truncate">{tx.description}</p>
                               <div className="flex items-center gap-2 mt-0.5 text-[10px] text-[#5E5649]">
                                 {tx.reference && <span>Ref: {tx.reference}</span>}
@@ -1172,22 +1172,22 @@ export function AdminFinanceTab() {
                                 )}
                               </div>
                             </td>
-                            <td className="py-3 px-4 text-[#5E5649] whitespace-nowrap">
+                            <td className="py-2 px-3 text-[#5E5649] whitespace-nowrap">
                               {getPaymentMethodLabel(tx.paymentMethod, lang)}
                             </td>
-                            <td className="py-3 px-4 text-[#5E5649] truncate max-w-[140px]">
+                            <td className="py-2 px-3 text-[#5E5649] truncate max-w-[140px]">
                               {tx.recordedByName || tx.recordedBy}
                             </td>
                             <td
-                              className={`py-3 px-4 text-right font-mono font-bold tabular-nums whitespace-nowrap ${
+                              className={`py-2 px-3 text-right font-mono font-bold tabular-nums whitespace-nowrap ${
                                 tx.type === 'income' ? 'text-[#047857]' : 'text-[#BE123C]'
                               }`}
                             >
                               {tx.type === 'income' ? '+' : '-'}
                               {formatMoneyMz(tx.amount, tx.currency)}
                             </td>
-                            <td className="py-3 px-4 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center gap-1">
+                            <td className="py-2 px-3 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-0.5">
                                 {canEdit && (
                                   <button
                                     type="button"
@@ -1228,10 +1228,10 @@ export function AdminFinanceTab() {
                   {filteredTransactions.map((tx) => {
                     const meta = resolveCategoryMeta(tx.category, customCategories);
                     return (
-                      <div key={tx.id} className="p-4 space-y-2">
+                      <div key={tx.id} className="p-3 space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#1F1B16]">{tx.description}</p>
+                            <p className="text-[13px] font-semibold text-[#1F1B16]">{tx.description}</p>
                             <p className="text-[11px] text-[#5E5649] mt-0.5">
                               {tx.date} · {meta.name} · {getPaymentMethodLabel(tx.paymentMethod, lang)}
                             </p>
@@ -1297,19 +1297,19 @@ export function AdminFinanceTab() {
 
       {/* CUSTOM CATEGORIES TAB */}
       {subTab === 'categories' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {(canCreate || canEdit) && (
             <form
               onSubmit={handleSaveCategory}
-              className="bg-white border border-[#E8E1D2] rounded-xl p-5 space-y-4 h-fit"
+              className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3 h-fit"
             >
-              <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+              <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
                 {editingCat
                   ? lang === 'en' ? 'Edit Category' : 'Editar Categoria'
                   : lang === 'en' ? 'New Custom Category' : 'Nova Categoria Personalizada'}
               </h3>
               <div>
-                <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
+                <label className="block text-[11.5px] font-semibold text-[#1F1B16] mb-1">
                   {lang === 'en' ? 'Category Name' : 'Nome da Categoria'}
                 </label>
                 <input
@@ -1318,33 +1318,33 @@ export function AdminFinanceTab() {
                   value={catName}
                   onChange={(e) => setCatName(e.target.value)}
                   placeholder={lang === 'en' ? 'e.g. Missions Fund' : 'ex. Fundo de Missões'}
-                  className="w-full px-3 py-2 text-sm border border-[#E8E1D2] rounded-lg"
+                  className="w-full px-2.5 py-1.5 text-xs border border-[#E8E1D2] rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
+                <label className="block text-[11.5px] font-semibold text-[#1F1B16] mb-1">
                   {lang === 'en' ? 'Type' : 'Tipo'}
                 </label>
                 <select
                   value={catType}
                   onChange={(e) => setCatType(e.target.value as FinanceType)}
-                  className="w-full px-3 py-2 text-sm border border-[#E8E1D2] rounded-lg bg-white"
+                  className="w-full px-2.5 py-1.5 text-xs border border-[#E8E1D2] rounded-lg bg-white"
                 >
                   <option value="income">{lang === 'en' ? 'Income' : 'Receita'}</option>
                   <option value="expense">{lang === 'en' ? 'Expense' : 'Despesa'}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1F1B16] mb-1.5">
+                <label className="block text-[11.5px] font-semibold text-[#1F1B16] mb-1">
                   {lang === 'en' ? 'Chart Color' : 'Cor nos Gráficos'}
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {CATEGORY_COLORS.map((hex) => (
                     <button
                       key={hex}
                       type="button"
                       onClick={() => setCatColor(hex)}
-                      className={`w-7 h-7 rounded-full border-2 transition-transform ${
+                      className={`w-6 h-6 rounded-full border-2 transition-transform ${
                         catColor === hex ? 'border-[#1F1B16] scale-110' : 'border-transparent'
                       }`}
                       style={{ backgroundColor: hex }}
@@ -1357,7 +1357,7 @@ export function AdminFinanceTab() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold disabled:opacity-60"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold disabled:opacity-60"
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {editingCat ? t('common.save') : (lang === 'en' ? 'Add Category' : 'Adicionar Categoria')}
@@ -1369,7 +1369,7 @@ export function AdminFinanceTab() {
                       setEditingCat(null);
                       setCatName('');
                     }}
-                    className="px-3 py-2.5 rounded-lg border border-[#E8E1D2] text-xs font-semibold text-[#5E5649]"
+                    className="px-3 py-2 rounded-lg border border-[#E8E1D2] text-xs font-semibold text-[#5E5649]"
                   >
                     {t('common.cancel')}
                   </button>
@@ -1378,23 +1378,23 @@ export function AdminFinanceTab() {
             </form>
           )}
 
-          <div className={`${canCreate || canEdit ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white border border-[#E8E1D2] rounded-xl p-5 space-y-4`}>
-            <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+          <div className={`${canCreate || canEdit ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3`}>
+            <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
               {lang === 'en' ? 'Active Financial Categories' : 'Categorias Financeiras Activas'}
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
               {allCategories.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between gap-2 p-3 rounded-xl border border-[#E8E1D2] bg-[#FAF8F4]"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#E8E1D2] bg-[#FAF8F4]"
                 >
-                  <div className="min-w-0 flex items-center gap-2.5">
+                  <div className="min-w-0 flex items-center gap-2">
                     <span
-                      className="w-3.5 h-3.5 rounded-full shrink-0"
+                      className="w-3 h-3 rounded-full shrink-0"
                       style={{ backgroundColor: c.color || '#9A6F18' }}
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#1F1B16] truncate">{c.name}</p>
+                      <p className="text-[12.5px] font-semibold text-[#1F1B16] truncate">{c.name}</p>
                       <p className="text-[10px] uppercase tracking-wider text-[#5E5649]">
                         {c.type === 'income' ? (lang === 'en' ? 'Income' : 'Receita') : (lang === 'en' ? 'Expense' : 'Despesa')}
                         {c.isBuiltIn ? (lang === 'en' ? ' · Built-in' : ' · Padrão') : (lang === 'en' ? ' · Custom' : ' · Personalizada')}
@@ -1439,13 +1439,13 @@ export function AdminFinanceTab() {
 
       {/* MEMBER TRANSPARENCY SUMMARIES TAB */}
       {subTab === 'summaries' && (
-        <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-[#E8E1D2] rounded-xl p-4">
+        <div className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-[#E8E1D2] rounded-xl p-3.5">
             <div>
-              <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+              <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
                 {lang === 'en' ? 'Published Member Transparency Summaries' : 'Resumos Publicados para Membros'}
               </h3>
-              <p className="text-xs text-[#5E5649]">
+              <p className="text-[11.5px] text-[#5E5649]">
                 {lang === 'en'
                   ? 'Detailed visibility switches for members are managed exclusively by the Super Administrator in the Owner Control Center.'
                   : 'As 11 permissões de visibilidade financeira dos membros são controladas exclusivamente pelo Super Administrador no Centro do Proprietário.'}
@@ -1455,7 +1455,7 @@ export function AdminFinanceTab() {
               <button
                 type="button"
                 onClick={openNewSummary}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 {lang === 'en' ? 'Publish Monthly Summary' : 'Publicar Resumo Mensal'}
@@ -1464,16 +1464,16 @@ export function AdminFinanceTab() {
           </div>
 
           {summaries.length === 0 ? (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-10 text-center text-xs text-[#5E5649]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs text-[#5E5649]">
               {lang === 'en' ? 'No summaries created yet.' : 'Ainda não existem resumos publicados.'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
               {summaries.map((s) => (
-                <div key={s.id} className="bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3">
+                <div key={s.id} className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 space-y-2.5">
                   <div className="flex items-start justify-between gap-2 border-b border-[#E8E1D2] pb-2">
                     <div>
-                      <h4 className="font-serif text-lg font-semibold text-[#1F1B16]">
+                      <h4 className="font-serif text-base font-semibold text-[#1F1B16] leading-tight">
                         {s.periodLabel}
                       </h4>
                       <p className="text-[11px] font-mono text-[#5E5649]">
@@ -1481,26 +1481,26 @@ export function AdminFinanceTab() {
                       </p>
                     </div>
                     <span
-                      className={`inline-flex items-center gap-1 text-[11px] font-bold uppercase ${
+                      className={`inline-flex items-center gap-1 text-[10.5px] font-bold uppercase ${
                         s.isPublished ? 'text-[#047857]' : 'text-[#5E5649]'
                       }`}
                     >
-                      {s.isPublished ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                      {s.isPublished ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
                       {s.isPublished ? (lang === 'en' ? 'Published' : 'Publicado') : (lang === 'en' ? 'Draft' : 'Rascunho')}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-xs">
+                  <div className="grid grid-cols-3 gap-1.5 text-xs">
                     <div className="bg-[#FAF8F4] rounded-lg p-2">
                       <span className="text-[10px] text-[#5E5649] block">{lang === 'en' ? 'Income' : 'Receitas'}</span>
-                      <span className="font-mono font-bold text-[#047857]">{formatMoneyMz(s.totalIncome, s.currency)}</span>
+                      <span className="font-mono font-bold text-[#047857] text-[11.5px]">{formatMoneyMz(s.totalIncome, s.currency)}</span>
                     </div>
                     <div className="bg-[#FAF8F4] rounded-lg p-2">
                       <span className="text-[10px] text-[#5E5649] block">{lang === 'en' ? 'Expenses' : 'Despesas'}</span>
-                      <span className="font-mono font-bold text-[#BE123C]">{formatMoneyMz(s.totalExpense, s.currency)}</span>
+                      <span className="font-mono font-bold text-[#BE123C] text-[11.5px]">{formatMoneyMz(s.totalExpense, s.currency)}</span>
                     </div>
                     <div className="bg-[#1F1B16] rounded-lg p-2 text-white">
                       <span className="text-[10px] text-[#E8E1D2] block">{lang === 'en' ? 'Balance' : 'Saldo'}</span>
-                      <span className="font-mono font-bold text-[#E5C675]">{formatMoneyMz(s.netBalance, s.currency)}</span>
+                      <span className="font-mono font-bold text-[#E5C675] text-[11.5px]">{formatMoneyMz(s.netBalance, s.currency)}</span>
                     </div>
                   </div>
                   {canDelete && (
@@ -1510,7 +1510,7 @@ export function AdminFinanceTab() {
                         onClick={() =>
                           setDeleteTarget({ kind: 'sum', id: s.id, label: s.periodLabel })
                         }
-                        className="text-xs text-[#BE123C] font-semibold hover:underline"
+                        className="text-[11.5px] text-[#BE123C] font-semibold hover:underline"
                       >
                         {lang === 'en' ? 'Remove summary' : 'Eliminar resumo'}
                       </button>
@@ -1525,7 +1525,7 @@ export function AdminFinanceTab() {
 
       {/* REPORTS & EXPORTS TAB */}
       {subTab === 'reports' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
           {(
             [
               { kind: 'summary', titlePt: 'Resumo Executivo', titleEn: 'Executive Summary', descPt: 'KPIs, evolução, categorias e lançamentos.', descEn: 'KPIs, timeline, categories, and entries.' },
@@ -1536,23 +1536,23 @@ export function AdminFinanceTab() {
               { kind: 'category', titlePt: 'Relatório por Categorias', titleEn: 'Category Report', descPt: 'Percentagens e totais por categoria.', descEn: 'Percentages and totals per category.' },
             ] as Array<{ kind: FinanceReportKind; titlePt: string; titleEn: string; descPt: string; descEn: string }>
           ).map((rep) => (
-            <div key={rep.kind} className="bg-white border border-[#E8E1D2] rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div key={rep.kind} className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between gap-3">
               <div>
-                <h4 className="font-serif text-lg font-semibold text-[#1F1B16]">
+                <h4 className="font-serif text-base font-semibold text-[#1F1B16]">
                   {lang === 'en' ? rep.titleEn : rep.titlePt}
                 </h4>
-                <p className="text-xs text-[#5E5649] mt-1">
+                <p className="text-[11.5px] text-[#5E5649] mt-0.5">
                   {lang === 'en' ? rep.descEn : rep.descPt}
                 </p>
-                <p className="text-[11px] font-mono text-[#9A6F18] mt-2">
+                <p className="text-[10.5px] font-mono text-[#9A6F18] mt-1.5">
                   {periodLabel} · {currency}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleExport('pdf', rep.kind)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1F1B16] hover:bg-[#352E25] text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1F1B16] hover:bg-[#352E25] text-white text-[11.5px] font-semibold"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   PDF
@@ -1560,7 +1560,7 @@ export function AdminFinanceTab() {
                 <button
                   type="button"
                   onClick={() => handleExport('xlsx', rep.kind)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white text-[11.5px] font-semibold"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
                   Excel (.xlsx)
@@ -1568,7 +1568,7 @@ export function AdminFinanceTab() {
                 <button
                   type="button"
                   onClick={() => handleExport('csv', rep.kind)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E8E1D2] hover:border-[#9A6F18] text-[#1F1B16] text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8E1D2] hover:border-[#9A6F18] text-[#1F1B16] text-[11.5px] font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" />
                   CSV
@@ -1581,10 +1581,10 @@ export function AdminFinanceTab() {
 
       {/* TRANSACTION MODAL */}
       {txModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-[#E8E1D2] my-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E1D2]">
-              <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-lg w-full shadow-xl border border-[#E8E1D2] my-auto">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E1D2]">
+              <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
                 {editingTx
                   ? lang === 'en' ? 'Edit Transaction' : 'Editar Transacção'
                   : txForm.type === 'income'
@@ -1594,13 +1594,13 @@ export function AdminFinanceTab() {
               <button
                 type="button"
                 onClick={() => setTxModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[#FAF8F4] text-[#5E5649]"
+                className="p-1 rounded-lg hover:bg-[#FAF8F4] text-[#5E5649]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveTx} className="p-5 space-y-3.5">
+            <form onSubmit={handleSaveTx} className="p-4 space-y-2.5">
               {duplicateWarning && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 space-y-2">
                   <div className="flex items-start gap-2 text-amber-900">
@@ -1848,21 +1848,21 @@ export function AdminFinanceTab() {
 
       {/* SUMMARY MODAL */}
       {sumModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-[#E8E1D2]">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E1D2]">
-              <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+          <div className="bg-white rounded-xl max-w-md w-full shadow-xl border border-[#E8E1D2]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E1D2]">
+              <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
                 {lang === 'en' ? 'Publish Financial Summary' : 'Publicar Resumo Financeiro'}
               </h3>
               <button
                 type="button"
                 onClick={() => setSumModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-[#FAF8F4] text-[#5E5649]"
+                className="p-1 rounded-lg hover:bg-[#FAF8F4] text-[#5E5649]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleSaveSummary} className="p-5 space-y-3">
+            <form onSubmit={handleSaveSummary} className="p-4 space-y-2.5">
               <div>
                 <label className="block text-xs font-semibold text-[#1F1B16] mb-1">
                   {lang === 'en' ? 'Period Label' : 'Título do Período'}
@@ -1981,9 +1981,9 @@ export function AdminFinanceTab() {
 
       {/* DELETE CONFIRM MODAL */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 border border-[#E8E1D2] shadow-xl">
-            <h4 className="font-serif text-lg font-semibold text-[#1F1B16]">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+          <div className="bg-white rounded-xl max-w-sm w-full p-4 space-y-3 border border-[#E8E1D2] shadow-xl">
+            <h4 className="font-serif text-base font-semibold text-[#1F1B16]">
               {lang === 'en' ? 'Confirm Removal' : 'Confirmar Eliminação'}
             </h4>
             <p className="text-xs text-[#5E5649]">

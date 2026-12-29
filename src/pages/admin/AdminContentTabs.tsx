@@ -79,7 +79,7 @@ export function AdminOverviewTab({
   const recentUploads = libraryDocs.slice(0, 5);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {stats.map((st) => {
           const Icon = st.icon;
@@ -88,7 +88,7 @@ export function AdminOverviewTab({
               key={st.label}
               type="button"
               onClick={() => onNavigateTab(st.tab)}
-              className="text-left bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-xl p-5 transition-colors"
+              className="text-left bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-xl p-3.5 transition-colors"
             >
               <Icon className="w-5 h-5 text-[#9A6F18] mb-3" />
               <p className="font-mono text-3xl font-semibold text-[#1F1B16] tabular-nums">
@@ -100,8 +100,8 @@ export function AdminOverviewTab({
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#E8E1D2] rounded-xl p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4">
           <h3 className="font-serif text-xl font-semibold text-[#1F1B16] mb-4">
             Atenção Prioritária
           </h3>
@@ -129,7 +129,7 @@ export function AdminOverviewTab({
           </div>
         </div>
 
-        <div className="bg-white border border-[#E8E1D2] rounded-xl p-6">
+        <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4">
           <h3 className="font-serif text-xl font-semibold text-[#1F1B16] mb-4">
             Carregamentos Recentes na Biblioteca
           </h3>
@@ -206,8 +206,8 @@ export function AdminGeneralSettingsTab({
   };
 
   return (
-    <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+    <form onSubmit={(e) => void handleSave(e)} className="space-y-3.5">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
           Identidade e Página Inicial
         </h2>
@@ -354,7 +354,7 @@ export function AdminGeneralSettingsTab({
         </div>
       </div>
 
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <h3 className="font-serif text-2xl font-semibold text-[#1F1B16]">
           Conteúdos de Sobre Nós e Privacidade
         </h3>
@@ -503,8 +503,8 @@ export function AdminHistoryTab({
   };
 
   return (
-    <div className="space-y-8">
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+    <div className="space-y-4">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
           Narrativa Geral da História
         </h2>
@@ -535,7 +535,7 @@ export function AdminHistoryTab({
 
       <form
         onSubmit={(e) => void handleSaveMilestone(e)}
-        className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4"
+        className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3"
       >
         <div className="flex items-center justify-between">
           <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
@@ -717,8 +717,8 @@ export function AdminMinistriesTab({
   };
 
   return (
-    <div className="space-y-8">
-      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+    <div className="space-y-4">
+      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
             {editing ? 'Editar Ministério' : 'Adicionar Ministério ou Liderança'}
@@ -939,8 +939,8 @@ export function AdminEventsTab({
   };
 
   return (
-    <div className="space-y-8">
-      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+    <div className="space-y-4">
+      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
             {editing ? 'Editar Culto ou Evento' : 'Criar Novo Culto ou Evento'}
@@ -1190,8 +1190,8 @@ export function AdminSermonsTab({
   };
 
   return (
-    <div className="space-y-8">
-      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+    <div className="space-y-4">
+      <form onSubmit={(e) => void handleSubmit(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
             {editing ? 'Editar Pregação ou Ensino' : 'Publicar Pregação ou Ensino'}

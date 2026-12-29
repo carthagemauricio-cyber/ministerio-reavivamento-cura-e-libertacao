@@ -328,9 +328,9 @@ export function AdminInboxTab({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         {summaryCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -338,13 +338,13 @@ export function AdminInboxTab({
               key={card.label}
               type="button"
               onClick={card.onClick}
-              className="text-left bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-xl p-4 transition-colors"
+              className="text-left bg-white border border-[#E8E1D2] hover:border-[#9A6F18] rounded-xl p-2.5 sm:p-3 transition-colors"
             >
-              <Icon className="w-4 h-4 text-[#9A6F18] mb-2" />
-              <p className="font-mono text-2xl font-semibold text-[#1F1B16] tabular-nums">
+              <Icon className="w-3.5 h-3.5 text-[#9A6F18] mb-1" />
+              <p className="font-mono text-lg sm:text-xl font-semibold text-[#1F1B16] tabular-nums leading-tight">
                 {card.value}
               </p>
-              <p className="text-[11px] font-medium text-[#5E5649] mt-0.5 leading-snug">
+              <p className="text-[10.5px] font-medium text-[#5E5649] mt-0.5 leading-snug truncate">
                 {card.label}
               </p>
             </button>
@@ -395,16 +395,16 @@ export function AdminInboxTab({
       )}
 
       {/* Filters & Search Bar */}
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 space-y-2">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           {/* Status Filter Buttons */}
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {statusTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors min-h-[38px] ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold transition-colors min-h-[32px] ${
                   statusFilter === tab.id
                     ? 'bg-[#1F1B16] text-white'
                     : 'bg-[#FAF8F4] text-[#5E5649] hover:text-[#1F1B16]'
@@ -416,8 +416,8 @@ export function AdminInboxTab({
           </div>
 
           {/* Search Input */}
-          <div className="relative w-full lg:w-72">
-            <Search className="w-4 h-4 text-[#5E5649] absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="relative w-full lg:w-64">
+            <Search className="w-3.5 h-3.5 text-[#5E5649] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -425,19 +425,19 @@ export function AdminInboxTab({
               placeholder={
                 lang === 'en' ? 'Search name, phone or message...' : 'Pesquisar nome, telefone ou texto...'
               }
-              className="w-full pl-9 pr-3.5 py-2 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
+              className="w-full pl-8 pr-3 py-1.5 bg-[#FAF8F4]/60 border border-[#E8E1D2] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#9A6F18]"
             />
           </div>
         </div>
 
         {/* Category Filters */}
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#E8E1D2]">
+        <div className="flex flex-wrap gap-1 pt-2 border-t border-[#E8E1D2]">
           {['Todas', ...INBOX_CATEGORIES].map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
                 categoryFilter === cat
                   ? 'bg-[#9A6F18] text-white font-bold'
                   : 'border border-[#E8E1D2] text-[#5E5649] hover:text-[#1F1B16]'
@@ -455,17 +455,17 @@ export function AdminInboxTab({
 
       {/* Master-Detail Conversation Area */}
       {filteredThreads.length === 0 ? (
-        <div className="bg-white border border-[#E8E1D2] rounded-xl p-12 text-center">
-          <p className="text-sm text-[#5E5649]">
+        <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center">
+          <p className="text-xs text-[#5E5649]">
             {lang === 'en'
               ? 'No messages match the selected filters.'
               : 'Nenhuma mensagem encontrada para os filtros seleccionados.'}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
           {/* Left Column: Inbox Thread List */}
-          <div className="lg:col-span-5 bg-white border border-[#E8E1D2] rounded-xl divide-y divide-[#E8E1D2] max-h-[700px] overflow-y-auto">
+          <div className="lg:col-span-5 bg-white border border-[#E8E1D2] rounded-xl divide-y divide-[#E8E1D2] max-h-[620px] overflow-y-auto">
             {filteredThreads.map((thread) => {
               const selected = selectedThread?.id === thread.id;
               return (
@@ -473,7 +473,7 @@ export function AdminInboxTab({
                   key={thread.id}
                   type="button"
                   onClick={() => void handleSelectThread(thread)}
-                  className={`w-full text-left p-4 transition-colors ${
+                  className={`w-full text-left p-3 transition-colors ${
                     selected
                       ? 'bg-[#FBF7EE] ring-1 ring-inset ring-[#9A6F18]/30'
                       : thread.unreadByAdmin
@@ -530,19 +530,19 @@ export function AdminInboxTab({
           </div>
 
           {/* Right Column: Thread Detail & Reply */}
-          <div className="lg:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-5">
+          <div className="lg:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3.5">
             {selectedThread ? (
               <>
-                <div className="pb-4 border-b border-[#E8E1D2] space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="pb-3 border-b border-[#E8E1D2] space-y-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-semibold text-[#9A6F18]">
+                      <p className="text-[11px] font-semibold text-[#9A6F18]">
                         {translateInboxCategory(selectedThread.category)}
                         {selectedThread.assistanceType
                           ? ` · ${selectedThread.assistanceType}`
                           : ''}
                       </p>
-                      <h3 className="font-serif text-2xl font-semibold text-[#1F1B16] mt-0.5">
+                      <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16] mt-0.5 leading-tight">
                         {selectedThread.subject}
                       </h3>
                     </div>

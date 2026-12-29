@@ -203,35 +203,35 @@ export function AdminReportsTab({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16] leading-tight">
             {t('admin.reports.title')}
           </h2>
-          <p className="text-xs sm:text-sm text-[#5E5649] mt-0.5">
+          <p className="text-xs text-[#5E5649] mt-0.5">
             {t('admin.reports.subtitle')}
           </p>
         </div>
         <button
           type="button"
           onClick={handleExportSummary}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[40px] shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-[11.5px] font-bold uppercase tracking-wider rounded-lg min-h-[34px] shrink-0"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-3.5 h-3.5" />
           {t('admin.reports.exportSummary')}
         </button>
       </div>
 
       {/* Consolidated Metrics */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 sm:gap-3">
         {isGeneralAdmin && (
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9A6F18]">
-              <Users className="w-4 h-4" />
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9A6F18]">
+              <Users className="w-3.5 h-3.5" />
               {t('admin.tab.members')}
             </div>
-            <div className="divide-y divide-[#E8E1D2] text-xs sm:text-sm">
+            <div className="divide-y divide-[#E8E1D2] text-xs">
               <div className="py-1.5 flex justify-between">
                 <span className="text-[#5E5649]">{t('admin.kpi.totalMembers')}</span>
                 <span className="font-mono font-semibold text-[#1F1B16] tabular-nums">{stats.totalMembers}</span>
@@ -252,7 +252,7 @@ export function AdminReportsTab({
             <button
               type="button"
               onClick={handleExportMembers}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#E8E1D2] hover:border-[#1F1B16] text-[#1F1B16] text-xs font-semibold rounded-lg min-h-[38px]"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-[#E8E1D2] hover:border-[#1F1B16] text-[#1F1B16] text-[11.5px] font-semibold rounded-lg min-h-[34px]"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#9A6F18]" />
               {t('admin.reports.exportMembers')}
@@ -261,12 +261,12 @@ export function AdminReportsTab({
         )}
 
         {isContentManager && (
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9A6F18]">
-              <BarChart3 className="w-4 h-4" />
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9A6F18]">
+              <BarChart3 className="w-3.5 h-3.5" />
               {lang === 'en' ? 'Content & Outreach' : 'Conteúdo e Pastoral'}
             </div>
-            <div className="divide-y divide-[#E8E1D2] text-xs sm:text-sm">
+            <div className="divide-y divide-[#E8E1D2] text-xs">
               <div className="py-1.5 flex justify-between">
                 <span className="text-[#5E5649]">{t('admin.kpi.announcements')}</span>
                 <span className="font-mono font-semibold text-[#1F1B16] tabular-nums">{stats.publishedNotices}</span>
@@ -296,12 +296,12 @@ export function AdminReportsTab({
         )}
 
         {isFinancialAdmin && (
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9A6F18]">
-              <Wallet className="w-4 h-4" />
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9A6F18]">
+              <Wallet className="w-3.5 h-3.5" />
               {t('admin.tab.finance')}
             </div>
-            <div className="divide-y divide-[#E8E1D2] text-xs sm:text-sm">
+            <div className="divide-y divide-[#E8E1D2] text-xs">
               <div className="py-1.5 flex justify-between">
                 <span className="text-[#5E5649]">{t('finance.totalIncome')} (MZN)</span>
                 <span className="font-mono font-semibold text-[#9A6F18] tabular-nums">
@@ -333,7 +333,7 @@ export function AdminReportsTab({
                 </div>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -346,7 +346,7 @@ export function AdminReportsTab({
                   });
                   showToast(lang === 'en' ? 'PDF exported.' : 'Relatório PDF exportado.');
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#1F1B16] hover:bg-[#352E25] text-white text-xs font-semibold rounded-lg min-h-[38px]"
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-[#1F1B16] hover:bg-[#352E25] text-white text-[11.5px] font-semibold rounded-lg min-h-[34px]"
               >
                 <FileText className="w-3.5 h-3.5" />
                 PDF
@@ -363,7 +363,7 @@ export function AdminReportsTab({
                   });
                   showToast(lang === 'en' ? 'Excel exported.' : 'Relatório Excel (.xlsx) exportado.');
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-[#047857] hover:bg-[#065F46] text-white text-xs font-semibold rounded-lg min-h-[38px]"
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-[#047857] hover:bg-[#065F46] text-white text-[11.5px] font-semibold rounded-lg min-h-[34px]"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 Excel
@@ -371,7 +371,7 @@ export function AdminReportsTab({
               <button
                 type="button"
                 onClick={handleExportFinance}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-[#E8E1D2] hover:border-[#1F1B16] text-[#1F1B16] text-xs font-semibold rounded-lg min-h-[38px]"
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 border border-[#E8E1D2] hover:border-[#1F1B16] text-[#1F1B16] text-[11.5px] font-semibold rounded-lg min-h-[34px]"
               >
                 <Download className="w-3.5 h-3.5 text-[#9A6F18]" />
                 CSV

@@ -165,13 +165,13 @@ export function AdminAnnouncementsTab() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-church-brown">
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-church-brown leading-tight">
             {t('ann.title')}
           </h2>
-          <p className="text-sm text-church-muted mt-1">
+          <p className="text-xs text-church-muted mt-0.5">
             {lang === 'en'
               ? 'Write once in Portuguese — published notices sync live to the website and Member Portal with automatic English translation.'
               : 'Escreva uma vez em português — os avisos publicados sincronizam automaticamente com o website e a Área dos Membros.'}
@@ -179,40 +179,40 @@ export function AdminAnnouncementsTab() {
         </div>
         <button
           onClick={openCreate}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-church-gold text-white text-sm font-medium hover:bg-church-gold-dark transition"
+          className="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-church-gold text-white text-xs font-medium hover:bg-church-gold-dark transition shrink-0"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5" />
           {t('ann.new')}
         </button>
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+        <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
           {error}
         </div>
       )}
       {notice && (
-        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
           {notice}
         </div>
       )}
 
       {loading ? (
-        <div className="p-8 bg-white border border-church-beige rounded-xl text-center text-sm text-church-muted">
+        <div className="p-6 bg-white border border-church-beige rounded-xl text-center text-xs text-church-muted">
           {t('common.loading')}
         </div>
       ) : items.length === 0 ? (
-        <div className="p-10 bg-white border border-church-beige rounded-xl text-center space-y-2">
-          <Megaphone className="w-8 h-8 text-church-muted mx-auto" />
-          <p className="text-sm text-church-muted">{t('common.noResults')}</p>
+        <div className="p-8 bg-white border border-church-beige rounded-xl text-center space-y-1.5">
+          <Megaphone className="w-6 h-6 text-church-muted mx-auto" />
+          <p className="text-xs text-church-muted">{t('common.noResults')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-2.5">
           {items.map((item) => (
             <div
               key={item.id}
-              className="bg-white border border-church-beige rounded-xl p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              className="bg-white border border-church-beige rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
             >
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -280,20 +280,20 @@ export function AdminAnnouncementsTab() {
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto border border-church-beige shadow-2xl">
-            <div className="flex items-center justify-between p-5 border-b border-church-beige">
-              <h3 className="font-serif text-xl font-semibold text-church-brown">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+          <div className="bg-white rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto border border-church-beige shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-church-beige">
+              <h3 className="font-serif text-lg font-semibold text-church-brown">
                 {editing ? t('common.edit') : t('ann.new')}
               </h3>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-lg hover:bg-church-cream text-church-muted"
+                className="p-1.5 rounded-lg hover:bg-church-cream text-church-muted"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleSave} className="p-5 space-y-4">
+            <form onSubmit={handleSave} className="p-4 space-y-3">
               <div>
                 <label className="block text-xs font-medium text-church-brown mb-1">
                   {t('common.title')}

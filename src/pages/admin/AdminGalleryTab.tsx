@@ -671,13 +671,13 @@ export function AdminGalleryTab({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Header & Prominent Upload Button */}
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-1.5">
-          <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">{copy.heading}</h2>
-          <p className="text-sm text-[#5E5649] max-w-2xl">{copy.subheading}</p>
-          <p className="text-xs font-mono text-[#9A6F18] pt-1">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16] leading-tight">{copy.heading}</h2>
+          <p className="text-xs text-[#5E5649] max-w-2xl">{copy.subheading}</p>
+          <p className="text-[11px] font-mono text-[#9A6F18] pt-0.5">
             {copy.totalCount(items.length)} · {copy.publishedCount(publishedTotal)} ·{' '}
             {copy.draftCount(draftTotal)}
           </p>
@@ -686,16 +686,16 @@ export function AdminGalleryTab({
         <button
           type="button"
           onClick={() => setUploadModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm min-h-[46px] shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-[11.5px] font-bold uppercase tracking-wider rounded-lg transition-colors shadow-sm min-h-[36px] shrink-0"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
           {copy.addBtn.replace(/^\+\s*/, '')}
         </button>
       </div>
 
       {/* Filters & Search */}
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 sm:p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
               { id: 'all', label: copy.filterAll },
@@ -707,7 +707,7 @@ export function AdminGalleryTab({
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors min-h-[38px] ${
+              className={`px-2.5 py-1.5 text-[11.5px] font-semibold rounded-lg transition-colors min-h-[32px] ${
                 statusFilter === tab.id
                   ? 'bg-[#1F1B16] text-white'
                   : 'bg-[#FAF8F4] text-[#5E5649] hover:text-[#1F1B16]'

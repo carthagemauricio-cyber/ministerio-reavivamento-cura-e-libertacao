@@ -82,8 +82,8 @@ export function AdminTestimonialsTab({
   };
 
   return (
-    <div className="space-y-8">
-      <form onSubmit={(e) => void handleCreate(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+    <div className="space-y-4">
+      <form onSubmit={(e) => void handleCreate(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
           Adicionar Novo Testemunho
         </h2>
@@ -378,8 +378,8 @@ export function AdminContactsTab({
   };
 
   return (
-    <div className="space-y-8">
-      <form onSubmit={(e) => void handleSave(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+    <div className="space-y-4">
+      <form onSubmit={(e) => void handleSave(e)} className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
           Contactos Oficiais e Redes Sociais
         </h2>
@@ -564,23 +564,23 @@ export function AdminUsersTab({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       {isSuperAdmin && (
-        <form onSubmit={(e) => void handleAdd(e)} className="bg-white border border-church-beige rounded-xl p-6 space-y-4">
-          <h2 className="font-serif text-2xl font-semibold text-church-brown">
+        <form onSubmit={(e) => void handleAdd(e)} className="bg-white border border-church-beige rounded-xl p-3.5 sm:p-4 space-y-3">
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-church-brown">
             Autorizar Novo Administrador
           </h2>
-          <p className="text-xs text-church-muted">
+          <p className="text-[11.5px] text-church-muted">
             Peça ao colaborador para criar conta ou iniciar sessão com e-mail e palavra-passe para obter o respectivo UID Firebase, e registe-o aqui.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <input
               type="text"
               required
               value={uid}
               onChange={(e) => setUid(e.target.value)}
               placeholder="UID Firebase do utilizador"
-              className="px-3.5 py-2.5 bg-church-cream/60 border border-church-beige rounded-lg text-sm font-mono"
+              className="px-3 py-2 bg-church-cream/60 border border-church-beige rounded-lg text-[13px] font-mono"
             />
             <input
               type="email"
@@ -620,7 +620,7 @@ export function AdminUsersTab({
         </form>
       )}
 
-      <div className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
+      <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
         <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
           Administradores Registados
         </h3>

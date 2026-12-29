@@ -41,13 +41,13 @@ export function AdminActivityTab() {
   }, [logs, search, moduleFilter]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-church-brown">
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-church-brown leading-tight">
             {t('admin.tab.activity')}
           </h2>
-          <p className="text-xs sm:text-sm text-church-muted">
+          <p className="text-xs text-church-muted">
             {lang === 'en'
               ? 'Real-time audit history of administrative actions and value changes.'
               : 'Histórico em tempo real de acções administrativas e alterações de valores.'}
@@ -55,9 +55,9 @@ export function AdminActivityTab() {
         </div>
       </div>
 
-      <div className="bg-white border border-church-beige rounded-xl p-3.5 flex flex-col sm:flex-row gap-2.5">
+      <div className="bg-white border border-church-beige rounded-xl p-2.5 flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-church-muted absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-church-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -67,13 +67,13 @@ export function AdminActivityTab() {
                 ? 'Search administrator, action, or summary...'
                 : 'Pesquisar administrador, acção ou resumo...'
             }
-            className="w-full pl-9 pr-3 py-2 text-xs border border-church-beige rounded-lg bg-church-cream/50"
+            className="w-full pl-8 pr-3 py-1.5 text-xs border border-church-beige rounded-lg bg-church-cream/50"
           />
         </div>
         <select
           value={moduleFilter}
           onChange={(e) => setModuleFilter(e.target.value)}
-          className="text-xs border border-church-beige rounded-lg px-3 py-2 bg-church-cream/50"
+          className="text-xs border border-church-beige rounded-lg px-2.5 py-1.5 bg-church-cream/50"
         >
           <option value="all">{lang === 'en' ? 'All modules' : 'Todos os módulos'}</option>
           <option value="finance">{lang === 'en' ? 'Finance' : 'Finanças'}</option>
@@ -85,27 +85,27 @@ export function AdminActivityTab() {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-church-beige rounded-xl p-10 flex items-center justify-center">
+        <div className="bg-white border border-church-beige rounded-xl p-8 flex items-center justify-center">
           <Loader2 className="w-5 h-5 animate-spin text-church-gold" />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white border border-church-beige rounded-xl p-10 text-center text-sm text-church-muted">
+        <div className="bg-white border border-church-beige rounded-xl p-8 text-center text-xs text-church-muted">
           {t('common.noResults')}
         </div>
       ) : (
         <div className="bg-white border border-church-beige rounded-xl divide-y divide-church-beige/60 overflow-hidden">
           {filtered.map((l) => (
-            <div key={l.id} className="p-4 space-y-2">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <div key={l.id} className="p-3 space-y-1.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-church-ink">{l.summary}</p>
-                  <p className="text-xs text-church-muted">
+                  <p className="text-[12.5px] font-medium text-church-ink">{l.summary}</p>
+                  <p className="text-[11px] text-church-muted">
                     {l.actorName || l.actorEmail} ({l.actorRole}) ·{' '}
                     <span className="font-mono">{l.module || l.targetType}</span> ·{' '}
                     <span className="font-mono">{l.action}</span>
                   </p>
                 </div>
-                <span className="text-xs text-church-muted whitespace-nowrap">
+                <span className="text-[11px] text-church-muted whitespace-nowrap">
                   {formatDisplayDate(l.createdAt)}
                 </span>
               </div>

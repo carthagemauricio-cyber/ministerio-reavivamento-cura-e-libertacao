@@ -133,17 +133,17 @@ export function FinanceChartsPanel({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Chart Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+        <h3 className="font-serif text-base sm:text-lg font-semibold text-[#1F1B16]">
           {lang === 'en' ? 'Interactive Financial Analytics' : 'Análise Financeira Interactiva'}
         </h3>
-        <div className="inline-flex items-center bg-[#FAF8F4] border border-[#E8E1D2] rounded-lg p-1 gap-1">
+        <div className="inline-flex items-center bg-[#FAF8F4] border border-[#E8E1D2] rounded-lg p-0.5 gap-0.5">
           <button
             type="button"
             onClick={() => setChartMode('line')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors ${
               chartMode === 'line'
                 ? 'bg-[#1F1B16] text-white'
                 : 'text-[#5E5649] hover:text-[#1F1B16]'
@@ -155,7 +155,7 @@ export function FinanceChartsPanel({
           <button
             type="button"
             onClick={() => setChartMode('bar')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors ${
               chartMode === 'bar'
                 ? 'bg-[#1F1B16] text-white'
                 : 'text-[#5E5649] hover:text-[#1F1B16]'
@@ -167,7 +167,7 @@ export function FinanceChartsPanel({
           <button
             type="button"
             onClick={() => setChartMode('pie')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11.5px] font-semibold transition-colors ${
               chartMode === 'pie'
                 ? 'bg-[#1F1B16] text-white'
                 : 'text-[#5E5649] hover:text-[#1F1B16]'
@@ -181,17 +181,17 @@ export function FinanceChartsPanel({
 
       {/* LINE MODE */}
       {chartMode === 'line' && showEvolution && timeSeries.length > 0 && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-            <div className="mb-3">
-              <h4 className="text-sm font-semibold text-[#1F1B16]">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 sm:p-4">
+            <div className="mb-2">
+              <h4 className="text-[13px] font-semibold text-[#1F1B16]">
                 {lang === 'en' ? 'Income vs Expenses Evolution' : 'Evolução de Receitas vs Despesas'}
               </h4>
               <p className="text-[11px] text-[#5E5649]">
                 {lang === 'en' ? 'Hover or tap points for exact values' : 'Passe o cursor ou toque para ver valores exactos'}
               </p>
             </div>
-            <div className="h-[260px] w-full min-w-0">
+            <div className="h-[220px] sm:h-[235px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={timeSeries}
@@ -236,16 +236,16 @@ export function FinanceChartsPanel({
             </div>
           </div>
 
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-            <div className="mb-3">
-              <h4 className="text-sm font-semibold text-[#1F1B16]">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 sm:p-4">
+            <div className="mb-2">
+              <h4 className="text-[13px] font-semibold text-[#1F1B16]">
                 {lang === 'en' ? 'Historical Balance Evolution' : 'Evolução Histórica do Saldo Acumulado'}
               </h4>
               <p className="text-[11px] text-[#5E5649]">
                 {lang === 'en' ? 'Cumulative net cash position over time' : 'Posição líquida acumulada ao longo do tempo'}
               </p>
             </div>
-            <div className="h-[260px] w-full min-w-0">
+            <div className="h-[220px] sm:h-[235px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={timeSeries}>
                   <defs>
@@ -291,18 +291,18 @@ export function FinanceChartsPanel({
 
       {/* BAR MODE */}
       {chartMode === 'bar' && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
           {showEvolution && timeSeries.length > 0 && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-              <div className="mb-3">
-                <h4 className="text-sm font-semibold text-[#1F1B16]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 sm:p-4">
+              <div className="mb-2">
+                <h4 className="text-[13px] font-semibold text-[#1F1B16]">
                   {lang === 'en' ? 'Income & Expense Comparison by Period' : 'Comparação de Receitas e Despesas por Período'}
                 </h4>
                 <p className="text-[11px] text-[#5E5649]">
                   {lang === 'en' ? 'Side-by-side totals per selected interval' : 'Totais lado a lado por intervalo seleccionado'}
                 </p>
               </div>
-              <div className="h-[260px] w-full min-w-0">
+              <div className="h-[220px] sm:h-[235px] w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={timeSeries}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E8E1D2" />
@@ -335,16 +335,16 @@ export function FinanceChartsPanel({
           )}
 
           {(showIncomeCategories || showExpenseCategories) && categoryComparisonData.length > 0 && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-              <div className="mb-3">
-                <h4 className="text-sm font-semibold text-[#1F1B16]">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 sm:p-4">
+              <div className="mb-2">
+                <h4 className="text-[13px] font-semibold text-[#1F1B16]">
                   {lang === 'en' ? 'Category Comparison' : 'Comparação entre Categorias Financeiras'}
                 </h4>
                 <p className="text-[11px] text-[#5E5649]">
                   {lang === 'en' ? 'Click any bar to inspect category entries' : 'Clique numa barra para filtrar os lançamentos'}
                 </p>
               </div>
-              <div className="h-[260px] w-full min-w-0">
+              <div className="h-[220px] sm:h-[235px] w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={categoryComparisonData.filter((d) =>
@@ -404,22 +404,22 @@ export function FinanceChartsPanel({
 
       {/* PIE / DONUT MODE — also always visible as concise summary row below line/bar when desired */}
       {chartMode === 'pie' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {showIncomeCategories && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-              <h4 className="text-sm font-semibold text-[#1F1B16] mb-1">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 sm:p-4">
+              <h4 className="text-[13px] font-semibold text-[#1F1B16] mb-0.5">
                 {lang === 'en' ? 'Income by Source' : 'Receitas por Fonte'}
               </h4>
-              <p className="text-[11px] text-[#5E5649] mb-2">
+              <p className="text-[11px] text-[#5E5649] mb-1.5">
                 {lang === 'en' ? 'Percentage distribution of inflows' : 'Distribuição percentual das entradas'}
               </p>
               {incomeCategories.length === 0 ? (
-                <p className="text-xs text-[#5E5649] py-12 text-center">
+                <p className="text-xs text-[#5E5649] py-8 text-center">
                   {lang === 'en' ? 'No income in period' : 'Sem receitas neste período'}
                 </p>
               ) : (
                 <>
-                  <div className="h-[210px] w-full">
+                  <div className="h-[180px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
@@ -477,20 +477,20 @@ export function FinanceChartsPanel({
           )}
 
           {showExpenseCategories && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-              <h4 className="text-sm font-semibold text-[#1F1B16] mb-1">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 sm:p-4">
+              <h4 className="text-[13px] font-semibold text-[#1F1B16] mb-0.5">
                 {lang === 'en' ? 'Expenses by Category' : 'Despesas por Categoria'}
               </h4>
-              <p className="text-[11px] text-[#5E5649] mb-2">
+              <p className="text-[11px] text-[#5E5649] mb-1.5">
                 {lang === 'en' ? 'Percentage distribution of outflows' : 'Distribuição percentual das despesas'}
               </p>
               {expenseCategories.length === 0 ? (
-                <p className="text-xs text-[#5E5649] py-12 text-center">
+                <p className="text-xs text-[#5E5649] py-8 text-center">
                   {lang === 'en' ? 'No expenses in period' : 'Sem despesas neste período'}
                 </p>
               ) : (
                 <>
-                  <div className="h-[210px] w-full">
+                  <div className="h-[180px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
@@ -548,20 +548,20 @@ export function FinanceChartsPanel({
           )}
 
           {showAllocation && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5">
-              <h4 className="text-sm font-semibold text-[#1F1B16] mb-1">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3 sm:p-4">
+              <h4 className="text-[13px] font-semibold text-[#1F1B16] mb-0.5">
                 {lang === 'en' ? 'Financial Allocation Overview' : 'Visão Geral de Alocação Financeira'}
               </h4>
-              <p className="text-[11px] text-[#5E5649] mb-2">
+              <p className="text-[11px] text-[#5E5649] mb-1.5">
                 {lang === 'en' ? 'Balance between total inflows and outflows' : 'Proporção entre receitas e despesas totais'}
               </p>
               {allocationData.length === 0 ? (
-                <p className="text-xs text-[#5E5649] py-12 text-center">
+                <p className="text-xs text-[#5E5649] py-8 text-center">
                   {lang === 'en' ? 'No allocation data' : 'Sem dados de alocação'}
                 </p>
               ) : (
                 <>
-                  <div className="h-[210px] w-full">
+                  <div className="h-[180px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie

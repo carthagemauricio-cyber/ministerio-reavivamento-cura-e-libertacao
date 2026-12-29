@@ -88,16 +88,16 @@ export function MemberChurchInfoView() {
       </div>
 
       {section === 'about' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="bg-white border border-[#E8E1D2] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-7 p-4 sm:p-6 space-y-2.5">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#9A6F18] font-semibold">
+            <div className="lg:col-span-7 p-3.5 sm:p-4 space-y-2">
+              <p className="text-[10.5px] uppercase tracking-[0.16em] text-[#9A6F18] font-semibold">
                 <Tx text={settings.slogan} />
               </p>
-              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
+              <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16] leading-tight">
                 {t('about.commitment')}
               </h2>
-              <p className="text-xs sm:text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
+              <p className="text-xs sm:text-[13px] text-[#2B465F] leading-relaxed whitespace-pre-line">
                 <Tx text={settings.gospelCommitment} />
               </p>
             </div>
@@ -109,13 +109,13 @@ export function MemberChurchInfoView() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {aboutCards.map((sec) => {
               const Icon = sec.icon;
               return (
                 <article
                   key={sec.title}
-                  className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-5 space-y-2"
+                  className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 space-y-1.5"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-[#FAF8F4] border border-[#E8E1D2] flex items-center justify-center text-[#9A6F18] shrink-0">
@@ -136,17 +136,17 @@ export function MemberChurchInfoView() {
       )}
 
       {section === 'history' && (
-        <div className="space-y-4">
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6 space-y-2">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F1B16]">
+        <div className="space-y-3">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-1.5">
+            <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16]">
               {t('history.title')}
             </h2>
-            <p className="text-xs sm:text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
+            <p className="text-xs sm:text-[13px] text-[#2B465F] leading-relaxed whitespace-pre-line">
               <Tx text={settings.historyIntro} />
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {sortedMilestones.map((milestone, idx) => (
               <article
                 key={milestone.id}
@@ -159,15 +159,15 @@ export function MemberChurchInfoView() {
                     fallbackTitle={milestone.title}
                   />
                 </div>
-                <div className="md:col-span-8 p-4 sm:p-5 flex flex-col justify-center gap-1.5">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#9A6F18] uppercase tracking-wider tabular-nums">
+                <div className="md:col-span-8 p-3.5 sm:p-4 flex flex-col justify-center gap-1">
+                  <p className="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#9A6F18] uppercase tracking-wider tabular-nums">
                     <Calendar className="w-3.5 h-3.5" />
                     {String(idx + 1).padStart(2, '0')} · {milestone.yearOrDate}
                   </p>
-                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16]">
+                  <h3 className="font-serif text-base sm:text-lg font-semibold text-[#1F1B16]">
                     <Tx text={milestone.title} />
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#2B465F] leading-relaxed whitespace-pre-line">
+                  <p className="text-xs sm:text-[13px] text-[#2B465F] leading-relaxed whitespace-pre-line">
                     <Tx text={milestone.description} />
                   </p>
                 </div>
@@ -175,11 +175,11 @@ export function MemberChurchInfoView() {
             ))}
           </div>
 
-          <div className="bg-[#1F1B16] text-white rounded-xl p-5 space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[#9A6F18] font-semibold">
+          <div className="bg-[#1F1B16] text-white rounded-xl p-3.5 sm:p-4 space-y-1.5">
+            <p className="text-[10.5px] uppercase tracking-[0.16em] text-[#9A6F18] font-semibold">
               {t('history.future')}
             </p>
-            <p className="text-xs sm:text-sm text-[#E8E1D2] leading-relaxed whitespace-pre-line">
+            <p className="text-xs sm:text-[13px] text-[#E8E1D2] leading-relaxed whitespace-pre-line">
               <Tx text={settings.historyFutureVision} />
             </p>
           </div>

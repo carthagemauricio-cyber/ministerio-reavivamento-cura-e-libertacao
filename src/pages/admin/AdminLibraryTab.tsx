@@ -207,14 +207,14 @@ export function AdminLibraryTab({ docs, onRefresh }: AdminLibraryTabProps) {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* Upload / Edit Form */}
       <form
         onSubmit={(e) => void handleSubmit(e)}
-        className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-5"
+        className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3"
       >
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16]">
             {editingDoc ? 'Editar Documento da Biblioteca' : 'Carregar Novo Documento'}
           </h2>
           {editingDoc && (

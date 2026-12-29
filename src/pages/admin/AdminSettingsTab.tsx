@@ -256,12 +256,12 @@ export function AdminSettingsTab({
         </form>
 
         {/* Change Password / Security */}
-        <div className="bg-white border border-[#E8E1D2] rounded-xl p-6 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl font-semibold text-[#1F1B16]">
+        <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2.5">
+            <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F1B16]">
               {lang === 'en' ? 'Password & Security' : 'Palavra-passe e Segurança'}
             </h2>
-            <KeyRound className="w-5 h-5 text-[#9A6F18]" />
+            <KeyRound className="w-4 h-4 text-[#9A6F18]" />
           </div>
 
           {hasPasswordProvider ? (

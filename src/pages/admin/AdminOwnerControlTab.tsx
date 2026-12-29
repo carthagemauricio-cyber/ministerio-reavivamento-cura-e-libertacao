@@ -504,9 +504,9 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
       <table className="w-full text-xs text-left">
         <thead className="bg-[#FAF8F4] border-b border-[#E8E1D2] text-[10px] uppercase tracking-wider text-[#5E5649]">
           <tr>
-            <th className="py-2.5 px-3">{lang === 'en' ? 'Module' : 'Módulo'}</th>
+            <th className="py-1.5 px-2.5">{lang === 'en' ? 'Module' : 'Módulo'}</th>
             {PERMISSION_ACTIONS.map((act) => (
-              <th key={act.key} className="py-2.5 px-2 text-center">
+              <th key={act.key} className="py-1.5 px-1.5 text-center">
                 {lang === 'en' ? act.labelEn : act.labelPt}
               </th>
             ))}
@@ -517,7 +517,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
             const locked = readOnly || Boolean(mod.ownerOnly);
             return (
               <tr key={mod.key} className={mod.ownerOnly ? 'bg-[#FAF8F4]/60' : 'hover:bg-[#FAF8F4]/40'}>
-                <td className="py-2.5 px-3 font-medium text-[#1F1B16]">
+                <td className="py-1.5 px-2.5 font-medium text-[#1F1B16] text-[11.5px]">
                   <span className="inline-flex items-center gap-1.5">
                     {mod.ownerOnly && <Lock className="w-3 h-3 text-[#9A6F18]" />}
                     {lang === 'en' ? mod.labelEn : mod.labelPt}
@@ -526,19 +526,19 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
                 {PERMISSION_ACTIONS.map((act) => {
                   const checked = Boolean(matrix[mod.key]?.[act.key]);
                   return (
-                    <td key={act.key} className="py-2 px-2 text-center">
+                    <td key={act.key} className="py-1.5 px-1.5 text-center">
                       <button
                         type="button"
                         disabled={locked}
                         onClick={() => toggleMatrixCell(setter, mod.key, act.key)}
-                        className={`w-7 h-7 rounded-md inline-flex items-center justify-center transition-colors border ${
+                        className={`w-6 h-6 rounded-md inline-flex items-center justify-center transition-colors border ${
                           checked
                             ? 'bg-[#047857] border-[#047857] text-white'
                             : 'bg-white border-[#E8E1D2] text-transparent hover:border-[#9A6F18]'
                         } ${locked ? 'opacity-45 cursor-not-allowed' : ''}`}
                         aria-label={`${mod.key} ${act.key}`}
                       >
-                        <Check className="w-3.5 h-3.5" />
+                        <Check className="w-3 h-3" />
                       </button>
                     </td>
                   );
@@ -556,21 +556,21 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
   const selectedMemberProfile = members.find((m) => m.uid === visibilityTargetId);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Owner Center Header */}
-      <div className="bg-[#1F1B16] text-white rounded-2xl p-4 sm:p-5 border border-[#9A6F18]/50">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[#E5C675] text-[11px] font-bold uppercase tracking-[0.18em]">
+      <div className="bg-[#1F1B16] text-white rounded-xl p-3.5 sm:p-4 border border-[#9A6F18]/50">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-1.5 text-[#E5C675] text-[10.5px] font-bold uppercase tracking-[0.16em]">
               <Crown className="w-3.5 h-3.5" />
               {lang === 'en' ? 'Exclusive Super Admin Center' : 'Centro de Controlo do Proprietário'}
             </div>
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold">
+            <h2 className="font-serif text-lg sm:text-xl font-semibold leading-tight">
               {lang === 'en'
                 ? 'Roles, Permissions & Member Visibility'
                 : 'Administradores, Permissões e Visibilidade Financeira'}
             </h2>
-            <p className="text-xs text-[#E8E1D2]/80">
+            <p className="text-[11.5px] text-[#E8E1D2]/80">
               {isRootAdmin
                 ? lang === 'en'
                   ? `Protected Root Administrator: ${user?.email}`
@@ -584,7 +584,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-xs font-bold self-start lg:self-auto"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#9A6F18] hover:bg-[#7F5A10] text-white text-[11.5px] font-bold self-start lg:self-auto"
             >
               <Plus className="w-3.5 h-3.5" />
               {lang === 'en' ? 'Add Administrator' : 'Adicionar Administrador'}
@@ -592,7 +592,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
           )}
         </div>
 
-        <div className="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-white/10">
+        <div className="flex flex-wrap gap-1 mt-3 pt-2.5 border-t border-white/10">
           {(
             [
               { id: 'admins', pt: 'Administradores e Matriz', en: 'Admins & Matrix', icon: Shield },
@@ -607,7 +607,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
                 key={tItem.id}
                 type="button"
                 onClick={() => setSubTab(tItem.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-semibold transition-colors ${
                   subTab === tItem.id ? 'bg-white text-[#1F1B16]' : 'text-[#E8E1D2] hover:bg-white/10'
                 }`}
               >
@@ -621,8 +621,8 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
 
       {/* ADMINS & GRANULAR PERMISSION MATRIX */}
       {subTab === 'admins' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div className="xl:col-span-5 space-y-2.5">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3">
+          <div className="xl:col-span-5 space-y-2">
             {admins.map((adm) => {
               const isProtectedRoot =
                 adm.email.toLowerCase() === ROOT_ADMIN_EMAIL.toLowerCase();
@@ -631,7 +631,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
               return (
                 <div
                   key={adm.uid}
-                  className={`bg-white rounded-xl p-4 border transition-colors ${
+                  className={`bg-white rounded-xl p-3 border transition-colors ${
                     isSelected ? 'border-[#9A6F18] ring-1 ring-[#9A6F18]/40' : 'border-[#E8E1D2]'
                   }`}
                 >
@@ -682,7 +682,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
                   </div>
 
                   {!isProtectedRoot && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 pt-3 border-t border-[#E8E1D2]/70">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-[#E8E1D2]/70">
                       <select
                         value={adm.role}
                         onChange={(e) => handleRoleChange(adm, e.target.value as StaffRole)}
@@ -730,9 +730,9 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
             })}
           </div>
 
-          <div className="xl:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-5 space-y-4">
+          <div className="xl:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
             {!selectedAdmin ? (
-              <div className="py-16 text-center space-y-2">
+              <div className="py-10 text-center space-y-1.5">
                 <ShieldCheck className="w-8 h-8 text-[#9A6F18]/60 mx-auto" />
                 <p className="text-sm font-semibold text-[#1F1B16]">
                   {lang === 'en'
@@ -793,12 +793,12 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
 
       {/* PERMISSION GROUPS */}
       {subTab === 'groups' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3">
           <form
             onSubmit={handleSaveGroup}
-            className="xl:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-5 space-y-4"
+            className="xl:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3"
           >
-            <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+            <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
               {groupDraft.id
                 ? lang === 'en' ? 'Edit Permission Group' : 'Editar Grupo de Permissões'
                 : lang === 'en' ? 'Create Custom Permission Group' : 'Criar Grupo de Permissões'}
@@ -885,7 +885,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
               groups.map((grp) => (
                 <div
                   key={grp.id}
-                  className="bg-white border border-[#E8E1D2] rounded-xl p-4 flex items-start justify-between gap-2"
+                  className="bg-white border border-[#E8E1D2] rounded-xl p-3 flex items-start justify-between gap-2"
                 >
                   <div>
                     <p className="text-sm font-semibold text-[#1F1B16]">{grp.name}</p>
@@ -932,9 +932,9 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
 
       {/* 11-SWITCH MEMBER FINANCIAL VISIBILITY CONTROL */}
       {subTab === 'visibility' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div className="xl:col-span-4 bg-white border border-[#E8E1D2] rounded-xl p-4 space-y-3 h-fit">
-            <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-3">
+          <div className="xl:col-span-4 bg-white border border-[#E8E1D2] rounded-xl p-3.5 space-y-2.5 h-fit">
+            <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
               {lang === 'en' ? 'Visibility Scope' : 'Âmbito de Visibilidade'}
             </h3>
             <button
@@ -998,10 +998,10 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
             </div>
           </div>
 
-          <div className="xl:col-span-8 bg-white border border-[#E8E1D2] rounded-xl p-5 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E8E1D2] pb-3">
+          <div className="xl:col-span-8 bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E8E1D2] pb-2.5">
               <div>
-                <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
+                <h3 className="font-serif text-base font-semibold text-[#1F1B16]">
                   {visibilityTargetId === 'default'
                     ? lang === 'en'
                       ? 'Global Member Financial Permissions (11 Controls)'
@@ -1051,7 +1051,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {FINANCE_VISIBILITY_FIELDS.map((field) => {
                 const enabled = Boolean(activeVisibilityDraft[field.key]);
                 return (
@@ -1060,26 +1060,26 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
                     type="button"
                     disabled={saving}
                     onClick={() => handleToggleVisibilityFlag(field.key)}
-                    className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border text-left transition-colors ${
+                    className={`flex items-start justify-between gap-2.5 p-2.5 rounded-lg border text-left transition-colors ${
                       enabled
                         ? 'border-[#047857]/40 bg-emerald-50/40'
                         : 'border-[#E8E1D2] bg-[#FAF8F4]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#1F1B16]">
+                      <p className="text-[11.5px] font-bold text-[#1F1B16]">
                         {lang === 'en' ? field.labelEn : field.labelPt}
                       </p>
-                      <p className="text-[11px] text-[#5E5649] mt-0.5">
+                      <p className="text-[10.5px] text-[#5E5649] mt-0.5 leading-snug">
                         {lang === 'en' ? field.descEn : field.descPt}
                       </p>
                     </div>
                     <span
-                      className={`w-10 h-6 rounded-full shrink-0 p-0.5 transition-colors flex items-center ${
+                      className={`w-9 h-5 rounded-full shrink-0 p-0.5 transition-colors flex items-center ${
                         enabled ? 'bg-[#047857] justify-end' : 'bg-[#CBD5E1] justify-start'
                       }`}
                     >
-                      <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                      <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
                     </span>
                   </button>
                 );
@@ -1091,22 +1091,22 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
 
       {/* AUDIT LOG */}
       {subTab === 'audit' && (
-        <div className="space-y-3">
-          <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 flex flex-col sm:flex-row gap-2.5">
+        <div className="space-y-2.5">
+          <div className="bg-white border border-[#E8E1D2] rounded-xl p-2.5 flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#5E5649] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#5E5649] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={logSearch}
                 onChange={(e) => setLogSearch(e.target.value)}
                 placeholder={lang === 'en' ? 'Search audit logs...' : 'Pesquisar registos de auditoria...'}
-                className="w-full pl-9 pr-3 py-2 text-xs border border-[#E8E1D2] rounded-lg bg-[#FAF8F4]"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#E8E1D2] rounded-lg bg-[#FAF8F4]"
               />
             </div>
             <select
               value={logModuleFilter}
               onChange={(e) => setLogModuleFilter(e.target.value)}
-              className="text-xs border border-[#E8E1D2] rounded-lg px-3 py-2 bg-[#FAF8F4]"
+              className="text-xs border border-[#E8E1D2] rounded-lg px-2.5 py-1.5 bg-[#FAF8F4]"
             >
               <option value="all">{lang === 'en' ? 'All modules' : 'Todos os módulos'}</option>
               <option value="finance">{lang === 'en' ? 'Finance' : 'Finanças'}</option>
@@ -1118,15 +1118,15 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
 
           <div className="bg-white border border-[#E8E1D2] rounded-xl divide-y divide-[#E8E1D2]">
             {filteredLogs.length === 0 ? (
-              <p className="p-8 text-center text-xs text-[#5E5649]">
+              <p className="p-6 text-center text-xs text-[#5E5649]">
                 {lang === 'en' ? 'No audit events recorded.' : 'Nenhum evento registado.'}
               </p>
             ) : (
               filteredLogs.map((log) => (
-                <div key={log.id} className="p-4 space-y-1.5">
+                <div key={log.id} className="p-3 space-y-1">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-medium text-[#1F1B16]">{log.summary}</p>
+                      <p className="text-[12.5px] font-medium text-[#1F1B16]">{log.summary}</p>
                       <p className="text-[11px] text-[#5E5649]">
                         {log.actorName || log.actorEmail} ({log.actorRole}) ·{' '}
                         <span className="font-mono">{log.module || log.targetType}</span> ·{' '}
@@ -1166,10 +1166,10 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
 
       {/* ADD ADMIN MODAL */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full border border-[#E8E1D2] shadow-xl">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8E1D2]">
-              <h3 className="font-serif text-xl font-semibold text-[#1F1B16]">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+          <div className="bg-white rounded-xl max-w-md w-full border border-[#E8E1D2] shadow-xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E1D2]">
+              <h3 className="font-serif text-lg font-semibold text-[#1F1B16]">
                 {lang === 'en' ? 'Add Administrator' : 'Adicionar Administrador'}
               </h3>
               <button
@@ -1180,7 +1180,7 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleAddAdmin} className="p-5 space-y-3">
+            <form onSubmit={handleAddAdmin} className="p-4 space-y-2.5">
               <input
                 type="text"
                 required
@@ -1255,9 +1255,9 @@ export function AdminOwnerControlTab({ admins, members }: AdminOwnerControlTabPr
 
       {/* CONFIRM REMOVE MODAL */}
       {confirmRemove && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 border border-[#E8E1D2]">
-            <h4 className="font-serif text-lg font-semibold text-[#1F1B16]">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+          <div className="bg-white rounded-xl max-w-sm w-full p-4 space-y-3 border border-[#E8E1D2]">
+            <h4 className="font-serif text-base font-semibold text-[#1F1B16]">
               {lang === 'en' ? 'Remove Administrator' : 'Remover Administrador'}
             </h4>
             <p className="text-xs text-[#5E5649]">

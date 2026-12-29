@@ -1168,11 +1168,11 @@ export function MemberAreaPage() {
 
       {/* Compact Ivory & Gold Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-56 max-w-[82vw] bg-white/95 backdrop-blur-xs border-r border-[#E8E1D2] text-[#1F1B16] flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-52 max-w-[82vw] bg-white/95 backdrop-blur-xs border-r border-[#E8E1D2] text-[#1F1B16] flex flex-col transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 shrink-0 ${
           sidebarOpen ? 'translate-x-0 shadow-lg lg:shadow-none' : '-translate-x-full'
         }`}
       >
-        <div className="px-3.5 py-3 border-b border-[#E8E1D2] flex items-center justify-between gap-2">
+        <div className="px-3 py-2.5 border-b border-[#E8E1D2] flex items-center justify-between gap-2">
           <ChurchLogo logoUrl={settings.logoUrl} size="sm" variant="dark" />
           <button
             type="button"
@@ -1180,14 +1180,14 @@ export function MemberAreaPage() {
             aria-label={t('nav.closeMenu')}
             className="lg:hidden p-1.5 rounded-lg text-[#5E5649] hover:bg-[#FAF8F4]"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 py-2.5 space-y-2.5">
+        <nav className="flex-1 overflow-y-auto px-1.5 py-2 space-y-2">
           {NAV_GROUPS.map((group) => (
             <div key={group.labelKey} className="space-y-0.5">
-              <p className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7D7465]">
+              <p className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7D7465]">
                 {t(group.labelKey)}
               </p>
               {group.items.map((item) => {
@@ -1198,14 +1198,14 @@ export function MemberAreaPage() {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectTab(item.id)}
-                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs text-left transition-colors min-h-[36px] ${
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[12px] text-left transition-colors min-h-[34px] ${
                       active
                         ? 'bg-[#FBF7EE] text-[#9A6F18] font-semibold border border-[#E5D4AC]/70'
                         : 'text-[#5E5649] font-medium hover:bg-[#FAF8F4] hover:text-[#1F1B16]'
                     }`}
                   >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#9A6F18]' : 'text-[#7D7465]'}`} />
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#9A6F18]' : 'text-[#7D7465]'}`} />
                       <span className="truncate">{t(item.labelKey)}</span>
                     </span>
                     {item.id === 'conversas' && unreadNotifsCount > 0 && (
@@ -1220,8 +1220,8 @@ export function MemberAreaPage() {
           ))}
         </nav>
 
-        <div className="p-3 border-t border-[#E8E1D2] space-y-2 bg-[#FAF8F4]/60">
-          <div className="flex items-center gap-2.5 px-1 min-w-0">
+        <div className="p-2.5 border-t border-[#E8E1D2] space-y-1.5 bg-[#FAF8F4]/60">
+          <div className="flex items-center gap-2 px-1 min-w-0">
             <MemberAvatar
               src={memberPhotoURL}
               updatedAt={memberProfile?.photoUpdatedAt}
@@ -1229,11 +1229,11 @@ export function MemberAreaPage() {
               email={user.email || ''}
               size="sm"
             />
-            <div className="text-xs min-w-0">
+            <div className="text-[11.5px] min-w-0">
               <span className="block text-[#1F1B16] font-semibold truncate">
                 {defaultName || user.email}
               </span>
-              <span className="text-[11px] text-[#5E5649] truncate block">
+              <span className="text-[10.5px] text-[#5E5649] truncate block">
                 {user.email}
               </span>
             </div>
@@ -1242,14 +1242,14 @@ export function MemberAreaPage() {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="flex-1 min-h-[36px] px-2 bg-white hover:bg-[#F3EFE6] border border-[#E8E1D2] text-[#1F1B16] text-[11px] font-medium rounded-lg transition-colors"
+              className="flex-1 min-h-[32px] px-2 bg-white hover:bg-[#F3EFE6] border border-[#E8E1D2] text-[#1F1B16] text-[11px] font-medium rounded-lg transition-colors"
             >
               {lang === 'en' ? 'Portals' : 'Portais'}
             </button>
             <button
               type="button"
               onClick={() => void logout()}
-              className="min-h-[36px] inline-flex items-center justify-center gap-1 px-2.5 bg-white border border-[#E8E1D2] hover:border-[#DC2626] hover:text-[#DC2626] text-[#5E5649] text-[11px] font-medium rounded-lg transition-colors"
+              className="min-h-[32px] inline-flex items-center justify-center gap-1 px-2 bg-white border border-[#E8E1D2] hover:border-[#DC2626] hover:text-[#DC2626] text-[#5E5649] text-[11px] font-medium rounded-lg transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               {lang === 'en' ? 'Out' : 'Sair'}
@@ -1259,15 +1259,15 @@ export function MemberAreaPage() {
       </aside>
 
       {/* Main Workspace */}
-      <main className="flex-1 min-w-0 pb-20 lg:pb-8">
-        <div className="max-w-6xl mx-auto p-3.5 sm:p-5 lg:p-6 space-y-4">
+      <main className="flex-1 min-w-0 pb-16 lg:pb-6">
+        <div className="max-w-7xl mx-auto p-3 sm:p-4 space-y-3">
           {/* Desktop Compact Top Context Bar */}
-          <div className="hidden lg:flex items-center justify-between gap-4 pb-3 border-b border-[#E8E1D2]">
+          <div className="hidden lg:flex items-center justify-between gap-3 pb-2.5 border-b border-[#E8E1D2]">
             <div className="min-w-0">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#9A6F18] font-semibold">
+              <p className="text-[10.5px] uppercase tracking-[0.16em] text-[#9A6F18] font-semibold">
                 {t('portal.title')}
               </p>
-              <h1 className="font-serif text-2xl font-semibold text-[#1F1B16] truncate">
+              <h1 className="font-serif text-xl sm:text-[22px] font-semibold text-[#1F1B16] truncate leading-tight">
                 {t(currentTabMeta.labelKey)}
               </h1>
             </div>
@@ -1359,15 +1359,15 @@ export function MemberAreaPage() {
           {activeTab === 'avisos' && (
             <div className="space-y-3">
               {visibleAnnouncements.length === 0 ? (
-                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs sm:text-sm text-[#5E5649]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-5 text-center text-xs sm:text-sm text-[#5E5649]">
                   {t('common.noResults')}
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {visibleAnnouncements.map((ann) => (
                     <article
                       key={ann.id}
-                      className={`bg-white border rounded-xl p-4 sm:p-5 space-y-1.5 ${
+                      className={`bg-white border rounded-xl p-3.5 sm:p-4 space-y-1.5 ${
                         ann.isPinned ? 'border-[#9A6F18]/60' : 'border-[#E8E1D2]'
                       }`}
                     >
@@ -1414,11 +1414,11 @@ export function MemberAreaPage() {
           {activeTab === 'eventos' && (
             <div className="space-y-3">
               {events.length === 0 ? (
-                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs sm:text-sm text-[#5E5649]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-5 text-center text-xs sm:text-sm text-[#5E5649]">
                   {t('events.empty')}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {events.map((ev) => (
                     <article
                       key={ev.id}
@@ -1431,7 +1431,7 @@ export function MemberAreaPage() {
                           fallbackTitle={ev.title}
                         />
                       </div>
-                      <div className="p-4 space-y-2 flex-1 flex flex-col">
+                      <div className="p-3.5 space-y-2 flex-1 flex flex-col">
                         <p className="text-[11px] text-[#5E5649]">
                           <span className="font-semibold text-[#9A6F18]">
                             <Tx text={EVENT_TYPE_LABELS[ev.eventType] || ev.eventType} />
@@ -1474,16 +1474,16 @@ export function MemberAreaPage() {
           {activeTab === 'biblioteca' && (
             <div className="space-y-3">
               {visibleLibraryDocs.length === 0 ? (
-                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center">
-                  <FileText className="w-8 h-8 text-[#9A6F18] mx-auto mb-2" />
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-5 text-center">
+                  <FileText className="w-7 h-7 text-[#9A6F18] mx-auto mb-1.5" />
                   <p className="text-xs sm:text-sm text-[#5E5649]">{t('library.empty')}</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {visibleLibraryDocs.map((docItem) => (
                     <article
                       key={docItem.id}
-                      className="bg-white border border-[#E8E1D2] rounded-xl p-4 flex flex-col justify-between gap-3"
+                      className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 flex flex-col justify-between gap-2.5"
                     >
                       <div className="space-y-1">
                         <p className="text-[11px] text-[#5E5649] tabular-nums">
@@ -1564,14 +1564,14 @@ export function MemberAreaPage() {
               )}
 
               {visibleGallery.length === 0 ? (
-                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center">
-                  <ImageIcon className="w-8 h-8 text-[#9A6F18] mx-auto mb-2" />
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-5 text-center">
+                  <ImageIcon className="w-7 h-7 text-[#9A6F18] mx-auto mb-1.5" />
                   <p className="text-xs sm:text-sm text-[#5E5649] max-w-md mx-auto">
                     {t('gallery.empty')}
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {visibleGallery.map((item) => (
                     <button
                       key={item.id}
@@ -1627,7 +1627,7 @@ export function MemberAreaPage() {
 
           {/* TAB: ORACAO */}
           {activeTab === 'oracao' && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6 max-w-2xl">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 max-w-2xl">
               {prayerSuccess ? (
                 <div className="text-center py-6 space-y-3">
                   <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
@@ -1747,7 +1747,7 @@ export function MemberAreaPage() {
 
           {/* TAB: ASSISTENCIA */}
           {activeTab === 'assistencia' && (
-            <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6 max-w-2xl">
+            <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4 max-w-2xl">
               {assistSuccess ? (
                 <div className="text-center py-6 space-y-3">
                   <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
@@ -1862,8 +1862,8 @@ export function MemberAreaPage() {
 
           {/* TAB: CONTACTO */}
           {activeTab === 'contacto' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <div className="lg:col-span-7 bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4">
                 {contactSuccess ? (
                   <div className="text-center py-6 space-y-3">
                     <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
@@ -1993,8 +1993,8 @@ export function MemberAreaPage() {
 
           {/* TAB: TESTEMUNHO */}
           {activeTab === 'testemunho' && (
-            <div className="space-y-4">
-              <div className="bg-white border border-[#E8E1D2] rounded-xl p-4 sm:p-6">
+            <div className="space-y-3">
+              <div className="bg-white border border-[#E8E1D2] rounded-xl p-3.5 sm:p-4">
                 {testSuccess ? (
                   <div className="text-center py-6 space-y-3">
                     <CheckCircle2 className="w-10 h-10 text-[#9A6F18] mx-auto" />
@@ -2190,12 +2190,12 @@ export function MemberAreaPage() {
               )}
 
               {loadingThreads ? (
-                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center text-xs sm:text-sm text-[#5E5649]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-5 text-center text-xs sm:text-sm text-[#5E5649]">
                   {t('common.loading')}
                 </div>
               ) : threads.length === 0 ? (
-                <div className="bg-white border border-[#E8E1D2] rounded-xl p-8 text-center space-y-2">
-                  <p className="text-sm text-[#1F1B16]">
+                <div className="bg-white border border-[#E8E1D2] rounded-xl p-5 text-center space-y-2">
+                  <p className="text-xs sm:text-sm text-[#1F1B16]">
                     {lang === 'en'
                       ? 'You have not submitted any requests yet.'
                       : 'Ainda não tem pedidos registados com esta conta.'}
@@ -2203,13 +2203,13 @@ export function MemberAreaPage() {
                   <button
                     type="button"
                     onClick={() => handleSelectTab('oracao')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#9A6F18] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[38px]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#9A6F18] text-white text-xs font-bold uppercase tracking-wider rounded-lg min-h-[36px]"
                   >
                     {t('home.sendPrayer')}
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
                   <div className="lg:col-span-5 bg-white border border-[#E8E1D2] rounded-xl divide-y divide-[#E8E1D2] overflow-hidden">
                     {threads.map((thread) => {
                       const isSelected = selectedThread?.id === thread.id;
